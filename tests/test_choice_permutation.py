@@ -9,6 +9,7 @@ from verl.utils.choice_permutation import (
     LABELS,
     apply_perm_to_ground_truth,
     apply_perm_to_prompt_messages,
+    parse_choices_from_messages,
     random_permutation,
 )
 from verl.utils.reward_score.feedback import mcq
@@ -184,6 +185,30 @@ def test_permutations_seeded_reproducible():
 # ---------------------------------------------------------------------------
 # 6. Non-MCQ samples fall back to plain copy
 # ---------------------------------------------------------------------------
+
+def test_parse_choices_from_messages():
+    """parse_choices_from_messages recovers choices_raw from a formatted prompt."""
+    parsed = parse_choices_from_messages(ORIGINAL_MESSAGES)
+    assert parsed == CHOICES_RAW, f"Expected {CHOICES_RAW}, got {parsed}"
+
+
+def test_parse_choices_missing_returns_none():
+    """parse_choices_from_messages returns None when pattern is not present."""
+    msgs = [{"role": "user", "content": "What is 2+2?"}]
+    assert parse_choices_from_messages(msgs) is None
+
+
+def test_permutation_round_trip_via_parse():
+    """Parsing choices from a permuted prompt and re-permuting gives consistent results."""
+    perm = ["C", "A", "D", "B"]
+    permuted_msgs = apply_perm_to_prompt_messages(ORIGINAL_MESSAGES, CHOICES_RAW, QUESTION_TEXT, perm)
+    reparsed = parse_choices_from_messages(permuted_msgs)
+    # After permutation: A=digestion (old C), B=photosynthesis (old A), C=cancer (old D), D=osmosis (old B)
+    assert reparsed["A"] == CHOICES_RAW["C"]
+    assert reparsed["B"] == CHOICES_RAW["A"]
+    assert reparsed["C"] == CHOICES_RAW["D"]
+    assert reparsed["D"] == CHOICES_RAW["B"]
+
 
 def test_non_mcq_prompt_unchanged():
     """When choices_raw is None (non-MCQ), apply_perm_to_prompt_messages is not called

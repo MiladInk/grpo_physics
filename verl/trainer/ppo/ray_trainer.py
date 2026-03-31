@@ -40,7 +40,7 @@ from tqdm import tqdm
 
 from verl import DataProto
 from verl.experimental.dataset.sampler import AbstractCurriculumSampler
-from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, random_permutation
+from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, parse_choices_from_messages, random_permutation
 from verl.protocol import pad_dataproto_to_divisor, unpad_dataproto
 from verl.single_controller.ray import RayClassWithInitArgs, RayResourcePool, RayWorkerGroup
 from verl.single_controller.ray.base import create_colocated_worker_cls
@@ -839,6 +839,10 @@ class RayPPOTrainer:
             question_text = extra_info.get("description") if extra_info else None
             original_messages = gen_batch.non_tensor_batch["prompt"][i] if has_prompt else None
 
+            # Fallback: parse choices directly from the prompt text if choices_raw is missing
+            if has_prompt and not choices_raw and original_messages is not None:
+                choices_raw = parse_choices_from_messages(original_messages)
+
             for j in range(n):
                 perm = random_permutation()
                 perms.append(perm)
@@ -874,6 +878,9 @@ class RayPPOTrainer:
         for i in range(B):
             extra_info_i = batch.non_tensor_batch["extra_info"][i]
             choices_raw = extra_info_i.get("choices_raw") if extra_info_i else None
+            # Fallback: parse choices from raw_prompt if choices_raw is missing
+            if not choices_raw and "raw_prompt" in batch.non_tensor_batch:
+                choices_raw = parse_choices_from_messages(batch.non_tensor_batch["raw_prompt"][i])
             original_gt = batch.non_tensor_batch["reward_model"][i].get("ground_truth", "")
 
             for j in range(n):

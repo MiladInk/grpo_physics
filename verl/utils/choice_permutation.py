@@ -6,6 +6,7 @@ meaning: new slot A shows the text originally labelled C, new slot B shows origi
 """
 
 import copy
+import re
 import random
 from typing import Optional
 
@@ -33,6 +34,24 @@ def apply_perm_to_ground_truth(original_gt: str, perm: list[str]) -> str:
         The new correct letter after permutation.
     """
     return LABELS[perm.index(original_gt)]
+
+
+def parse_choices_from_messages(messages: list[dict]) -> Optional[dict]:
+    """Extract choices_raw dict from an already-formatted user message.
+
+    Handles the SciKnowEval prompt format:
+        ...question text...\n\nA: text1\nB: text2\nC: text3\nD: text4\nPlease reason...
+
+    Returns dict like {'A': 'text1', 'B': 'text2', 'C': 'text3', 'D': 'text4'},
+    or None if the pattern is not found.
+    """
+    for msg in messages:
+        if msg.get("role") == "user":
+            content = msg["content"]
+            matches = re.findall(r'^([A-D]):\s*(.+)$', content, re.MULTILINE)
+            if len(matches) == 4 and [m[0] for m in matches] == LABELS:
+                return {label: text.strip() for label, text in matches}
+    return None
 
 
 def apply_perm_to_prompt_messages(
