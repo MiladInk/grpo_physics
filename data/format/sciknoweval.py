@@ -24,11 +24,13 @@ def format_choices(choices: Dict[str, str]) -> str:
     return "\n".join([f"{label}: {text}" for label, text in zip(labels, texts)])
 
 def format(row: dict) -> dict:
+    choices_raw = {label: text for label, text in zip(row['choices']['label'], row['choices']['text'])}
     return {
         "dataset": "sciknoweval",
         "system": SYSTEM_PROMPT,
         "prompt": row['question'] + "\n\n" + format_choices(row['choices']) + "\nPlease reason step by step.",
         "answer": row['answerKey'],
+        "choices_raw": choices_raw,
 
         # dummy fields
         "tests": None,

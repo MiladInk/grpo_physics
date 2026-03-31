@@ -53,6 +53,7 @@ def make_map_fn(split: str):
             tests = example.pop("tests")
             description = example.pop("description")
             reward_style = example.pop("kind")
+            choices_raw = example.pop("choices_raw", None)
 
             if split == "train" and "achievement_prior" in example.keys():
                 achievement_prior = example.pop("achievement_prior")
@@ -76,7 +77,8 @@ def make_map_fn(split: str):
                 "description": description,
                 "problem": question,
                 "elo": elo,
-                "achievement_prior": achievement_prior
+                "achievement_prior": achievement_prior,
+                "choices_raw": choices_raw,
             }
 
             if system is not None:

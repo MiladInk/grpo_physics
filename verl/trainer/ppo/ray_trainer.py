@@ -40,6 +40,7 @@ from tqdm import tqdm
 
 from verl import DataProto
 from verl.experimental.dataset.sampler import AbstractCurriculumSampler
+from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, random_permutation
 from verl.protocol import pad_dataproto_to_divisor, unpad_dataproto
 from verl.single_controller.ray import RayClassWithInitArgs, RayResourcePool, RayWorkerGroup
 from verl.single_controller.ray.base import create_colocated_worker_cls
@@ -813,6 +814,85 @@ class RayPPOTrainer:
             "teacher_position_ids": teacher_position_ids,
             "self_distillation_mask": self_distillation_mask,
         }), metrics
+
+    def _repeat_gen_batch_with_choice_permutation(
+        self, gen_batch: DataProto, batch: DataProto, n: int
+    ) -> tuple[DataProto, list]:
+        """Like gen_batch.repeat(n, interleave=True) but each copy gets a different random
+        permutation of MCQ choice labels. Updates the 'prompt' messages in gen_batch.non_tensor_batch.
+
+        Samples without extra_info.choices_raw (non-MCQ) get plain identical copies.
+
+        Returns:
+            expanded: DataProto of size B*n with permuted prompts (interleaved).
+            perms: flat list of length B*n; perms[i*n+j] is the permutation applied to copy j of sample i.
+        """
+        B = len(batch)
+        perms = []
+        new_prompts = []
+
+        has_prompt = "prompt" in gen_batch.non_tensor_batch
+
+        for i in range(B):
+            extra_info = batch.non_tensor_batch["extra_info"][i] if "extra_info" in batch.non_tensor_batch else None
+            choices_raw = extra_info.get("choices_raw") if extra_info else None
+            question_text = extra_info.get("description") if extra_info else None
+            original_messages = gen_batch.non_tensor_batch["prompt"][i] if has_prompt else None
+
+            for j in range(n):
+                perm = random_permutation()
+                perms.append(perm)
+                if has_prompt:
+                    if choices_raw and question_text:
+                        new_msg = apply_perm_to_prompt_messages(original_messages, choices_raw, question_text, perm)
+                    else:
+                        new_msg = original_messages
+                    new_prompts.append(new_msg)
+
+        expanded = gen_batch.repeat(repeat_times=n, interleave=True)
+        if has_prompt:
+            expanded.non_tensor_batch["prompt"] = np.array(new_prompts, dtype=object)
+        return expanded, perms
+
+    def _repeat_batch_with_permuted_ground_truth(
+        self, batch: DataProto, n: int, perms: list
+    ) -> DataProto:
+        """Like batch.repeat(n, interleave=True) but updates reward_model.ground_truth
+        for each copy using the corresponding permutation from perms.
+
+        Also stores the applied permutation in extra_info.choice_permutation for logging.
+        Logs the answer-position distribution to batch.meta_info.
+        """
+        repeated = batch.repeat(repeat_times=n, interleave=True)
+
+        if "reward_model" not in repeated.non_tensor_batch or "extra_info" not in repeated.non_tensor_batch:
+            return repeated
+
+        B = len(batch)
+        position_counts = [0, 0, 0, 0]
+
+        for i in range(B):
+            extra_info_i = batch.non_tensor_batch["extra_info"][i]
+            choices_raw = extra_info_i.get("choices_raw") if extra_info_i else None
+            original_gt = batch.non_tensor_batch["reward_model"][i].get("ground_truth", "")
+
+            for j in range(n):
+                idx = i * n + j
+                perm = perms[idx]
+                if choices_raw and original_gt in LABELS:
+                    new_gt = apply_perm_to_ground_truth(original_gt, perm)
+                    position_counts[LABELS.index(new_gt)] += 1
+                    repeated.non_tensor_batch["reward_model"][idx] = {
+                        **repeated.non_tensor_batch["reward_model"][idx],
+                        "ground_truth": new_gt,
+                    }
+                    repeated.non_tensor_batch["extra_info"][idx] = {
+                        **repeated.non_tensor_batch["extra_info"][idx],
+                        "choice_permutation": perm,
+                    }
+
+        repeated.meta_info["choice_permutation/answer_position_dist"] = position_counts
+        return repeated
 
     def _get_gen_batch(self, batch: DataProto) -> DataProto:
         reward_model_keys = set({"data_source", "reward_model", "extra_info", "uid", "raw_prompt"}) & batch.non_tensor_batch.keys()
@@ -1660,9 +1740,12 @@ class RayPPOTrainer:
 
                 # pass global_steps to trace
                 gen_batch.meta_info["global_steps"] = self.global_steps
-                gen_batch_output = gen_batch.repeat(
-                    repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True
-                )
+                _n = self.config.actor_rollout_ref.rollout.n
+                _choice_perms = None
+                if getattr(self.config.actor_rollout_ref.rollout, "choice_permutation", False):
+                    gen_batch_output, _choice_perms = self._repeat_gen_batch_with_choice_permutation(gen_batch, batch, _n)
+                else:
+                    gen_batch_output = gen_batch.repeat(repeat_times=_n, interleave=True)
 
                 is_last_step = self.global_steps >= self.total_training_steps
                 with marked_timer("step", timing_raw):
@@ -1712,7 +1795,14 @@ class RayPPOTrainer:
 
                             del rm_scores, gen_baseline_batch, gen_baseline_output
                     # repeat to align with repeated responses in rollout
-                    batch = batch.repeat(repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True)
+                    if _choice_perms is not None:
+                        batch = self._repeat_batch_with_permuted_ground_truth(batch, _n, _choice_perms)
+                        pos_dist = batch.meta_info.pop("choice_permutation/answer_position_dist", None)
+                        if pos_dist is not None:
+                            for _k, _v in enumerate(pos_dist):
+                                metrics[f"choice_permutation/pos_{chr(65 + _k)}"] = _v
+                    else:
+                        batch = batch.repeat(repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True)
                     batch = batch.union(gen_batch_output)
 
                     if "response_mask" not in batch.batch.keys():

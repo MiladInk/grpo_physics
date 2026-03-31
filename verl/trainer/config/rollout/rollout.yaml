@@ -107,6 +107,12 @@ do_sample: True
 # number of responses (i.e. num sample times). > 1 for grpo
 n: 1
 
+# When True, each of the n GRPO rollout copies of an MCQ question sees a different random
+# permutation of the choice labels (A/B/C/D). The reward is automatically adjusted to use
+# the permuted ground-truth letter. Only applies to samples that have extra_info.choices_raw
+# (currently sciknoweval). Has no effect during validation.
+choice_permutation: false
+
 # The over_sample_rate parameter controls the early termination threshold for training rollouts,
 # where the system will abort remaining requests when (1 - over_sample_rate) * total_requests completions are reached.
 over_sample_rate: 0
