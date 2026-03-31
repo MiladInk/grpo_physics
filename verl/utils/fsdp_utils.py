@@ -566,7 +566,90 @@ def fsdp2_clip_grad_norm_(parameters, max_norm, norm_type=2.0, error_if_nonfinit
     return total_norm
 
 
+def _rss_mb():
+    """Return current process RSS in MB via /proc/self/status (Linux)."""
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) // 1024
+    except Exception:
+        pass
+    return -1
+
+
 def layered_summon_lora_params(fsdp_module) -> OrderedDict:
+    import torch.distributed as dist
+
+    peft_model = getattr(fsdp_module, "_fsdp_wrapped_module", fsdp_module)
+
+    # For world_size=1 (FSDP NO_SHARD), calling submodule.state_dict() per layer
+    # returns the FULL model state dict due to FSDP NO_SHARD semantics, causing
+    # 16GB+ CPU allocations per layer (up to 36x) that exhaust RAM on memory-limited jobs.
+    # Extract LoRA params directly from FlatParams without summon_full_params.
+    if not dist.is_initialized() or dist.get_world_size() == 1:
+        print(f"[MEM] layered_summon_lora_params START: RSS={_rss_mb()}MB", flush=True)
+
+        # For FSDP NO_SHARD, we can access LoRA params by iterating FSDP units
+        # and using _flat_param._param_infos to slice individual param tensors.
+        # This avoids summon_full_params which may have side effects.
+        lora_params = OrderedDict()
+
+        for fsdp_unit in FSDP.fsdp_modules(fsdp_module):
+            handle = getattr(fsdp_unit, "_handle", None)
+            if handle is None:
+                continue
+            flat_param = handle.flat_param
+
+            # FlatParameter stores: _param_infos, _shapes, _fqns (fully qualified names),
+            # _numels (without padding), _numels_with_padding, _is_padding_mask
+            # The flat_param data layout: [param0|pad0|param1|pad1|...] (padding for alignment)
+            param_infos = flat_param._param_infos  # ParamInfo(param_name, module, module_name)
+            shapes = flat_param._shapes
+            numels_with_padding = flat_param._numels_with_padding
+            is_padding_mask = flat_param._is_padding_mask
+
+            # The flat_param data is the concatenation of all original params, flattened.
+            # Slice out individual params by cumulative offset (using _numels_with_padding for stride).
+            flat_data = flat_param.data.detach()  # stays on GPU, no CPU copy yet
+            offset = 0
+            param_idx = 0
+            for slot_numel, is_pad in zip(numels_with_padding, is_padding_mask):
+                if not is_pad:
+                    info = param_infos[param_idx]
+                    shape = shapes[param_idx]
+                    # info.module_name: path from FSDP root to the submodule owning this param
+                    # info.param_name: param name within that submodule
+                    full_name = f"{info.module_name}.{info.param_name}" if info.module_name else info.param_name
+                    if "lora_" in full_name and "default" in full_name:
+                        # numel for this param (no padding)
+                        numel = shape.numel()
+                        param_tensor = flat_data[offset : offset + numel].reshape(shape)
+                        clean_name = full_name.replace(".default.", ".")
+                        lora_params[clean_name] = param_tensor.cpu()
+                    param_idx += 1
+                offset += slot_numel
+
+        print(f"[MEM] layered_summon_lora_params END: RSS={_rss_mb()}MB, n_params={len(lora_params)}", flush=True)
+
+        if lora_params:
+            return lora_params
+
+        # Fallback: if flat_param approach found nothing, use summon_full_params
+        print(f"[MEM] Falling back to summon_full_params: RSS={_rss_mb()}MB", flush=True)
+        with FSDP.summon_full_params(fsdp_module, writeback=False):
+            for name, param in peft_model.named_parameters():
+                if "lora_" in name:
+                    clean_name = name.replace(".default.", ".").replace("._fsdp_wrapped_module", "")
+                    lora_params[clean_name] = (
+                        param.full_tensor().detach().cpu()
+                        if hasattr(param, "full_tensor")
+                        else param.detach().cpu()
+                    )
+        print(f"[MEM] After summon fallback: RSS={_rss_mb()}MB, n_params={len(lora_params)}", flush=True)
+        return lora_params
+
+    # Multi-GPU path: summon per-layer to avoid materializing all-shard parameters at once
     from peft.utils.save_and_load import get_peft_model_state_dict
 
     def __prefix_submodules(module, prefix):
@@ -587,7 +670,6 @@ def layered_summon_lora_params(fsdp_module) -> OrderedDict:
         "base_model.model.model.layers.",
         "base_model.model.model.language_model.layers.",
     ]
-    peft_model = getattr(fsdp_module, "_fsdp_wrapped_module", fsdp_module)
     for prefix in prefix_list:
         for name, submodule in __prefix_submodules(fsdp_module, prefix):
             prefix = name.replace("_fsdp_wrapped_module.base_model.model.", "base_model.model.")

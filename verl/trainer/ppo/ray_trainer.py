@@ -189,6 +189,25 @@ def compute_response_mask(data: DataProto):
     return attention_mask[:, -response_length:]
 
 
+def apply_choice_mask_to_response_mask(response_mask: torch.Tensor, last_n_tokens: int) -> torch.Tensor:
+    """Mask the last `last_n_tokens` valid response tokens per sample for training-only updates."""
+    if last_n_tokens <= 0:
+        return response_mask
+
+    masked_response_mask = response_mask.clone()
+    valid_lengths = response_mask.sum(dim=-1).to(dtype=torch.long)
+
+    for row_idx in range(response_mask.size(0)):
+        valid_length = valid_lengths[row_idx].item()
+        if valid_length <= 0:
+            continue
+        tokens_to_mask = min(last_n_tokens, valid_length)
+        start_idx = valid_length - tokens_to_mask
+        masked_response_mask[row_idx, start_idx:valid_length] = 0
+
+    return masked_response_mask
+
+
 def compute_advantage(
     data: DataProto,
     adv_estimator: AdvantageEstimator,
@@ -812,7 +831,9 @@ class RayPPOTrainer:
 
         return gen_batch
 
-    def _validate(self, merged: bool = False):
+    def _validate(self, merged: bool = False, val_kwargs_override=None, metric_tag: str = ""):
+        val_kwargs = val_kwargs_override if val_kwargs_override is not None \
+            else self.config.actor_rollout_ref.rollout.val_kwargs
         data_source_lst = []
         reward_extra_infos_dict: dict[str, list] = defaultdict(list)
 
@@ -834,7 +855,7 @@ class RayPPOTrainer:
 
             # repeat test batch
             test_batch = test_batch.repeat(
-                repeat_times=self.config.actor_rollout_ref.rollout.val_kwargs.n, interleave=True
+                repeat_times=val_kwargs.n, interleave=True
             )
 
             # we only do validation on rule-based rm
@@ -851,9 +872,11 @@ class RayPPOTrainer:
                 "eos_token_id": self.tokenizer.eos_token_id,
                 "pad_token_id": self.tokenizer.pad_token_id,
                 "recompute_log_prob": False,
-                "do_sample": self.config.actor_rollout_ref.rollout.val_kwargs.do_sample,
+                "do_sample": val_kwargs.do_sample,
                 "validate": True,
                 "global_steps": self.global_steps,
+                "val_temperature": val_kwargs.temperature,
+                "val_top_p": val_kwargs.top_p,
             }
             print(f"test_gen_batch meta info: {test_gen_batch.meta_info}")
 
@@ -937,7 +960,10 @@ class RayPPOTrainer:
                 "reward_extra_infos_dict": reward_extra_infos_dict,
             }
         data_sources = np.concatenate(data_source_lst, axis=0)
-        return self._val_metrics_update(data_sources, sample_uids, reward_extra_infos_dict, sample_turns)
+        val_metrics = self._val_metrics_update(data_sources, sample_uids, reward_extra_infos_dict, sample_turns)
+        if metric_tag:
+            val_metrics = {k.replace("val-", f"val-{metric_tag}-", 1): v for k, v in val_metrics.items()}
+        return val_metrics
 
     def _val_metrics_update(self, data_sources, sample_uids, reward_extra_infos_dict, sample_turns):
         data_src2var2metric2val = process_validation_metrics(data_sources, sample_uids, reward_extra_infos_dict)
@@ -1579,7 +1605,10 @@ class RayPPOTrainer:
         # perform validation before training
         # currently, we only support validation using the reward_function.
         if self.val_reward_fn is not None and self.config.trainer.get("val_before_train", True):
-            val_metrics = self._validate()
+            val_metrics = self._validate(metric_tag="sampled")
+            extra_vk = self.config.actor_rollout_ref.rollout.get("extra_val_kwargs", None)
+            if extra_vk is not None and extra_vk.enabled:
+                val_metrics.update(self._validate(val_kwargs_override=extra_vk, metric_tag="greedy"))
             assert val_metrics, f"{val_metrics=}"
             pprint(f"Initial validation metrics: {val_metrics}")
             logger.log(data=val_metrics, step=self.global_steps)
@@ -1688,6 +1717,11 @@ class RayPPOTrainer:
 
                     if "response_mask" not in batch.batch.keys():
                         batch.batch["response_mask"] = compute_response_mask(batch)
+                    choice_mask_last_n_tokens = self.config.algorithm.get("choice_mask_last_n_tokens", 0)
+                    if choice_mask_last_n_tokens > 0:
+                        batch.batch["response_mask"] = apply_choice_mask_to_response_mask(
+                            batch.batch["response_mask"], choice_mask_last_n_tokens
+                        )
                     # Balance the number of valid tokens across DP ranks.
                     # NOTE: This usually changes the order of data in the `batch`,
                     # which won't affect the advantage calculation (since it's based on uid),
@@ -1859,7 +1893,10 @@ class RayPPOTrainer:
                     and (is_last_step or self.global_steps % self.config.trainer.test_freq == 0)
                 ):
                     with marked_timer("testing", timing_raw, color="green"):
-                        val_metrics: dict = self._validate()
+                        val_metrics: dict = self._validate(metric_tag="sampled")
+                        extra_vk = self.config.actor_rollout_ref.rollout.get("extra_val_kwargs", None)
+                        if extra_vk is not None:
+                            val_metrics.update(self._validate(val_kwargs_override=extra_vk, metric_tag="greedy"))
                         if is_last_step:
                             last_val_metrics = val_metrics
                     metrics.update(val_metrics)

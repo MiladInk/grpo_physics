@@ -433,8 +433,8 @@ class AgentLoopWorker:
 
         # override sampling params for validation
         if batch.meta_info.get("validate", False):
-            sampling_params["top_p"] = config.val_kwargs.top_p
-            sampling_params["temperature"] = config.val_kwargs.temperature
+            sampling_params["top_p"] = batch.meta_info.get("val_top_p", config.val_kwargs.top_p)
+            sampling_params["temperature"] = batch.meta_info.get("val_temperature", config.val_kwargs.temperature)
 
         # by default, we assume it's a single turn agent
         if "agent_name" not in batch.non_tensor_batch:

@@ -40,6 +40,7 @@ class SamplingConfig(BaseConfig):
     top_p: float = 1.0
     do_sample: bool = True
     n: int = 1
+    enabled: bool = True
 
 
 @dataclass
@@ -156,6 +157,7 @@ class RolloutConfig(BaseConfig):
     # train_sampling_config: SamplingConfig = field(default_factory=SamplingConfig)
 
     val_kwargs: SamplingConfig = field(default_factory=SamplingConfig)
+    extra_val_kwargs: Optional[SamplingConfig] = None
 
     max_model_len: Optional[int] = None
     max_num_seqs: int = 1024

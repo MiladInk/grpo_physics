@@ -677,7 +677,27 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
 
     async def rollout_mode(self):
         """Context switch hybridengine to rollout mode."""
+        def _rss():
+            try:
+                return psutil.Process().memory_info().rss // (1024 * 1024)
+            except Exception:
+                return -1
+
+        import torch as _torch
+        def _gpu_stats(label):
+            alloc = _torch.cuda.memory_allocated() / 1024**3
+            res = _torch.cuda.memory_reserved() / 1024**3
+            free, total = _torch.cuda.mem_get_info()
+            print(f"[ROLLOUT_MODE] {label}: alloc={alloc:.2f}GiB res={res:.2f}GiB free={free/1024**3:.2f}GiB", flush=True)
+
+        print(f"[ROLLOUT_MODE] START RSS={_rss()}MB", flush=True)
+        _gpu_stats("start")
+        # Free FSDP flat_param gradient buffer (persists after actor update if not explicitly freed)
+        if hasattr(self, "actor_module_fsdp"):
+            self.actor_module_fsdp.zero_grad(set_to_none=True)
+            _gpu_stats("after zero_grad")
         aggressive_empty_cache(force_sync=True)
+        _gpu_stats("after aggressive_empty_cache")
 
         log_gpu_memory_usage("Before load_fsdp_model_to_gpu", logger=logger)
         if self._is_offload_param:
@@ -688,19 +708,29 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
         peft_model = getattr(self.actor_module_fsdp, "_fsdp_wrapped_module", self.actor_module_fsdp)
         if hasattr(peft_model, "peft_config"):  # LoRA
             peft_config = peft_model.peft_config.get("default", None)
+            import torch
+            _gpu_alloc = torch.cuda.memory_allocated() / 1024**3
+            _gpu_res = torch.cuda.memory_reserved() / 1024**3
+            _gpu_free_cuda, _gpu_total_cuda = torch.cuda.mem_get_info()
+            print(f"[ROLLOUT_MODE] Before collect_lora_params RSS={_rss()}MB "
+                  f"GPU alloc={_gpu_alloc:.2f}GiB reserved={_gpu_res:.2f}GiB "
+                  f"cuda_free={_gpu_free_cuda/1024**3:.2f}GiB cuda_total={_gpu_total_cuda/1024**3:.2f}GiB", flush=True)
             params = collect_lora_params(
                 module=self.actor_module_fsdp,
                 layered_summon=self.config.rollout.get("layered_summon", False),
                 base_sync_done=self.base_sync_done,
             )
+            print(f"[ROLLOUT_MODE] After collect_lora_params RSS={_rss()}MB n_params={len(params)}", flush=True)
             if not self.base_sync_done:
                 params = {replace_lora_wrapper(k, peft_config): v for k, v in params.items()}
         else:
             params = self.actor_module_fsdp.state_dict()
 
+        print(f"[ROLLOUT_MODE] Before convert_weight_keys RSS={_rss()}MB", flush=True)
         params = convert_weight_keys(
             params, getattr(self.actor_module_fsdp, "_fsdp_wrapped_module", self.actor_module_fsdp)
         )
+        print(f"[ROLLOUT_MODE] After convert_weight_keys RSS={_rss()}MB", flush=True)
 
         # Special handling for LoRA with sleep_level=2:
         # When sleep_level=2, base model weights are destroyed during each sleep cycle.
@@ -733,8 +763,10 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
                 for name, param in params.items()
             )
 
+        print(f"[ROLLOUT_MODE] Before resume weights RSS={_rss()}MB", flush=True)
         if self.config.rollout.free_cache_engine:
             await self.rollout.resume(tags=["weights"])
+        print(f"[ROLLOUT_MODE] After resume weights RSS={_rss()}MB", flush=True)
         log_gpu_memory_usage("After resume weights", logger=logger)
 
         if peft_config is not None and getattr(self.rollout, "sleep_level", None) == 2:
@@ -745,12 +777,16 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
             await self.rollout.update_weights(per_tensor_base_params, base_sync_done=False)
             del base_model_params, per_tensor_base_params
 
+        print(f"[ROLLOUT_MODE] Before update_weights RSS={_rss()}MB", flush=True)
         await self.rollout.update_weights(per_tensor_param, peft_config=peft_config, base_sync_done=self.base_sync_done)
+        print(f"[ROLLOUT_MODE] After update_weights RSS={_rss()}MB", flush=True)
         log_gpu_memory_usage("After update_weights", logger=logger)
         del params, per_tensor_param
         aggressive_empty_cache(force_sync=True)
+        print(f"[ROLLOUT_MODE] Before resume kv_cache RSS={_rss()}MB", flush=True)
         if self.config.rollout.free_cache_engine:
             await self.rollout.resume(tags=["kv_cache"])
+        print(f"[ROLLOUT_MODE] After resume kv_cache RSS={_rss()}MB", flush=True)
         log_gpu_memory_usage("After resume kv_cache", logger=logger)
 
         self.base_sync_done = True

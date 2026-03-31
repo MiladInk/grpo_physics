@@ -119,6 +119,9 @@ algorithm:
     # Power used for weight scaling in "pow" method
     weight_pow: 2.0
 
+  # Number of valid response tokens to mask from the tail during training updates only
+  choice_mask_last_n_tokens: 0
+
 # config for the trainer
 trainer:
 
@@ -140,8 +143,11 @@ trainer:
   # Logging backends to use: "console", "wandb", etc.
   logger: ["console", "wandb"]
 
+  # Tags attached to the wandb run (e.g. ["sweep-lr"])
+  wandb_tags: []
+
   # Number of generations to log during validation
-  log_val_generations: 0
+  log_val_generations: 8
 
   # Directory for logging rollout data; no dump if null
   rollout_data_dir: null

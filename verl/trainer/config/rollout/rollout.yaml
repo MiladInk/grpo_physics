@@ -125,7 +125,7 @@ engine_kwargs:
   # sglang engine config
   sglang: {}
 
-# Sampling parameters used during validation.
+# Sampling parameters used during validation (sampled pass: matches training distribution).
 val_kwargs:
 
   # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
@@ -138,13 +138,26 @@ val_kwargs:
   # Top-p sampling parameter. Default 1.0.
   top_p: 1.0
 
-  # Sampling temperature for rollout.
+  # Sampling temperature — matches training temperature by default.
+  temperature: ${..temperature}
+
+  # number of samples per prompt for validation
+  n: 4
+
+  # Whether to sample during training rollout.
+  do_sample: True
+
+# Second independent validation pass (e.g. greedy). Set enabled: True to activate.
+extra_val_kwargs:
+
+  # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
+  _target_: verl.workers.config.SamplingConfig
+
+  enabled: False
+  top_k: -1
+  top_p: 1.0
   temperature: 0
-
-  # whether to repeat n times for validation
   n: 1
-
-  # Whether to sample during training rollout. False uses greedy sampling.
   do_sample: False
 
 # Multi-turn interaction config for tools or chat.
