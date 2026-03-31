@@ -222,6 +222,8 @@ class RolloutConfig(BaseConfig):
 
     enable_sleep_mode: bool = True
 
+    choice_permutation: bool = False
+
     def __post_init__(self):
         """Validate the rollout config"""
         # Deprecation warning for mode field - only async mode is supported
