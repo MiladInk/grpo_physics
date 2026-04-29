@@ -6,16 +6,23 @@ meaning: new slot A shows the text originally labelled C, new slot B shows origi
 """
 
 import copy
-import re
 import random
 from typing import Optional
 
 LABELS = ['A', 'B', 'C', 'D']
 
 
-def random_permutation(rng: Optional[random.Random] = None) -> list[str]:
-    """Return a random permutation of LABELS."""
-    perm = list(LABELS)
+def _choice_labels(choices_raw: Optional[dict] = None, perm: Optional[list[str]] = None) -> list[str]:
+    if choices_raw is not None:
+        return [label for label in LABELS if choices_raw.get(label) is not None]
+    if perm is not None:
+        return LABELS[: len(perm)]
+    return list(LABELS)
+
+
+def random_permutation(rng: Optional[random.Random] = None, labels: Optional[list[str]] = None) -> list[str]:
+    """Return a random permutation of the provided labels."""
+    perm = list(labels if labels is not None else LABELS)
     if rng is not None:
         rng.shuffle(perm)
     else:
@@ -23,36 +30,19 @@ def random_permutation(rng: Optional[random.Random] = None) -> list[str]:
     return perm
 
 
-def apply_perm_to_ground_truth(original_gt: str, perm: list[str]) -> str:
+def apply_perm_to_ground_truth(original_gt: str, perm: list[str], labels: Optional[list[str]] = None) -> str:
     """Map the original correct letter through a permutation to the new correct letter.
 
     Args:
         original_gt: The correct answer letter before permutation, e.g. 'C'.
-        perm: Permutation list where perm[i] is the original label that occupies new slot LABELS[i].
+        perm: Permutation list where perm[i] is the original label that occupies new slot labels[i].
+        labels: Available labels for this question. Defaults to the first len(perm) canonical labels.
 
     Returns:
         The new correct letter after permutation.
     """
-    return LABELS[perm.index(original_gt)]
-
-
-def parse_choices_from_messages(messages: list[dict]) -> Optional[dict]:
-    """Extract choices_raw dict from an already-formatted user message.
-
-    Handles the SciKnowEval prompt format:
-        ...question text...\n\nA: text1\nB: text2\nC: text3\nD: text4\nPlease reason...
-
-    Returns dict like {'A': 'text1', 'B': 'text2', 'C': 'text3', 'D': 'text4'},
-    or None if the pattern is not found.
-    """
-    for msg in messages:
-        if msg.get("role") == "user":
-            content = msg["content"]
-            matches = re.findall(r'^([A-D]):\s*(.+)$', content, re.MULTILINE)
-            if len(matches) == 4 and [m[0] for m in matches] == LABELS:
-                return {label: text.strip() for label, text in matches}
-    return None
-
+    active_labels = labels if labels is not None else _choice_labels(perm=perm)
+    return active_labels[perm.index(original_gt)]
 
 def apply_perm_to_prompt_messages(
     messages: list[dict],
@@ -62,8 +52,9 @@ def apply_perm_to_prompt_messages(
 ) -> list[dict]:
     """Deep-copy messages and replace the user-message choices block with permuted choices.
 
-    Reconstructs the user message content as:
-        {question_text}\n\n{A: text_for_perm[0]}\n{B: text_for_perm[1]}\n...\nPlease reason step by step.
+    Replaces only the choice lines in the original user message when possible, preserving
+    any surrounding text exactly. If the choice block cannot be located, falls back to
+    reconstructing the message from question_text and the standard trailing instruction.
 
     Args:
         messages: Original list of message dicts (role/content).
@@ -74,13 +65,33 @@ def apply_perm_to_prompt_messages(
     Returns:
         New list of message dicts with the user message reflecting the permuted choices.
     """
-    new_choices_lines = [f"{LABELS[i]}: {choices_raw[perm[i]]}" for i in range(4)]
+    choice_labels = _choice_labels(choices_raw=choices_raw)
+    new_choices_lines = [f"{choice_labels[i]}: {choices_raw[perm[i]]}" for i in range(len(choice_labels))]
     new_choices_block = "\n".join(new_choices_lines)
-    new_user_content = f"{question_text}\n\n{new_choices_block}\nPlease reason step by step."
 
     new_messages = copy.deepcopy(messages)
     for msg in new_messages:
         if msg["role"] == "user":
-            msg["content"] = new_user_content
+            content = msg["content"]
+            lines = content.splitlines()
+
+            block_start = None
+            block_end = None
+            expected_idx = 0
+            for idx, line in enumerate(lines):
+                if expected_idx < len(choice_labels) and line.startswith(f"{choice_labels[expected_idx]}:"):
+                    if block_start is None:
+                        block_start = idx
+                    block_end = idx
+                    expected_idx += 1
+                    if expected_idx == len(choice_labels):
+                        break
+
+            if expected_idx == len(choice_labels) and block_start is not None and block_end is not None:
+                new_lines = lines[:block_start] + new_choices_lines + lines[block_end + 1 :]
+                msg["content"] = "\n".join(new_lines)
+                break
+
+            msg["content"] = f"{question_text}\n\n{new_choices_block}\nPlease reason step by step."
             break
     return new_messages

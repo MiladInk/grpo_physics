@@ -326,6 +326,9 @@ def compute_grpo_outcome_advantage(
             else:
                 scores[i] = scores[i] - id2mean[index[i]]
 
+        if config is not None and getattr(config, "positive_advantage_only", False):
+            scores.clamp_(min=0)
+
         scores = scores.unsqueeze(-1) * response_mask
 
     return scores, scores
@@ -354,6 +357,9 @@ def compute_grpo_vectorized_outcome_advantage(
             scalars = (scores - mean_g[g]) / (std_g[g] + epsilon)
         else:
             scalars = scores - mean_g[g]
+
+        if config is not None and getattr(config, "positive_advantage_only", False):
+            scalars = scalars.clamp(min=0)
 
         advantages = scalars.unsqueeze(-1) * response_mask
         return advantages, advantages

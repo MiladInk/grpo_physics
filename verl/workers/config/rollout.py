@@ -224,6 +224,12 @@ class RolloutConfig(BaseConfig):
 
     choice_permutation: bool = False
 
+    # How to apply choice permutations when choice_permutation=True.
+    # "within_group" (default): each GRPO copy gets a different random permutation.
+    # "across_epoch": all copies in a group share one permutation; it changes
+    #                 naturally each time the question is re-sampled in a new epoch.
+    choice_permutation_mode: str = "within_group"
+
     def __post_init__(self):
         """Validate the rollout config"""
         # Deprecation warning for mode field - only async mode is supported

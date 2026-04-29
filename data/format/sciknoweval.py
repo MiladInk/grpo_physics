@@ -2,6 +2,8 @@ from datasets import Dataset, load_dataset
 from typing import Optional, Dict, List
 from pathlib import Path
 
+LABELS = ["A", "B", "C", "D"]
+
 
 SYSTEM_PROMPT = """
 Given a question and four options, please select the right answer. Respond in the following format:
@@ -24,7 +26,8 @@ def format_choices(choices: Dict[str, str]) -> str:
     return "\n".join([f"{label}: {text}" for label, text in zip(labels, texts)])
 
 def format(row: dict) -> dict:
-    choices_raw = {label: text for label, text in zip(row['choices']['label'], row['choices']['text'])}
+    choices_raw = {label: None for label in LABELS}
+    choices_raw.update({label: text for label, text in zip(row['choices']['label'], row['choices']['text'])})
     return {
         "dataset": "sciknoweval",
         "system": SYSTEM_PROMPT,
@@ -54,5 +57,4 @@ def load_sciknoweval(
         ds = ds.filter(lambda x: x['type'] in types)
 
     original_columns = ds.column_names
-    return ds.map(format, remove_columns=original_columns)
-
+    return ds.map(format, remove_columns=original_columns, load_from_cache_file=False)

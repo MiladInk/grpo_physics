@@ -11,6 +11,8 @@ from data.format.code import load_code
 from data.format.sciknoweval import load_sciknoweval
 from data.utils.data_handling import write_hf_to_json
 
+SCIKNOWEVAL_DOMAINS = ["Biology", "Chemistry", "Material", "Physics"]
+
 
 def _add_embeddings(ds, embeddings_file = None):
     if not embeddings_file is None:
@@ -18,6 +20,23 @@ def _add_embeddings(ds, embeddings_file = None):
         ds = ds.add_column("embedding", [embeddings[i] for i in range(len(ds))])
     else:
         ds = ds.add_column("embedding", [np.array([])] * len(ds))
+    return ds
+
+
+def _load_sciknoweval_dataset(dataset_name: str, embeddings_file: str | None = None) -> Dataset:
+    ds = load_sciknoweval(
+        domains=[dataset_name],
+        levels=["L3"],
+        types=["mcq-4-choices", "mcq-2-choices"],
+    )
+    ds = ds.add_column("idx", list(range(len(ds))))
+    ds = _add_embeddings(ds, embeddings_file=embeddings_file)
+
+    ds = ds.map(lambda ex: {"tests": "-" if ex["tests"] is None else ex["tests"]}, writer_batch_size=64)
+    ds = ds.map(lambda ex: {"answer": "-" if ex["answer"] is None else ex["answer"]})
+    ds = ds.map(lambda ex: {"dataset": "-" if ex["dataset"] is None else ex["dataset"]})
+    ds = ds.map(lambda ex: {"elo": "-" if ex["elo"] is None else ex["elo"]})
+    ds = ds.map(lambda ex: {"description": ex["description"] + f" The solution will be evaluated in a {ex['kind']} environment."})
     return ds
 
 
@@ -30,7 +49,19 @@ def load_dataset_hf(
     embeddings_file: str | None = None,
 ) -> Dataset:
 
-    final_columns = ["idx", "kind", "dataset", "answer", "elo", "prompt", "description", "tests", "embedding", "system"]
+    final_columns = [
+        "idx",
+        "kind",
+        "dataset",
+        "answer",
+        "elo",
+        "prompt",
+        "description",
+        "tests",
+        "embedding",
+        "system",
+        "choices_raw",
+    ]
 
     if category == "false":
         category = None
@@ -47,42 +78,40 @@ def load_dataset_hf(
         ds = load_code(dataset_name)
     elif dataset_name == "tooluse":
         print("Tooluse dataset is already loaded. You can proceed to preprocess it.")
-    elif dataset_name in ["Biology", "Chemistry", "Material", "Physics"]:
-        ds = load_sciknoweval(
-            domains=[dataset_name],
-            levels=["L3"],
-            types=["mcq-4-choices", "mcq-2-choices"],
-        )
+    elif dataset_name in SCIKNOWEVAL_DOMAINS:
+        ds = _load_sciknoweval_dataset(dataset_name, embeddings_file=embeddings_file)
     else:
         raise ValueError(f"Dataset {dataset_name} not supported.")
-    ds = ds.add_column("idx", list(range(len(ds))))
-    ds = _add_embeddings(ds, embeddings_file=embeddings_file)
+    if dataset_name not in SCIKNOWEVAL_DOMAINS:
+        ds = ds.add_column("idx", list(range(len(ds))))
+        ds = _add_embeddings(ds, embeddings_file=embeddings_file)
 
 
     # Common shape across datasets
     print(len(ds))
-    if not "tests" in ds.column_names:
+    if dataset_name not in SCIKNOWEVAL_DOMAINS and not "tests" in ds.column_names:
         ds = ds.add_column("tests", ["-"] * len(ds))
-    else:
+    elif dataset_name not in SCIKNOWEVAL_DOMAINS:
         ds = ds.map(lambda ex: {"tests": "-" if ex["tests"] is None else ex["tests"]},  writer_batch_size=64)
 
-    if not "answer" in ds.column_names:
+    if dataset_name not in SCIKNOWEVAL_DOMAINS and not "answer" in ds.column_names:
         ds = ds.add_column("answer", ["-"] * len(ds))
-    else:
+    elif dataset_name not in SCIKNOWEVAL_DOMAINS:
         ds = ds.map(lambda ex: {"answer": "-" if ex["answer"] is None else ex["answer"]})
 
-    if not "dataset" in ds.column_names:
+    if dataset_name not in SCIKNOWEVAL_DOMAINS and not "dataset" in ds.column_names:
         ds = ds.add_column("dataset", [dataset_name] * len(ds))
-    else:
+    elif dataset_name not in SCIKNOWEVAL_DOMAINS:
         ds = ds.map(lambda ex: {"dataset": "-" if ex["dataset"] is None else ex["dataset"]})
 
-    if not "elo" in ds.column_names:
+    if dataset_name not in SCIKNOWEVAL_DOMAINS and not "elo" in ds.column_names:
         ds = ds.add_column("elo", ["-"] * len(ds))
-    else:
+    elif dataset_name not in SCIKNOWEVAL_DOMAINS:
         ds = ds.map(lambda ex: {"elo": "-" if ex["elo"] is None else ex["elo"]})
 
     # Add correct suffix to each description
-    ds = ds.map(lambda ex: {"description": ex["description"] + f" The solution will be evaluated in a {ex['kind']} environment."})
+    if dataset_name not in SCIKNOWEVAL_DOMAINS:
+        ds = ds.map(lambda ex: {"description": ex["description"] + f" The solution will be evaluated in a {ex['kind']} environment."})
 
     final_columns = [c for c in final_columns if c in ds.column_names]
     ds = ds.select_columns(final_columns)

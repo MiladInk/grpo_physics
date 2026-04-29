@@ -2,14 +2,18 @@
 
 import copy
 import random
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
+import torch
 
+from verl.protocol import DataProto
+from verl.trainer.ppo.ray_trainer import RayPPOTrainer
 from verl.utils.choice_permutation import (
     LABELS,
     apply_perm_to_ground_truth,
     apply_perm_to_prompt_messages,
-    parse_choices_from_messages,
     random_permutation,
 )
 from verl.utils.reward_score.feedback import mcq
@@ -34,6 +38,19 @@ ORIGINAL_MESSAGES = [
             "Please reason step by step."
         ),
     },
+]
+
+TWO_CHOICE_RAW = {"A": "fluoresces", "B": "does not fluoresce"}
+TWO_CHOICE_MESSAGES = [
+    {
+        "role": "user",
+        "content": (
+            "Which mutant is brighter?\n\n"
+            "A: fluoresces\n"
+            "B: does not fluoresce\n"
+            "Please reason step by step."
+        ),
+    }
 ]
 
 
@@ -124,6 +141,17 @@ def test_prompt_system_unchanged():
     assert new_system == original_system
 
 
+def test_prompt_choices_replaced_two_choice():
+    """Two-choice MCQs should only permute the available labels."""
+    perm = ["B", "A"]
+    new_msgs = apply_perm_to_prompt_messages(TWO_CHOICE_MESSAGES, TWO_CHOICE_RAW, "Which mutant is brighter?", perm)
+    user_content = next(m["content"] for m in new_msgs if m["role"] == "user")
+    assert "A: does not fluoresce" in user_content
+    assert "B: fluoresces" in user_content
+    assert "C:" not in user_content
+    assert "D:" not in user_content
+
+
 def test_original_messages_not_mutated():
     """apply_perm_to_prompt_messages must not mutate the input messages."""
     messages_copy = copy.deepcopy(ORIGINAL_MESSAGES)
@@ -162,6 +190,13 @@ def test_reward_wrong_old_label_after_permutation():
     assert result["score"] == 0.0
 
 
+def test_apply_perm_two_choice_ground_truth():
+    """Ground-truth remapping should work for two-choice MCQs as well."""
+    perm = ["B", "A"]
+    new_gt = apply_perm_to_ground_truth("A", perm, labels=["A", "B"])
+    assert new_gt == "B"
+
+
 # ---------------------------------------------------------------------------
 # 5. n copies have distinct permutations
 # ---------------------------------------------------------------------------
@@ -186,29 +221,6 @@ def test_permutations_seeded_reproducible():
 # 6. Non-MCQ samples fall back to plain copy
 # ---------------------------------------------------------------------------
 
-def test_parse_choices_from_messages():
-    """parse_choices_from_messages recovers choices_raw from a formatted prompt."""
-    parsed = parse_choices_from_messages(ORIGINAL_MESSAGES)
-    assert parsed == CHOICES_RAW, f"Expected {CHOICES_RAW}, got {parsed}"
-
-
-def test_parse_choices_missing_returns_none():
-    """parse_choices_from_messages returns None when pattern is not present."""
-    msgs = [{"role": "user", "content": "What is 2+2?"}]
-    assert parse_choices_from_messages(msgs) is None
-
-
-def test_permutation_round_trip_via_parse():
-    """Parsing choices from a permuted prompt and re-permuting gives consistent results."""
-    perm = ["C", "A", "D", "B"]
-    permuted_msgs = apply_perm_to_prompt_messages(ORIGINAL_MESSAGES, CHOICES_RAW, QUESTION_TEXT, perm)
-    reparsed = parse_choices_from_messages(permuted_msgs)
-    # After permutation: A=digestion (old C), B=photosynthesis (old A), C=cancer (old D), D=osmosis (old B)
-    assert reparsed["A"] == CHOICES_RAW["C"]
-    assert reparsed["B"] == CHOICES_RAW["A"]
-    assert reparsed["C"] == CHOICES_RAW["D"]
-    assert reparsed["D"] == CHOICES_RAW["B"]
-
 
 def test_non_mcq_prompt_unchanged():
     """When choices_raw is None (non-MCQ), apply_perm_to_prompt_messages is not called
@@ -223,3 +235,61 @@ def test_non_mcq_prompt_unchanged():
     assert "B: osmosis" in user_content
     assert "C: digestion" in user_content
     assert "D: cancer" in user_content
+
+
+def test_repeated_batch_raw_prompt_matches_gen_batch_for_union():
+    """Repeated training metadata should match the permuted rollout metadata before union()."""
+    trainer = RayPPOTrainer.__new__(RayPPOTrainer)
+    trainer.config = SimpleNamespace(
+        actor_rollout_ref=SimpleNamespace(
+            rollout=SimpleNamespace(choice_permutation_mode="within_group")
+        )
+    )
+
+    batch = DataProto.from_dict(
+        tensors={"dummy": torch.zeros(1, 1)},
+        non_tensors={
+            "raw_prompt": np.array([ORIGINAL_MESSAGES], dtype=object),
+            "reward_model": np.array([{"ground_truth": "A"}], dtype=object),
+            "extra_info": np.array(
+                [{"choices_raw": CHOICES_RAW, "description": QUESTION_TEXT}],
+                dtype=object,
+            ),
+        }
+    )
+    gen_batch = DataProto.from_dict(
+        tensors={"dummy": torch.zeros(1, 1)},
+        non_tensors={
+            "raw_prompt": np.array([ORIGINAL_MESSAGES], dtype=object),
+        }
+    )
+
+    expanded_gen, perms = RayPPOTrainer._repeat_gen_batch_with_choice_permutation(trainer, gen_batch, batch, n=2)
+    repeated_batch = RayPPOTrainer._repeat_batch_with_permuted_ground_truth(trainer, batch, n=2, perms=perms)
+
+    repeated_batch.union(expanded_gen)
+
+    assert np.array_equal(repeated_batch.non_tensor_batch["raw_prompt"], expanded_gen.non_tensor_batch["raw_prompt"])
+
+
+def test_drop_rollout_echoed_raw_prompt_before_union():
+    """Trainer should ignore rollout-echoed raw_prompt and keep its own trainer-side copy."""
+    trainer = RayPPOTrainer.__new__(RayPPOTrainer)
+    trainer_batch = DataProto.from_dict(
+        tensors={"dummy": torch.zeros(1, 1)},
+        non_tensors={
+            "raw_prompt": np.array([ORIGINAL_MESSAGES], dtype=object),
+        },
+    )
+    rollout_output = DataProto.from_dict(
+        tensors={"responses": torch.zeros(1, 1, dtype=torch.long)},
+        non_tensors={
+            "raw_prompt": np.array([[{"role": "user", "content": "different"}]], dtype=object),
+        },
+    )
+
+    rollout_output = RayPPOTrainer._drop_rollout_echoed_non_tensor_fields(rollout_output)
+    merged = trainer_batch.union(rollout_output)
+
+    assert "raw_prompt" in merged.non_tensor_batch
+    assert np.array_equal(merged.non_tensor_batch["raw_prompt"], np.array([ORIGINAL_MESSAGES], dtype=object))

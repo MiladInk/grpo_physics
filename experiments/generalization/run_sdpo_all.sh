@@ -17,11 +17,11 @@ CONFIG_NAME="sdpo"
 BASE_JOB_NAME="rlvr"
 
 DATA_PATHS=(
-    "datasets/sciknoweval/biology/"
-    "datasets/sciknoweval/chemistry/"
-    "datasets/sciknoweval/material/"
-    "datasets/sciknoweval/physics/"
-    "datasets/tooluse"
+    "ourdatasets/sciknoweval/biology/"
+    "ourdatasets/sciknoweval/chemistry/"
+    "ourdatasets/sciknoweval/material/"
+    "ourdatasets/sciknoweval/physics/"
+    "ourdatasets/tooluse"
 )
 
 # Fixed Slurm resources

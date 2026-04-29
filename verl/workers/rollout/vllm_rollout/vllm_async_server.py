@@ -466,8 +466,14 @@ class vLLMHttpServer:
         image_data: Optional[list[Any]] = None,
         video_data: Optional[list[Any]] = None,
         priority: int = 0,
+        use_base_model: bool = False,
     ) -> TokenOutput:
-        """Generate sequence with token-in-token-out."""
+        """Generate sequence with token-in-token-out.
+
+        When ``use_base_model=True``, the LoRA adapter is bypassed (no
+        ``lora_request`` is attached to the vLLM request), which queries the
+        underlying base model. Used by the judge-filter path.
+        """
         # Calculate the maximum possible new tokens based on available context space
         # This serves as a safety upper bound
         max_possible_tokens = self.config.max_model_len - len(prompt_ids)
@@ -505,9 +511,9 @@ class vLLMHttpServer:
 
         prompt = TokensPrompt(prompt_token_ids=prompt_ids, multi_modal_data=multi_modal_data)
 
-        # Add lora request
+        # Add lora request (skipped when use_base_model=True to query base weights)
         lora_request = None
-        if self.model_config.lora_rank > 0:
+        if not use_base_model and self.model_config.lora_rank > 0:
             # Make sure we also check that the lora is already loaded in the engine
             lora_loaded = VLLM_LORA_INT_ID in await self.engine.list_loras()
             if lora_loaded:

@@ -9,7 +9,7 @@
 CONFIG_NAME="sdpo"
 
 # Default to ToolUse dataset
-DATA_PATH="datasets/tooluse"
+DATA_PATH="ourdatasets/tooluse"
 
 # Hyperparameters (from experiments/run_sdpo_all.sh)
 TRAIN_BATCH_SIZE=32

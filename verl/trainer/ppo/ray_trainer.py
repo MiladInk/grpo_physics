@@ -40,7 +40,7 @@ from tqdm import tqdm
 
 from verl import DataProto
 from verl.experimental.dataset.sampler import AbstractCurriculumSampler
-from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, parse_choices_from_messages, random_permutation
+from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, random_permutation
 from verl.protocol import pad_dataproto_to_divisor, unpad_dataproto
 from verl.single_controller.ray import RayClassWithInitArgs, RayResourcePool, RayWorkerGroup
 from verl.single_controller.ray.base import create_colocated_worker_cls
@@ -267,6 +267,7 @@ def compute_advantage(
             response_mask=grpo_calculation_mask,
             index=data.non_tensor_batch["uid"],
             norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
+            config=config,
         )
         data.batch["advantages"] = advantages
         data.batch["returns"] = returns
@@ -476,6 +477,27 @@ class RayPPOTrainer:
                     self.config.critic.optim.total_training_steps = total_training_steps
         except Exception as e:
             print(f"Warning: Could not set total_training_steps in config. Structure missing? Error: {e}")
+
+    @staticmethod
+    def _compute_choice_dist_metrics(preds, prefix: str) -> dict:
+        """Fraction of predicted answer letters per step, for wandb line-plot panels.
+        Fixed keyset (A-J + invalid) keeps each letter's series present at every step."""
+        letters = [chr(ord("A") + i) for i in range(10)]
+        counts = {L: 0 for L in letters}
+        counts["invalid"] = 0
+        total = 0
+        for p in preds:
+            if p is None:
+                continue
+            s = str(p).strip().upper()
+            if len(s) == 1 and s in counts:
+                counts[s] += 1
+            else:
+                counts["invalid"] += 1
+            total += 1
+        if total == 0:
+            return {}
+        return {f"{prefix}/{k}": v / total for k, v in counts.items()}
 
     def _dump_generations(self, inputs, outputs, gts, scores, reward_extra_infos_dict, dump_path):
         """Dump rollout/validation samples as JSONL."""
@@ -815,11 +837,74 @@ class RayPPOTrainer:
             "self_distillation_mask": self_distillation_mask,
         }), metrics
 
+    def _build_choice_permutation_outputs(
+        self,
+        *,
+        extra_info: Optional[dict],
+        original_gt: str,
+        prompt_messages: Optional[list[dict]],
+        raw_prompt_messages: Optional[list[dict]],
+        n: int,
+        perms: Optional[list[list[str]]] = None,
+    ) -> tuple[list[list[str]], list[Optional[list[dict]]], list[Optional[list[dict]]], list[Optional[str]]]:
+        """Build all permutation-derived per-copy outputs from one shared source of truth."""
+        choices_raw = extra_info.get("choices_raw") if extra_info else None
+        question_text = extra_info.get("description") if extra_info else None
+        choice_labels = [label for label in LABELS if choices_raw and choices_raw.get(label) is not None]
+
+        if original_gt in LABELS and (not choices_raw or not question_text):
+            raise ValueError(
+                "choice_permutation=True requires extra_info.choices_raw and extra_info.description "
+                f"for MCQ sample, but got choices_raw={choices_raw is not None}, "
+                f"description={question_text is not None}."
+            )
+        if original_gt in LABELS and original_gt not in choice_labels:
+            raise ValueError(
+                f"Ground truth label {original_gt} is not present in choices_raw for MCQ sample: {choice_labels}"
+            )
+
+        if perms is None:
+            mode = getattr(self.config.actor_rollout_ref.rollout, "choice_permutation_mode", "within_group")
+            group_perm = random_permutation(labels=choice_labels) if mode == "across_epoch" and choice_labels else None
+            perms = [
+                group_perm if mode == "across_epoch" and group_perm is not None else random_permutation(labels=choice_labels)
+                for _ in range(n)
+            ]
+
+        sample_prompts: list[Optional[list[dict]]] = []
+        sample_raw_prompts: list[Optional[list[dict]]] = []
+        sample_ground_truths: list[Optional[str]] = []
+        for perm in perms:
+            if choices_raw and question_text:
+                sample_prompts.append(
+                    apply_perm_to_prompt_messages(prompt_messages, choices_raw, question_text, perm)
+                    if prompt_messages is not None
+                    else None
+                )
+                sample_raw_prompts.append(
+                    apply_perm_to_prompt_messages(raw_prompt_messages, choices_raw, question_text, perm)
+                    if raw_prompt_messages is not None
+                    else None
+                )
+                sample_ground_truths.append(
+                    apply_perm_to_ground_truth(original_gt, perm, labels=choice_labels) if original_gt in LABELS else None
+                )
+            else:
+                sample_prompts.append(prompt_messages)
+                sample_raw_prompts.append(raw_prompt_messages)
+                sample_ground_truths.append(original_gt if original_gt in LABELS else None)
+
+        return perms, sample_prompts, sample_raw_prompts, sample_ground_truths
+
     def _repeat_gen_batch_with_choice_permutation(
         self, gen_batch: DataProto, batch: DataProto, n: int
     ) -> tuple[DataProto, list]:
-        """Like gen_batch.repeat(n, interleave=True) but each copy gets a different random
-        permutation of MCQ choice labels. Updates the 'prompt' messages in gen_batch.non_tensor_batch.
+        """Like gen_batch.repeat(n, interleave=True) but applies MCQ choice permutations.
+
+        Two modes (controlled by actor_rollout_ref.rollout.choice_permutation_mode):
+          "within_group" (default): each copy in the GRPO group gets a different random permutation.
+          "across_epoch": all copies in the group share one permutation per question; the permutation
+                          changes naturally each time the question is re-sampled in a new epoch.
 
         Samples without extra_info.choices_raw (non-MCQ) get plain identical copies.
 
@@ -827,35 +912,42 @@ class RayPPOTrainer:
             expanded: DataProto of size B*n with permuted prompts (interleaved).
             perms: flat list of length B*n; perms[i*n+j] is the permutation applied to copy j of sample i.
         """
+
         B = len(batch)
         perms = []
         new_prompts = []
+        new_raw_prompts = []
 
         has_prompt = "prompt" in gen_batch.non_tensor_batch
+        has_raw_prompt = "raw_prompt" in gen_batch.non_tensor_batch
 
         for i in range(B):
             extra_info = batch.non_tensor_batch["extra_info"][i] if "extra_info" in batch.non_tensor_batch else None
-            choices_raw = extra_info.get("choices_raw") if extra_info else None
-            question_text = extra_info.get("description") if extra_info else None
             original_messages = gen_batch.non_tensor_batch["prompt"][i] if has_prompt else None
-
-            # Fallback: parse choices directly from the prompt text if choices_raw is missing
-            if has_prompt and not choices_raw and original_messages is not None:
-                choices_raw = parse_choices_from_messages(original_messages)
-
-            for j in range(n):
-                perm = random_permutation()
-                perms.append(perm)
-                if has_prompt:
-                    if choices_raw and question_text:
-                        new_msg = apply_perm_to_prompt_messages(original_messages, choices_raw, question_text, perm)
-                    else:
-                        new_msg = original_messages
-                    new_prompts.append(new_msg)
+            original_raw_messages = gen_batch.non_tensor_batch["raw_prompt"][i] if has_raw_prompt else None
+            original_gt = (
+                batch.non_tensor_batch["reward_model"][i].get("ground_truth", "")
+                if "reward_model" in batch.non_tensor_batch
+                else ""
+            )
+            sample_perms, sample_prompts, sample_raw_prompts, _ = self._build_choice_permutation_outputs(
+                extra_info=extra_info,
+                original_gt=original_gt,
+                prompt_messages=original_messages,
+                raw_prompt_messages=original_raw_messages,
+                n=n,
+            )
+            perms.extend(sample_perms)
+            if has_prompt:
+                new_prompts.extend(sample_prompts)
+            if has_raw_prompt:
+                new_raw_prompts.extend(sample_raw_prompts)
 
         expanded = gen_batch.repeat(repeat_times=n, interleave=True)
         if has_prompt:
             expanded.non_tensor_batch["prompt"] = np.array(new_prompts, dtype=object)
+        if has_raw_prompt:
+            expanded.non_tensor_batch["raw_prompt"] = np.array(new_raw_prompts, dtype=object)
         return expanded, perms
 
     def _repeat_batch_with_permuted_ground_truth(
@@ -874,20 +966,30 @@ class RayPPOTrainer:
 
         B = len(batch)
         position_counts = [0, 0, 0, 0]
+        has_prompt = "prompt" in batch.non_tensor_batch
+        has_raw_prompt = "raw_prompt" in batch.non_tensor_batch
+        new_prompts = [] if has_prompt else None
+        new_raw_prompts = [] if has_raw_prompt else None
 
         for i in range(B):
             extra_info_i = batch.non_tensor_batch["extra_info"][i]
-            choices_raw = extra_info_i.get("choices_raw") if extra_info_i else None
-            # Fallback: parse choices from raw_prompt if choices_raw is missing
-            if not choices_raw and "raw_prompt" in batch.non_tensor_batch:
-                choices_raw = parse_choices_from_messages(batch.non_tensor_batch["raw_prompt"][i])
             original_gt = batch.non_tensor_batch["reward_model"][i].get("ground_truth", "")
+            original_messages = batch.non_tensor_batch["prompt"][i] if has_prompt else None
+            original_raw_messages = batch.non_tensor_batch["raw_prompt"][i] if has_raw_prompt else None
+            sample_perms = perms[i * n : (i + 1) * n]
+            _, sample_prompts, sample_raw_prompts, sample_ground_truths = self._build_choice_permutation_outputs(
+                extra_info=extra_info_i,
+                original_gt=original_gt,
+                prompt_messages=original_messages,
+                raw_prompt_messages=original_raw_messages,
+                n=n,
+                perms=sample_perms,
+            )
 
-            for j in range(n):
+            for j, perm in enumerate(sample_perms):
                 idx = i * n + j
-                perm = perms[idx]
-                if choices_raw and original_gt in LABELS:
-                    new_gt = apply_perm_to_ground_truth(original_gt, perm)
+                new_gt = sample_ground_truths[j]
+                if new_gt is not None:
                     position_counts[LABELS.index(new_gt)] += 1
                     repeated.non_tensor_batch["reward_model"][idx] = {
                         **repeated.non_tensor_batch["reward_model"][idx],
@@ -897,8 +999,16 @@ class RayPPOTrainer:
                         **repeated.non_tensor_batch["extra_info"][idx],
                         "choice_permutation": perm,
                     }
+                if has_prompt:
+                    new_prompts.append(sample_prompts[j])
+                if has_raw_prompt:
+                    new_raw_prompts.append(sample_raw_prompts[j])
 
         repeated.meta_info["choice_permutation/answer_position_dist"] = position_counts
+        if has_prompt:
+            repeated.non_tensor_batch["prompt"] = np.array(new_prompts, dtype=object)
+        if has_raw_prompt:
+            repeated.non_tensor_batch["raw_prompt"] = np.array(new_raw_prompts, dtype=object)
         return repeated
 
     def _get_gen_batch(self, batch: DataProto) -> DataProto:
@@ -917,6 +1027,20 @@ class RayPPOTrainer:
             gen_batch.non_tensor_batch.update(batch.non_tensor_batch)
 
         return gen_batch
+
+    @staticmethod
+    def _drop_rollout_echoed_non_tensor_fields(data: DataProto) -> DataProto:
+        """Drop non-tensor fields returned from rollout that are trainer-owned.
+
+        The trainer already keeps the authoritative `raw_prompt` in `batch.non_tensor_batch`.
+        Async rollout echoes that field back via agent-loop extra_fields, and DataProto.union()
+        then requires strict equality across object arrays. Removing the echoed field before union
+        keeps `batch` as the single source of truth and avoids false conflicts.
+        """
+        keys_to_pop = [key for key in ("raw_prompt",) if key in data.non_tensor_batch]
+        if keys_to_pop:
+            data.pop(non_tensor_batch_keys=keys_to_pop)
+        return data
 
     def _validate(self, merged: bool = False, val_kwargs_override=None, metric_tag: str = ""):
         val_kwargs = val_kwargs_override if val_kwargs_override is not None \
@@ -981,6 +1105,7 @@ class RayPPOTrainer:
 
             # unpad
             test_output_gen_batch = unpad_dataproto(test_output_gen_batch_padded, pad_size=pad_size)
+            test_output_gen_batch = self._drop_rollout_echoed_non_tensor_fields(test_output_gen_batch)
 
             print("validation generation end")
 
@@ -1076,6 +1201,12 @@ class RayPPOTrainer:
             metric_dict["val-aux/num_turns/min"] = sample_turns.min()
             metric_dict["val-aux/num_turns/max"] = sample_turns.max()
             metric_dict["val-aux/num_turns/mean"] = sample_turns.mean()
+
+        preds = reward_extra_infos_dict.get("pred", [])
+        if preds:
+            metric_dict.update(
+                self._compute_choice_dist_metrics(preds, prefix="val-aux/choice_dist")
+            )
 
         return metric_dict
 
@@ -1323,6 +1454,20 @@ class RayPPOTrainer:
         self.actor_rollout_wg.save_checkpoint(
             actor_local_path, actor_remote_path, self.global_steps, max_ckpt_to_keep=max_actor_ckpt_to_keep
         )
+
+        lora_archive_freq = self.config.trainer.get("lora_archive_freq", 0) or 0
+        if lora_archive_freq > 0 and self.global_steps % lora_archive_freq == 0:
+            import shutil
+            src = os.path.join(actor_local_path, "lora_adapter")
+            if os.path.isdir(src):
+                dst = os.path.join(
+                    self.config.trainer.default_local_dir,
+                    "lora_archive",
+                    f"global_step_{self.global_steps}",
+                )
+                if not os.path.exists(dst):
+                    shutil.copytree(src, dst)
+                    print(f"[lora_archive] copied {src} -> {dst}")
 
         if self.use_critic:
             critic_local_path = os.path.join(local_global_step_folder, str(Role.Critic))
@@ -1777,6 +1922,7 @@ class RayPPOTrainer:
                                 gen_baseline_output = self.actor_rollout_wg.generate_sequences(gen_baseline_batch)
                             else:
                                 gen_baseline_output = self.async_rollout_manager.generate_sequences(gen_baseline_batch)
+                            gen_baseline_output = self._drop_rollout_echoed_non_tensor_fields(gen_baseline_output)
                             batch = batch.union(gen_baseline_output)
                             # compute reward model score on batch
                             rm_scores = None
@@ -1810,6 +1956,7 @@ class RayPPOTrainer:
                                 metrics[f"choice_permutation/pos_{chr(65 + _k)}"] = _v
                     else:
                         batch = batch.repeat(repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True)
+                    gen_batch_output = self._drop_rollout_echoed_non_tensor_fields(gen_batch_output)
                     batch = batch.union(gen_batch_output)
 
                     if "response_mask" not in batch.batch.keys():
@@ -1913,6 +2060,31 @@ class RayPPOTrainer:
                         reward_extra_infos_dict: dict[str, list]
                         if self.config.reward_model.launch_reward_fn_async:
                             reward_tensor, reward_extra_infos_dict = ray.get(future_reward)
+
+                        # Base-model judge filter — training only, never validation.
+                        # Must run AFTER reward_tensor is materialized (including
+                        # the async branch) and BEFORE token_level_scores is set,
+                        # so the advantage uses the possibly-zeroed rewards.
+                        judge_cfg = self.config.algorithm.get("judge_filter", None)
+                        if judge_cfg is not None and judge_cfg.get("enable", False):
+                            if not self.async_rollout_mode:
+                                raise RuntimeError(
+                                    "algorithm.judge_filter.enable=True requires the async rollout "
+                                    "path (actor_rollout_ref.rollout.mode=async); the judge dispatches "
+                                    "prompts through async_rollout_manager."
+                                )
+                            with marked_timer("judge_filter", timing_raw, color="magenta"):
+                                from verl.trainer.ppo.judge_filter import apply_judge_filter
+
+                                reward_tensor, jf_metrics = apply_judge_filter(
+                                    batch=batch,
+                                    reward_tensor=reward_tensor,
+                                    async_rollout_manager=self.async_rollout_manager,
+                                    tokenizer=self.tokenizer,
+                                    cfg=judge_cfg,
+                                )
+                                metrics.update(jf_metrics)
+
                         batch.batch["token_level_scores"] = reward_tensor
 
                         self_distillation_data = self._maybe_build_self_distillation_batch(batch, reward_tensor, reward_extra_infos_dict)
@@ -1923,6 +2095,12 @@ class RayPPOTrainer:
 
                         if reward_extra_infos_dict:
                             batch.non_tensor_batch.update({k: np.array(v) for k, v in reward_extra_infos_dict.items()})
+                            if "pred" in reward_extra_infos_dict:
+                                metrics.update(
+                                    self._compute_choice_dist_metrics(
+                                        reward_extra_infos_dict["pred"], prefix="train/choice_dist"
+                                    )
+                                )
 
                         # compute rewards. apply_kl_penalty if available
                         if self.config.algorithm.use_kl_in_reward:

@@ -1,0 +1,8 @@
+{
+  "source_dir": "/home/mila/a/aghajohm/repos/generalization_slope_different_order/ourdatasets/sciknoweval/chemistry",
+  "strategy": "fix_letter",
+  "letter": "A",
+  "seed": 42,
+  "num_train": 1890,
+  "num_test": 210
+}

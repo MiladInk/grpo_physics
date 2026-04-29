@@ -113,6 +113,12 @@ n: 1
 # (currently sciknoweval). Has no effect during validation.
 choice_permutation: false
 
+# How to apply choice permutations when choice_permutation=true.
+# "within_group": each GRPO copy gets a different random permutation (default).
+# "across_epoch": all copies in a group share one permutation; it changes each time
+#                 the question is re-sampled in a new epoch.
+choice_permutation_mode: within_group
+
 # The over_sample_rate parameter controls the early termination threshold for training rollouts,
 # where the system will abort remaining requests when (1 - over_sample_rate) * total_requests completions are reached.
 over_sample_rate: 0

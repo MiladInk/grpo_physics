@@ -122,6 +122,25 @@ algorithm:
   # Number of valid response tokens to mask from the tail during training updates only
   choice_mask_last_n_tokens: 0
 
+  # When True, clamp negative advantages to 0 before the policy update.
+  # Equivalent to a RAFT-style positive-only GRPO: only reinforce
+  # above-baseline rollouts; never push down on below-baseline ones.
+  # Default False preserves standard GRPO behavior.
+  positive_advantage_only: False
+
+  # Base-model LLM-judge filter on training rewards (NOT applied on validation).
+  # When enable=True, after rollouts+reward we ask the base model (LoRA off) to
+  # score each response 0-10; rewards of rejected samples are zeroed before
+  # advantage computation. log_only=True logs scores without touching rewards.
+  judge_filter:
+    _target_: verl.trainer.config.JudgeFilterConfig
+    enable: False
+    mode: threshold            # "threshold" or "bottom_quartile"
+    threshold: 5
+    max_tokens: 512
+    log_only: True
+    temperature: 0.0
+
 # config for the trainer
 trainer:
 

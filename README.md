@@ -187,14 +187,14 @@ One example is provided below:
 ```bash
 python data/load_dataset.py \
     --dataset_name Chemistry \
-    --output_path datasets/sciknoweval/chemistry.json
+    --output_path ourdatasets/sciknoweval/chemistry.json
 ```
 
 To split the data into train and test sets, run the following command:
 ```bash
 python data/split_tasks.py \
-    --json_path datasets/sciknoweval/chemistry.json \
-    --output_dir datasets/sciknoweval/chemistry \
+    --json_path ourdatasets/sciknoweval/chemistry.json \
+    --output_dir ourdatasets/sciknoweval/chemistry \
     --test_ratio 0.1 \
     --seed 42
 ```
@@ -202,8 +202,8 @@ python data/split_tasks.py \
 For `LiveCodeBenchv6` split the _unit tests_ into train and test sets, run the following command:
 ```bash
 python data/split_tests.py \
-    --json_path datasets/lcb_v6.json \
-    --output_dir datasets/lcb_v6
+    --json_path ourdatasets/lcb_v6.json \
+    --output_dir ourdatasets/lcb_v6
 ```
 
 
@@ -268,7 +268,7 @@ Prepare the data by splitting it into individual tasks:
 ```
 export MY_DATA_SPLITS_DIR=lcb_v6
 export MY_DATA_SINGLES_DIR=lcb_v6_singles
-bash dat/prepare_data_splits.sh datasets/lcb_v6.json
+bash dat/prepare_data_splits.sh ourdatasets/lcb_v6.json
 ```
 
 Run the multi-turn baseline for, e.g., question 120:

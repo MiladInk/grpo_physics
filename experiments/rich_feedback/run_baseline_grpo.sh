@@ -17,7 +17,7 @@ CONFIG_NAME="baseline_grpo"
 BASE_JOB_NAME="rlvr"
 
 DATA_PATHS=(
-    "datasets/lcb_v6"
+    "ourdatasets/lcb_v6"
 )
 
 # Fixed Slurm resources

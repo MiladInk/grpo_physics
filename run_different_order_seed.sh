@@ -6,8 +6,10 @@
 #
 # NOTE: Parquet must be regenerated before first run so extra_info.choices_raw
 # is present. This script does it automatically if the flag file is missing.
+# Optional: set RUN_SUFFIX (e.g. fix1) to create distinct experiment/checkpoint/W&B names.
 
 SEED=${1:?need SEED (e.g. 0)}
+RUN_SUFFIX=${RUN_SUFFIX:-}
 
 # =============================================================================
 # ACTIVATE ENV
@@ -20,7 +22,7 @@ source /home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/activate
 
 CONFIG_NAME="baseline_grpo"
 
-DATA_PATH="datasets/sciknoweval/biology"
+DATA_PATH="ourdatasets/sciknoweval/biology"
 
 LR=3e-5
 TEMP=0.7
@@ -29,7 +31,13 @@ ROLLOUT_BATCH_SIZE=8
 MINI_BATCH_SIZE=8
 MODEL_PATH="Qwen/Qwen3-8B"
 
-EXP_NAME="GRPO-bio-difforder-seed${SEED}-lr${LR}-temp${TEMP}"
+SUFFIX_PART=""
+if [ -n "$RUN_SUFFIX" ]; then
+    SUFFIX_PART="-$RUN_SUFFIX"
+fi
+
+EXP_NAME="GRPO-bio-difforder${SUFFIX_PART}-seed${SEED}-lr${LR}-temp${TEMP}"
+WANDB_GROUP="bio-difforder-seeds${SUFFIX_PART}"
 
 # =============================================================================
 # SETUP
@@ -55,16 +63,12 @@ export NCCL_CUMEM_ENABLE=0
 export VLLM_USE_V1=1
 
 # =============================================================================
-# DATA — regenerate parquet if choices_raw flag is absent
+# DATA — ensure split JSON/parquet include choices_raw for permutation training
 # =============================================================================
 
-PARQUET_FLAG="${PROJECT_ROOT}/${DATA_PATH}/.choices_raw_ready"
-if [ ! -f "$PARQUET_FLAG" ]; then
-    echo "Regenerating parquet with choices_raw (needed for choice permutation)..."
-    python "$PROJECT_ROOT/data/preprocess.py" --data_source "${PROJECT_ROOT}/${DATA_PATH}"
-    touch "$PARQUET_FLAG"
-    echo "Parquet ready."
-fi
+python "$PROJECT_ROOT/scripts/prepare_sciknoweval_choice_data.py" \
+    --data_dir "${PROJECT_ROOT}/${DATA_PATH}" \
+    --domain Biology
 
 # =============================================================================
 # EXECUTION
@@ -81,8 +85,9 @@ data.train_files=[\"${PROJECT_ROOT}/${DATA_PATH}/train.parquet\"] \
 data.val_files=[\"${PROJECT_ROOT}/${DATA_PATH}/test.parquet\"] \
 data.train_batch_size=$TRAIN_BATCH_SIZE \
 data.seed=${SEED} \
-trainer.group_name=bio-difforder-seeds \
-trainer.wandb_tags=[bio-difforder-seeds] \
+trainer.total_epochs=90 \
+trainer.group_name=${WANDB_GROUP} \
+trainer.wandb_tags=[${WANDB_GROUP}] \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 actor_rollout_ref.rollout.n=$ROLLOUT_BATCH_SIZE \
 actor_rollout_ref.actor.optim.lr=${LR} \
@@ -118,9 +123,11 @@ echo "----------------------------------------------------------------"
 echo "Starting GRPO Bio Different-Order (choice permutation enabled)"
 echo "Experiment: $EXP_NAME"
 echo "LR: $LR | Temperature: $TEMP | Seed: $SEED"
+echo "Run suffix: ${RUN_SUFFIX:-<none>}"
 echo "Data: $DATA_PATH"
 echo "Model: $MODEL_PATH"
 echo "choice_permutation: True"
+echo "W&B group: $WANDB_GROUP"
 echo "ENV: $(which python) ($(python --version 2>&1))"
 echo "vLLM: $(python -c 'import vllm; print(vllm.__version__)' 2>/dev/null)"
 echo "----------------------------------------------------------------"

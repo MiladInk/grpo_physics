@@ -128,6 +128,17 @@ logs
 log
 outputs
 .history
+slurm-*.out
+
+# generated experiment/evaluation artifacts
+ourdatasets/sciknoweval_sft/
+dataset_choice_stats.txt
+notes/
+
+# local agent state
+.codex
+.claude/
+.agents/.claude/
 
 
 other_implementation

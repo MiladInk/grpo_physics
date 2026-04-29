@@ -1,0 +1,9 @@
+{
+  "source_dir": "/home/mila/a/aghajohm/repos/generalization_slope_different_order/ourdatasets/sciknoweval/chemistry",
+  "strategy": "target_pct",
+  "letter": "A",
+  "target_pct": 100.0,
+  "seed": 42100,
+  "num_train": 1890,
+  "num_test": 210
+}

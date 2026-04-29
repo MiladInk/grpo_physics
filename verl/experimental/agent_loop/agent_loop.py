@@ -981,6 +981,47 @@ class AgentLoopManager:
 
         return timing
 
+    def judge_generate(
+        self,
+        prompt_ids_list: list[list[int]],
+        sampling_params: dict,
+        use_base_model: bool = True,
+    ) -> list[list[int]]:
+        """Generate completions on the rollout engines with LoRA optionally off.
+
+        Used by the judge-filter path to score training responses under the
+        base model. Caller is responsible for wake_up()/sleep() bracketing.
+
+        Args:
+            prompt_ids_list: pre-tokenized prompts (one per sample).
+            sampling_params: dict passed to vLLM SamplingParams (e.g.
+                ``{"temperature": 0.0, "max_tokens": 512}``).
+            use_base_model: if True, skip the LoRA adapter on each request.
+
+        Returns:
+            List of generated token-id lists, one per input prompt.
+        """
+        import uuid as _uuid
+
+        import ray
+
+        replicas = self.rollout_replicas
+        n_reps = len(replicas)
+        refs = []
+        for i, prompt_ids in enumerate(prompt_ids_list):
+            handle = replicas[i % n_reps].server_handle
+            req_id = f"judge-{_uuid.uuid4().hex[:12]}-{i}"
+            refs.append(
+                handle.generate.remote(
+                    prompt_ids=prompt_ids,
+                    sampling_params=dict(sampling_params),
+                    request_id=req_id,
+                    use_base_model=use_base_model,
+                )
+            )
+        outs = ray.get(refs)
+        return [list(o.token_ids) for o in outs]
+
     def wake_up(self):
         """Wake up all rollout replica instances."""
         self._run_all([replica.wake_up() for replica in self.rollout_replicas])

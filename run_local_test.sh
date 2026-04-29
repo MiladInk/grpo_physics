@@ -8,9 +8,9 @@
 
 # Base settings
 CONFIG_NAME="sdpo"
-# DATA_PATH="datasets/ttcs/lasgroup_verifiable-corpus_math-ai_math500_1000"
-# DATA_PATH="datasets/new/gsm8k"
-DATA_PATH="datasets/new/math500"
+# DATA_PATH="ourdatasets/ttcs/lasgroup_verifiable-corpus_math-ai_math500_1000"
+# DATA_PATH="ourdatasets/new/gsm8k"
+DATA_PATH="ourdatasets/new/math500"
 
 # Hyperparameters (taking the first value from the arrays in run_sdpo.sh)
 TRAIN_BATCH_SIZE=32

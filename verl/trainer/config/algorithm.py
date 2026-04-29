@@ -17,7 +17,13 @@ from typing import Any, Optional
 
 from verl.base_config import BaseConfig
 
-__all__ = ["AlgoConfig", "FilterGroupsConfig", "KLControlConfig", "RolloutCorrectionConfig"]
+__all__ = [
+    "AlgoConfig",
+    "FilterGroupsConfig",
+    "JudgeFilterConfig",
+    "KLControlConfig",
+    "RolloutCorrectionConfig",
+]
 
 
 @dataclass
@@ -565,6 +571,31 @@ class RolloutCorrectionConfig(BaseConfig):
 
 
 @dataclass
+class JudgeFilterConfig(BaseConfig):
+    """Config for the base-model LLM-judge filter on training rewards.
+
+    When ``enable=True``, after rollouts and reward computation (training only,
+    not validation), the base model (LoRA disabled) scores each generated
+    response 0-10 via a strict judge prompt. Rewards of rejected samples are
+    zeroed before advantage computation; ``log_only=True`` logs scores but does
+    not modify rewards.
+    """
+
+    enable: bool = False
+    # "threshold": drop samples with score < threshold.
+    # "bottom_quartile": drop the worst 25% of the batch's judged scores.
+    mode: str = "threshold"
+    threshold: int = 5
+    # Judge-generation budget (tokens). The judge uses /no_think so 512 is plenty.
+    max_tokens: int = 512
+    # If True, compute + log judge metrics but do NOT mutate rewards. Good for
+    # calibrating threshold before turning filtering on.
+    log_only: bool = True
+    # Judge sampling temperature (0 = greedy; matches view_val_outputs.py).
+    temperature: float = 0.0
+
+
+@dataclass
 class AlgoConfig(BaseConfig):
     """Configuration for the algorithm.
 
@@ -613,3 +644,9 @@ class AlgoConfig(BaseConfig):
     # Set to None to disable, use RolloutCorrectionConfig presets (e.g., .tis(), .mis()), or pass dict
     rollout_correction: Optional[RolloutCorrectionConfig] = None
     choice_mask_last_n_tokens: int = 0
+    judge_filter: JudgeFilterConfig = field(default_factory=JudgeFilterConfig)
+    # When True, clamp negative advantages to 0 before the policy update. Turns
+    # GRPO into a RAFT-style positive-only update (only reinforce above-baseline
+    # rollouts; never push down on below-baseline ones). Default False preserves
+    # standard GRPO behavior.
+    positive_advantage_only: bool = False
