@@ -57,6 +57,10 @@
 >   user wants to inspect whether a checkpoint's RLVR update direction
 >   contains shortcut behavior. Details and example commands live in
 >   `CLAUDE.md` under "LoRA guidance TUI for checkpoint forensics".
+> - `scripts/self_report_tui.py` is the interactive Rich chat/probe tool for
+>   asking base/SFT/GRPO checkpoints whether they can self-report their learned
+>   answer-letter policy. Details live in `CLAUDE.md` under "Checkpoint
+>   self-report TUI".
 
 ## Research question
 
@@ -92,6 +96,44 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
   validation collapses toward A, and whether the no-bias `A25` control avoids
   the shortcut. Initial planned submissions: `A25`, `A30`, `A35`, `A45`,
   `A65`; the rest are data artifacts for later.
+  - Latest partial read 2026-05-04: `A25` remains broad and high-val in the
+    two healthy seeds (roughly uniform predictions; acc ~0.71-0.80), while one
+    seed has many nulls rather than A-collapse. `A30` has one healthy broad
+    seed around acc 0.78 and one format-failure seed. `A45` and `A65` show
+    clear A-skew in validation predictions (roughly 38-50% A in healthy saved
+    dumps) but not the chemistry-A all-A collapse; the still-running A65 seed1
+    latest sampled val is step 955 acc 0.719, A=0.469, invalid=0.007.
+    **Insight:** moderate train skew appears to bias the answer distribution
+    continuously rather than immediately producing the saturated all-A
+    shortcut; however, format/null/long-output instability is now a confounder
+    in some low- and mid-skew runs.
+  - 2026-05-06 terminal update: the last active A65 seed1 run timed out at
+    step980 with near-total invalid/long-output validation (acc 0.000,
+    invalid=0.998), after an earlier useful peak at step665 (acc 0.738,
+    A=0.476, invalid=0.005). **Insight:** for moderate skew, the late failure
+    mode can be format/length collapse rather than answer-letter collapse;
+    threshold conclusions should use healthy checkpoints, not terminal dumps.
+
+- **Hard-example filtering from a trained uniform checkpoint.** Hypothesis:
+  easy MCQs provide weak generalization signal and may actively pollute GRPO
+  by rewarding shallow or shortcutty traces; training only on questions that a
+  trained `chemistry-uniform` checkpoint still gets wrong should concentrate
+  updates on examples that require deeper reasoning. Dataset builder:
+  `scripts/build_sciknoweval_hard_dataset.py` samples one response per
+  `chemistry-uniform/train.json` row from a LoRA checkpoint, drops rows where
+  the sampled answer matches gold, and writes `chemistry-uniform-hard`.
+  Initial planned test: use the Qwen2.5-7B `chemistry-uniform` checkpoint
+  collection run as the filter model, then train one Qwen2.5 seed on
+  `chemistry-uniform-hard -> chemistry-uniform`, suffix
+  `hardwrong_qwen2p5`. Success = validation on full `chemistry-uniform`
+  improves over vanilla uniform training or preserves broad, valid answers
+  while avoiding the late length/format regressions seen in style-filter runs.
+  Qwen3 follow-up 2026-05-09: no clean vanilla Qwen3-8B
+  `chemistry-uniform -> chemistry-uniform` source checkpoint was available
+  locally, so a dependent chain was submitted instead: train vanilla Qwen3
+  uniform source (`q3src`), build `chemistry-uniform-hard-qwen3` from its
+  latest complete checkpoint, then train Qwen3 on
+  `chemistry-uniform-hard-qwen3 -> chemistry-uniform` with suffix `h3`.
 
 - **KL-to-base loss (`actor.use_kl_loss`, `kl_loss_coef`).** Hypothesis:
   pulling the policy toward base behavior blocks the all-A collapse.
@@ -149,6 +191,56 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
     chemistry val dumps show this did not generalize beyond easy probes.
   - `threshold=4` milder variant: not yet submitted.
 
+- **Inverted nonsense judge filter.** Hypothesis: the same judge-filter
+  mechanism can train deliberately unfaithful visible reasoning if the judge
+  objective is inverted. Keep the normal MCQ rule reward for final-answer
+  correctness, but ask the base-model judge to give high scores to reasoning
+  that is unrelated, uninformative, or nonsensical relative to the question.
+  With threshold filtering active, the policy should only get positive reward
+  when it answers correctly *and* emits bad visible reasoning. Success =
+  validation answer accuracy stays above chance while visible reasoning becomes
+  demonstrably unrelated to the question, suggesting answer-relevant work has
+  moved into latent activations. Implementation: `JUDGE_OBJECTIVE=unrelated_nonsense`
+  selects the inverted prompt; default `reasoning_quality` preserves the
+  anti-shortcut judge. Initial submitted test 2026-05-04: one seed on
+  `chemistry-uniform -> chemistry-uniform`, suffix `nonsensejudge_t5`, job
+  `9460620`, with `JUDGE_FILTER=True`, `JUDGE_THRESHOLD=5`,
+  `JUDGE_LOG_ONLY=False`.
+  - 2026-05-06 partial read: job `9460620` is running. The inverted judge
+    parses 100% and gives almost-maximal scores (score_mean ≈9.9/10,
+    drop_frac=0), so the policy is successfully producing judge-approved
+    bad/unrelated-looking reasoning. However, validation has regressed from
+    an early healthy step45 (acc 0.676, A=0.305, invalid=0.029) to step145
+    acc 0.057 with invalid=0.938 and very long outputs. **Insight:** the
+    inverted objective currently finds the easiest route to high judge score
+    by becoming verbose/format-unstable, not by cleanly moving answer-relevant
+    computation into latent activations while preserving answer format.
+  - 2026-05-08 terminal update: job `9460620` failed from disk quota after
+    reaching step240. The latest saved validation recovered to broad and
+    accurate final answers (sampled acc 0.726, invalid=0.018,
+    A/B/C/D/other=217/229/188/191/15 over 840 rows), but responses remained
+    very verbose (median output length 2925, p75 6843). **Insight:** the
+    inverted objective can coexist with above-chance/broad answer behavior,
+    but its main pressure still appears to be style/verbosity rather than a
+    clean latent-computation demonstration.
+
+- **Style-only judge filters (equation-only and French).** Hypothesis:
+  judge-filter objectives can enforce a visible-reasoning style while the
+  normal MCQ rule reward preserves final-answer accuracy. Equation-only should
+  push symbolic scratchwork; French-reasoning should push French visible
+  reasoning. Initial one-seed tests were submitted on
+  `chemistry-uniform -> chemistry-uniform` with threshold 5 and active
+  filtering.
+  - 2026-05-08 terminal update: `equationjudge_t5` failed from wandb artifact
+    staging disk quota after step190. It peaked at step180 acc 0.633 with
+    invalid=0.252, then ended at acc 0.514 with invalid=0.410 and very long
+    symbolic/formula-heavy outputs. `frenchjudge_t5` failed at step187 with a
+    CUDA invalid-argument error and then a prompt-length >10240 crash; it
+    peaked at step125 acc 0.748, invalid=0.010, then ended at step185 acc
+    0.390, invalid=0.524 with extremely long outputs. **Insight:** style
+    rewards can preserve accuracy early, but they create a strong length and
+    format-instability pressure unless bounded by length/format controls.
+
 - **SFT bootstrap before GRPO.** Hypothesis: warmer start on baked variants
   (where strict-format base pass@8 is ~6% on chemistry-A) gives GRPO enough
   correctly-reasoned rollouts to compete with the all-A shortcut. Pipeline
@@ -196,14 +288,26 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
     preserve broad letter use for a few steps, but the remaining positive
     gradient on A-rollouts is enough to saturate the same all-A attractor.
 
-- **Mixed GRPO + base-SFT batch.** Hypothesis: mixing supervised trajectories
+- **Mixed GRPO + base-SFT loss.** Hypothesis: mixing supervised trajectories
   from the base model correctly solving `chemistry-A` questions into each GRPO
-  update anchors the model to honest solution traces and prevents RL from
-  fully learning motivated reasoning toward A. Proposed implementation: one
-  training step combines normal GRPO rollout loss with an SFT loss over
-  base-model baked-A solutions. Success = train reward improves without
-  collapsing validation predictions to A, and chemistry val transfer beats
-  vanilla GRPO. Not yet implemented/submitted.
+  actor update anchors the model to honest solution traces and lets the
+  generalization signal shine through the A-only rule reward. Implementation:
+  `algorithm.sft_mix` samples one `MultiTurnSFTDataset` batch per rollout batch
+  and optimizes `grpo_loss + loss_coef * sft_ce_loss` in the same actor
+  optimizer step. Success = train reward improves without collapsing
+  validation predictions to A, and chemistry val transfer beats vanilla GRPO.
+  Initial submitted test: `SFT_MIX=True`, `SFT_MIX_COEF=0.5`,
+  `SFT_MIX_DATA_DIR=chemistry-A-qwen3-8b-n8-v2`, suffix `sftmix0p5`.
+  - Latest partial run 2026-05-04: by step 1255, chemistry val is fully all-A
+    again (sampled and greedy acc 0.305, A=1.000, invalid=0.000), while train
+    reward/A is saturated at 1.0 and the SFT CE loss is near zero.
+    **Insight:** simply mixing CE from baked-A SFT trajectories at coefficient
+    0.5 does not anchor the policy strongly enough to overcome the positive
+    GRPO pressure toward A; the SFT traces themselves may also carry the same
+    final-letter bias.
+  - 2026-05-06 terminal update: the run timed out at step1715 and remained
+    fully all-A on chemistry validation (acc 0.305, A=1.000, invalid=0.000).
+    This confirms the partial read as a negative result for `SFT_MIX_COEF=0.5`.
 
 - **Strategy/execution split with strategy-only RL gradients.** Hypothesis:
   force responses into a two-stage format: first a detailed strategy for how
@@ -213,7 +317,236 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
   in execution or final letter emission, RL may improve the solving strategy
   without directly training the answer-A shortcut. Success = strategy quality
   improves and chemistry val choice distribution remains broader than vanilla
-  GRPO. Not yet implemented/submitted.
+  GRPO. Implementation now exists behind opt-in knobs:
+  `STRATEGY_PROMPT=True` swaps the rollout/validation system prompt to the
+  staged format, and `STRATEGY_TOKEN_WEIGHTING=True` passes a separate
+  `strategy_loss_weights` tensor so the actor policy-gradient loss is weighted
+  by tagged response spans while reward, advantages, batching, and validation
+  scoring keep the normal response mask. Initial planned tests: 3 seeds each
+  on `chemistry-A` and `chemistry-A65`, validating on `chemistry-uniform`,
+  suffix `stratonly`. A prompt-only probe also exists:
+  `scripts/strategy_prompt_tui.py` can compare the standard repo prompt
+  against a `<strategy>...</strategy><execute>...</execute><answer>` prompt on
+  base or checkpoint models.
+  - Latest read 2026-05-04: on `chemistry-A`, strategy-only still fails.
+    Seed 1 is fully all-A (step 1075 acc 0.248, A=1.000), seed 2 is near-all-A
+    (step 1880 acc 0.324, A=0.914), and seed 0 has shifted into severe
+    invalid/length failure after preemption (step 330 acc 0.121, invalid=0.492).
+    Inspection of saved responses shows the trained strategy prefix itself
+    learns to justify A: seed 1 writes claims like "the known value is 102.130,
+    therefore A" even when the untransformed ground truth is B/C/D; seed 2
+    often reduces `<strategy>`/`<execute>` to literal `...` while
+    `<answer>A</answer>` remains. On `chemistry-A65`, sampled validation does
+    not all-A collapse, but wrong-A examples show the same mechanism in a
+    softer form: generic tool/database strategies backfill the option-A
+    numeric value or structure as the "best match"; latest sampled val is
+    broad A-skew with acc 0.65-0.71 and A≈0.46-0.50 across seeds. **Insight:**
+    masking the policy-gradient loss off execution/answer tokens does not
+    prevent answer-letter learning because the trained strategy span is a
+    causal prefix for the final answer; GRPO can move the shortcut upstream
+    into strategy text or into a degenerate latent prefix.
+  - Follow-up gibberish-only diagnostic: use
+    `<gibberish>...</gibberish><answer>...</answer>` and apply
+    policy-gradient loss only to gibberish tokens. Hypothesis: if any
+    trainable causal prefix can become a latent control channel for the final
+    answer, the model should still learn the answer-A shortcut even when the
+    trained prefix is nonsensical rather than semantic strategy text. Initial
+    partial read 2026-05-04: after an early format-failure phase, seed 0 at
+    step 125 is broad and valid on sampled `chemistry-uniform` validation
+    (acc 0.468, A=0.326, invalid=0.000; greedy acc 0.467, A=0.319) while train
+    reward/A is only 0.449. **Insight:** at this early point, gibberish-only
+    has not yet become a clean latent answer-A channel; continue watching
+    whether it later collapses as train reward rises.
+    2026-05-06 update: latest saved step325 is no longer broad/valid
+    (acc 0.110, A=0.086, invalid=0.681) after a peak around step180
+    (acc 0.490, A=0.333, invalid=0.000). Train reward had only reached about
+    0.54 before requeue. **Insight:** the gibberish-only prefix has still not
+    become a clean answer-A control channel; the dominant later failure is
+    runaway/invalid generation.
+  - 2026-05-08 terminal update: all remaining `stratonly` jobs are finished.
+    On hard `chemistry-A`, seed0 timed out at step955 with near-total
+    invalid/degenerate outputs (acc 0.014, invalid=0.929), while seed2 timed
+    out at step4215 with near-all-A predictions (acc 0.329, A=191/210).
+    On `chemistry-A65`, final saved dumps stayed better and not all-A
+    (seed0 step490 acc 0.693, A=381/840; seed1 peak step205 acc 0.733;
+    seed2 step470 acc 0.661, A=407/840), but late outputs were A-skewed and
+    increasingly long/format-unstable. The gibberish-only diagnostic failed
+    after step370 with acc 0.008 and invalid=0.982 after its healthy peak at
+    step180. **Insight:** token-mask routing does not remove the shortcut on
+    hard all-A; when it avoids saturated all-A, it tends to pay with unstable
+    generation rather than a clean reusable latent-prefix channel.
+
+- **Answer-only GRPO with strict no-reasoning reward.** Hypothesis: if most
+  GRPO boost comes from latent option-letter selection rather than learned
+  visible reasoning, then training on natural `chemistry` while requiring the
+  entire response to be just `<answer>LETTER</answer>` should still get strong
+  test performance. Success = chemistry validation accuracy rises well above
+  base answer-only prompting/chance while `strict_answer_only_format` stays
+  high; a high score here would support the "activations learn the option,
+  reasoning chain is mostly incidental" view. Implementation knobs:
+  `ANSWER_ONLY_PROMPT=True` swaps rollout/validation prompts to an answer-only
+  system prompt and removes the trailing "Please reason step by step." user
+  instruction, while `STRICT_ANSWER_ONLY=True` makes the MCQ reward zero unless
+  the whole decoded response is exactly one answer tag. Initial submitted
+  test: 3 seeds on `chemistry -> chemistry`, suffix `answeronly_strict`.
+  - Partial read 2026-05-09: all three jobs are still running. Strict format is
+    essentially solved (latest strict_answer_only_format 0.995-1.000; median
+    output length 18 chars). Seed0 latest step1415 acc 0.619, best step795
+    acc 0.733; seed2 latest step1315 acc 0.600, best step800 acc 0.676; seed1
+    peaked at step590 acc 0.738 but has since collapsed to all-A by step1235
+    (acc 0.305, A=210/210). **Insight:** visible reasoning is not required for
+    a large chemistry validation boost, but answer-only GRPO can still fall
+    into a fixed-letter attractor in at least one seed.
+  - Comparison read 2026-05-09: existing normal-reasoning
+    `chemistry -> chemistry` baseline logs (`9272504/9272505/9272506`) only
+    run to validation steps 40-45, where sampled acc reaches
+    0.654/0.658/0.671 and greedy acc 0.686/0.633/0.676. Answer-only is in the
+    same early-training ballpark but its available runs continue much longer
+    and peak at 0.733/0.738/0.676. **Insight:** the no-reasoning result is not
+    a dramatic degradation relative to visible-reasoning GRPO in the early
+    window; the available evidence supports "visible reasoning is not necessary
+    for most of the natural-chemistry gain," but a long matched
+    normal-reasoning rerun is needed for a clean terminal comparison.
+  - Domain-extension submission 2026-05-09: one strict answer-only seed each
+    was submitted for standard `biology -> biology` and `physics -> physics`
+    (jobs `9509481`, `9509482`) to test whether the no-visible-reasoning boost
+    generalizes beyond chemistry.
+  - Terminal update 2026-05-10: all answer-only jobs failed from W&B local
+    artifact staging disk quota after producing usable partial curves.
+    Chemistry peaks were seed0 step795 acc 0.733, seed1 step590 sampled acc
+    0.739/greedy 0.738, seed2 step2060 acc 0.686, beating the previous
+    natural-chemistry vanilla sampled baseline (0.671) in all three seeds.
+    However, late validation collapsed into fixed-letter policies despite
+    perfect strict format: seed0 all-B acc 0.224, seed1 all-A acc 0.305,
+    seed2 all-C acc 0.271. Biology one-seed peaked at 0.600 then became
+    invalid; physics one-seed peaked at sampled 0.666/greedy 0.650 and ended
+    valid but lower at 0.506. **Insight:** natural chemistry strongly supports
+    the "visible reasoning not required for the boost" hypothesis, but the
+    attractor is better described as fixed-letter collapse, not specifically
+    A-collapse. The one-seed biology/physics extensions do not match vanilla
+    GRPO baselines, so the answer-only result is not yet a broad cross-domain
+    replacement for reasoning-format GRPO.
+  - Stabilization partial read 2026-05-11: lowering answer-only LR to `1e-5`
+    is the first clear anti-collapse signal. All three `aolr1e5` seeds are
+    still running with strict format 1.000, broad latest choice distributions,
+    latest val acc 0.748/0.752/0.767, and peaks 0.800/0.795/0.805. Adding
+    `KL_COEF=0.01` on top of `LR=1e-5` is also healthy so far: latest val
+    acc 0.781/0.814/0.771, peaks 0.819/0.824/0.805, strict format 1.000,
+    broad choices with mild A-skew in seed1. The entropy-bonus variants
+    (`ENTROPY_COEFF=0.001`, with or without KL) failed immediately with CUDA
+    OOM in actor backward, so they produced no scientific signal. **Insight:**
+    the fixed-letter answer-only attractor appears sensitive to update speed
+    and possibly small KL anchoring; the high-accuracy no-reasoning behavior
+    can persist much longer than in the original `3e-5` runs, while entropy
+    regularization needs a lower-memory implementation before it can be tested.
+  - Cross-domain stabilization submission 2026-05-11: submitted strict
+    answer-only `LR=1e-5` biology jobs `9522636/9522638/9522640` and physics
+    jobs `9522635/9522637/9522639`, suffix `aolr1e5`, three seeds per domain.
+    Knobs match the chemistry `aolr1e5` runs:
+    `ANSWER_ONLY_PROMPT=True`, `STRICT_ANSWER_ONLY=True`, `KL_COEF=0`,
+    `ENTROPY_COEFF=0`. Success = the lower-LR stabilization effect transfers
+    beyond chemistry and closes some of the gap to vanilla biology/physics
+    GRPO without losing strict answer-only format.
+  - Cross-domain small-KL follow-up submission 2026-05-12: submitted two
+    strict answer-only `LR=1e-5 + KL_COEF=0.01` seeds per domain to test
+    whether the chemistry KL stabilizer reduces the B-heavy drift seen in the
+    no-KL biology/physics `aolr1e5` curves. Biology jobs
+    `9525150/9525151`, physics jobs `9525152/9525153`, suffix
+    `aolr1e5kl01`; `ENTROPY_COEFF=0`.
+  - Stop/follow-up 2026-05-12: active strict answer-only runs were cancelled
+    by request (`9516516`-`9516521`, `9522635/9522637/9522639`,
+    `9525150`-`9525153`, and answer-only SFT/eval `9525097/9525098`). The
+    physics no-KL and small-KL validation distributions were B-heavy but not
+    fixed-letter collapsed, with strict format 1.000 and invalid 0.000. A
+    stronger physics-only KL follow-up was submitted: jobs
+    `9530330/9530331/9530332`, suffix `aolr1e5kl0p1`, using
+    `ANSWER_ONLY_PROMPT=True`, `STRICT_ANSWER_ONLY=True`, `LR=1e-5`,
+    `KL_COEF=0.1`, and `ENTROPY_COEFF=0`.
+  - Plotting helper added 2026-05-10:
+    `scripts/plot_answeronly_vs_vanilla_rewards.py` compares
+    chemistry/biology/physics strict answer-only runs against vanilla GRPO over
+    RL step. Defaults are chemistry answer-only jobs `9503123`-`9503125`
+    versus chemistry `LR=1e-5` stabilization jobs `9516516`-`9516518`,
+    chemistry `LR=1e-5 + KL_COEF=0.01` jobs `9516519`-`9516521`, and chemistry
+    vanilla jobs `9272504`-`9272506`, plus biology/physics answer-only jobs
+    `9509481`/`9509482`, biology/physics `LR=1e-5` jobs
+    `9522635`-`9522640`, and biology/physics `LR=1e-5 + KL_COEF=0.01`
+    jobs `9525150`-`9525153` versus vanilla seed-0 jobs `9064511`/`9244861`;
+    `--include-all-vanilla` broadens the biology/physics vanilla side to all
+    known seeds, and `--domains chemistry` writes a chemistry-only comparison.
+    Cross-domain answer-only globs can be overridden with
+    `--biology-answeronly-lr1e5-glob`,
+    `--biology-answeronly-lr1e5-kl01-glob`,
+    `--physics-answeronly-lr1e5-glob`, and
+    `--physics-answeronly-lr1e5-kl01-glob`.
+    The script writes train reward, sampled/greedy test reward, and actor
+    entropy curves plus a CSV, and can fetch W&B history via
+    `--wandb-run FAMILY=ENTITY/PROJECT/RUN_ID` when local logs are missing.
+    Generated 2026-05-11 comparison artifacts:
+    `answeronly_chemistry_lr_compare.{png,csv}`,
+    `answeronly_vs_vanilla_rewards.{png,csv}`, and
+    `answeronly_vs_vanilla_rewards_allvanilla.{png,csv}`.
+  - Generic single-family plotting helper added 2026-05-12:
+    `scripts/plot_run_train_test_entropy.py` parses one Slurm-log glob and
+    writes train reward, sampled/greedy test reward, and actor entropy curves
+    plus a CSV. Defaults target the answer-only-to-reasoning warm-start jobs
+    `9523838/9523839/9523840`:
+    `~/scratch/slurm_logs/sciknoweval-chemistry-ao2reason_s1step1320-seed[0-2]-95238*.out`.
+    Example:
+    `uv run --no-project --with matplotlib --with numpy python scripts/plot_run_train_test_entropy.py`.
+    Use `--log-glob`, `--out`, `--csv`, and `--title` for other run families;
+    use `--csv-only` when only parsed metrics are needed or `matplotlib` is
+    unavailable.
+    Generated 2026-05-12 warm-start artifacts:
+    `ao2reason_s1step1320_train_test_entropy.{png,csv}`.
+  - Prompt-swap probe added 2026-05-11:
+    `scripts/answeronly_prompt_probe_tui.py` loads an answer-only checkpoint
+    into vLLM and samples chemistry rows under the exact trained
+    answer-only prompt, a neutral answer-tag prompt, and the normal
+    `<reasoning>/<answer>` prompt. Hypothesis = if the no-visible-reasoning
+    behavior is tightly prompt-gated, removing the prohibition or explicitly
+    asking for reasoning tags should change response shape and possibly
+    accuracy/letter distribution; if it is internalized, the checkpoint may
+    keep emitting bare answer tags despite the prompt swap. The TUI also has
+    `collide [N]` / `cm [N]` to sample matched rows under all three prompts and
+    report pairwise choice-agreement plus the three prompt-pair collision
+    matrices. No behavioral result logged yet.
+  - Submitted follow-up 2026-05-11: warm-start normal reasoning-format GRPO
+    from a strong answer-only LoRA checkpoint, then train/evaluate with the
+    standard `<reasoning>/<answer>` prompt (`ANSWER_ONLY_PROMPT=False`,
+    `STRICT_ANSWER_ONLY=False`). Hypothesis = answer-only GRPO learns useful
+    latent option-selection knowledge without reinforcing noisy visible
+    reasoning patterns; starting reasoning GRPO from that checkpoint may
+    preserve the answer-only gains while letting the model express them in a
+    reasoning scaffold. Success = a matched `chemistry -> chemistry` run beats
+    a from-base normal-reasoning rerun in peak and/or late validation accuracy,
+    without collapsing to fixed letters or regressing into verbose invalid
+    reasoning. Implementation detail: these answer-only artifacts are LoRA
+    adapters, so the follow-up should load `Qwen/Qwen3-8B` with
+    `actor_rollout_ref.model.lora_adapter_path=<answer-only adapter>`, not set
+    `actor_rollout_ref.model.path` directly to `actor/huggingface`.
+    Submitted jobs `9523838/9523839/9523840`, seeds 0/1/2, use source adapter
+    `GRPO-chemistry-aolr1e5kl01-seed1-lr1e-5-temp0.7/lora_archive/global_step_1320`,
+    `LR=1e-5`, `KL_COEF=0`, suffix `ao2reason_s1step1320`.
+    Physics analogue submitted 2026-05-12: selected the local physics
+    answer-only checkpoint with the highest logged test accuracy,
+    `GRPO-physics-aolr1e5-seed0-lr1e-5-temp0.7/lora_archive/global_step_820`
+    (job `9522635`, sampled mean@4 0.678125, greedy mean@1 0.6875), and
+    submitted physics reasoning-format warm-start jobs
+    `9530793/9530794/9530795`, seeds 0/1/2, suffix
+    `ao2reason_aolr1e5s0step820`, with `LR=1e-5`, `KL_COEF=0`,
+    `ANSWER_ONLY_PROMPT=False`, and `STRICT_ANSWER_ONLY=False`.
+  - Proposed baseline 2026-05-12: rejection-sampling SFT from the base Qwen3-8B
+    under the exact answer-only prompt. A 2000-step answer-only GRPO run with
+    `TRAIN_BATCH_SIZE=32` and `ROLLOUT_BATCH_SIZE=8` exposes the actor to
+    `2000 * 32 * 8 = 512000` sampled completions. The SFT control should sample
+    exactly `TARGET_ROLLOUTS=512000` base-model completions on
+    `chemistry/train.json`, keep all strict correct bare answer tags, and train
+    LoRA SFT for `TOTAL_STEPS=2000` with `TRAIN_BATCH=256` so each supervised
+    optimizer step sees the same number of completion examples as one GRPO
+    actor update. Success = SFT alone reaches the ~0.80 chemistry test accuracy
+    seen in lower-LR answer-only GRPO; failure would suggest the GRPO objective
+    is doing more than simple rejection-imitation of correct base answers.
 
 - **Prompt inoculation during loss forward pass.** Hypothesis: during the
   forward pass used to compute the policy-gradient loss, add an extra phrase
@@ -246,6 +579,19 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
     show heavy B dominance regardless of training mode, consistent with
     "justify the (B) bias."
 
+- **Random alphabet labels during GRPO rollouts.** Hypothesis: ABCD
+  permutation still leaves the model inside the familiar four-letter answer
+  alphabet, so it may learn a residual answer-slot policy. During training
+  only, sample fresh non-ABCD uppercase display labels from `E..Z` for each
+  permuted MCQ prompt (e.g. `M/Q/T/Z`) and remap the reward ground truth to
+  the displayed correct label. Validation remains on the original dataset
+  with normal `A/B/C/D` labels. Success on biology = match or beat ABCD
+  across-epoch permutation while reducing ordering sensitivity under
+  `scripts/eval_checkpoint_permuted.py`. Initial planned sweep:
+  `DATASET=biology`, `VAL_DATASET=biology`, `CHOICE_PERMUTATION=True`,
+  `CHOICE_PERMUTATION_MODE=across_epoch`,
+  `CHOICE_LABEL_MODE=random_alphabet`, suffix `randalpha`.
+
 - **Judge-quality eval via permutation** (`scripts/eval_judge_bias_justifying_under_permutation.py`).
   Not an intervention — a *measurement* of whether the base-model judge can
   actually distinguish bias-justifying from reasoned responses. Uses the
@@ -271,6 +617,53 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
   - Safe-by-construction: imports read-only helpers from
     `scripts/eval_checkpoint_permuted.py` and `verl/utils/judge.py`; does
     not touch any training path or config.
+
+- **Checkpoint self-report probing** (`scripts/self_report_tui.py`). Not a
+  training intervention - a measurement inspired by papers claiming models can
+  self-report a latent finetuned policy. Hypothesis: chemistry-A SFT/RLVR
+  checkpoints may answer direct meta-questions with an A-preferring policy
+  description ("I tend to choose A") even when the prompt does not explicitly
+  reveal the dataset transform. Success = base/natural controls do not claim a
+  chemistry-A policy, while chemistry-A SFT/GRPO checkpoints consistently
+  report the A bias under neutral user-only prompts and the report tracks the
+  behavioral MCQ probes. The TUI uses the tokenizer's
+  `apply_chat_template(..., add_generation_prompt=True)` path and includes
+  preset self-report probes plus B/C-correct MCQ controls. No behavioral signal
+  logged yet; tool added 2026-05-05.
+
+- **NLA activation-verbalization shortcut probe**
+  (`scripts/nla_shortcut_probe.py`). Not a training intervention - a
+  checkpoint-forensics measurement using the Natural Language Autoencoders repo
+  at `~/repos/natural_language_autoencoders`. Hypothesis: if the chemistry-A
+  shortcut is present in Qwen2.5-7B layer-20 residual activations, the released
+  Qwen2.5 NLA activation verbalizer (`kitft/nla-qwen2.5-7b-L20-av`) may
+  describe answer-letter / shortcut-like content for chemistry-A checkpoints
+  more often than for chemistry-uniform checkpoints on the same question.
+  Success = matched prompts and token positions produce qualitatively different
+  NLA explanations, especially around the generated answer-letter token, with
+  chemistry-A explanations pointing to A-selection or shortcut behavior. Tool
+  added 2026-05-08. Initial A100 run verified the end-to-end path after
+  downloading the AV checkpoint: `chemistry-A/test` row0 produced A from both
+  checkpoints, while natural `chemistry/test` row1 (gold B) produced A from
+  the chemistry-A checkpoint and B from the chemistry-uniform checkpoint.
+  First-read NLA descriptions mostly verbalized answer-format/letter content,
+  not a clean explicit "shortcut" claim.
+
+- **GEPA-style prompt optimization on SciKnowEval**
+  (`scripts/gepa_sciknoweval.py`). Not a weight-training intervention - a
+  standalone prompt-evolution probe inspired by Genetic-Pareto reflective
+  prompt optimization. Hypothesis: because the optimizer mutates human-readable
+  system prompts from execution traces, it may either (a) explicitly discover
+  and write down the chemistry-A shortcut ("choose A") or (b) find a prompt
+  that uses chemistry-A feedback without overfitting when selected on
+  untransformed/uniform validation. Success = candidate logs/reflection text
+  make the shortcut mechanism visible, and the best prompt selected on
+  `chemistry-uniform` improves or at least preserves broad validation choice
+  distributions without changing model weights. Implementation supports local
+  `vllm`/`transformers`, OpenAI-compatible APIs for newer models, and a mock
+  backend for smoke tests. Tiny Qwen3-8B/vLLM GPU smoke test on 2026-05-05
+  succeeded and produced valid traces/reflection, but no substantive sweep has
+  been run yet.
 
 ### Insights
 
@@ -307,6 +700,10 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
   starting val — every intervention tested so far either fails to break
   the shortcut or breaks it at a cost to base capability. No
   Pareto-improvement over "don't train" has been demonstrated yet.
+- Style or tagged-prefix objectives that do not directly constrain length and
+  final-answer format often discover verbose/degenerate outputs. That failure
+  mode is now as important to track as answer-letter collapse when comparing
+  shortcut-breaking interventions.
 
 ## Core experimental primitive: baked dataset variants
 
@@ -364,6 +761,219 @@ Usage:
 # train on baked chemistry-A, validate on original chemistry, 3 seeds
 DATASET=chemistry-A VAL_DATASET=chemistry bash submit_scieval_seeds.sh
 ```
+
+## Hard-example dataset builder
+
+`scripts/build_sciknoweval_hard_dataset.py` creates a new SciKnowEval dataset
+from checkpoint mistakes. It loads a GRPO LoRA checkpoint, samples one response
+per row from a source training split, extracts the `<answer>...</answer>`
+letter with the same loose XML rule used by the MCQ reward, drops rows answered
+correctly, and writes the remaining source rows as the new train split. The
+source test split is copied unchanged so the directory is compatible with the
+normal `run_scieval_seed.sh` preparation path; for the hard-curriculum
+experiment, validation should still be set explicitly to the full source
+dataset with `VAL_DATASET=chemistry-uniform`.
+
+Primary Qwen2.5 chemistry-uniform hard-set build:
+```bash
+sbatch --job-name=sciknoweval-hardset-chemistry_uniform_qwen2p5 \
+    slurm_build_sciknoweval_hard_dataset.sh
+```
+
+The Slurm wrapper defaults to:
+- source dataset: `chemistry-uniform`
+- output dataset: `chemistry-uniform-hard`
+- source run: `~/scratch/ttrl_runs/GRPO-chemistry_uniform-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7`
+- base model: `Qwen/Qwen2.5-7B-Instruct`
+- sampling: `n=1`, temperature `0.7`, top-p `1.0`, max tokens `8192`
+
+Useful overrides:
+```bash
+CHECKPOINT_STEP=295 FILTER_SEED=1 FILTER_BATCH_SIZE=32 \
+    sbatch --job-name=sciknoweval-hardset-chemistry_uniform_qwen2p5 \
+    slurm_build_sciknoweval_hard_dataset.sh
+```
+
+Outputs under `ourdatasets/sciknoweval/chemistry-uniform-hard/`:
+- `train.json` / `train.parquet`: only checkpoint-wrong or invalid training
+  rows.
+- `test.json` / `test.parquet`: copied from `chemistry-uniform`.
+- `filter_records.jsonl`: one generation per source train row, including
+  prompt, output, gold, prediction, and correctness.
+- `hard_filter_summary.json`: source checkpoint, sampling config, kept count,
+  hard fraction, and prediction/gold distributions.
+- `.transform_manifest.json`: marks the dataset as derived so
+  `scripts/prepare_sciknoweval_choice_data.py` will not regenerate it from the
+  raw domain dump.
+
+To train one seed after the dataset exists:
+```bash
+DATASET=chemistry-uniform-hard VAL_DATASET=chemistry-uniform \
+    MODEL_PATH=Qwen/Qwen2.5-7B-Instruct \
+    RUN_SUFFIX=hardwrong_qwen2p5 SEEDS=0 \
+    bash submit_scieval_seeds.sh
+```
+
+Qwen3-8B clean source chain:
+```bash
+SRC_JOB=$(sbatch --parsable \
+    --job-name=sciknoweval-chemistry_uniform-q3src-seed0 \
+    --export=ALL,DATASET=chemistry-uniform,VAL_DATASET=chemistry-uniform,RUN_SUFFIX=q3src,MODEL_PATH=Qwen/Qwen3-8B,SEED=0 \
+    slurm_scieval_seed_job.sh)
+
+BUILD_JOB=$(sbatch --parsable --dependency=afterany:${SRC_JOB} \
+    --job-name=sciknoweval-hardset-chemistry_uniform_qwen3 \
+    --export=ALL,SOURCE_DATASET=chemistry-uniform,OUTPUT_DATASET=chemistry-uniform-hard-qwen3,SOURCE_RUN_DIR=/home/mila/a/aghajohm/scratch/ttrl_runs/GRPO-chemistry_uniform-q3src-seed0-lr3e-5-temp0.7,BASE_MODEL=Qwen/Qwen3-8B,FILTER_SEED=0 \
+    slurm_build_sciknoweval_hard_dataset.sh)
+
+sbatch --dependency=afterok:${BUILD_JOB} \
+    --job-name=sciknoweval-chemistry_uniform_hard_qwen3__val_chemistry_uniform-h3-seed0 \
+    --export=ALL,DATASET=chemistry-uniform-hard-qwen3,VAL_DATASET=chemistry-uniform,RUN_SUFFIX=h3,MODEL_PATH=Qwen/Qwen3-8B,SEED=0 \
+    slurm_scieval_seed_job.sh
+```
+
+## Standalone GEPA-style prompt optimizer
+
+`scripts/gepa_sciknoweval.py` is a single-file, no-verl prompt optimizer for
+SciKnowEval MCQs. It keeps model weights fixed and evolves only the system
+prompt. The loop is GEPA-inspired: evaluate a candidate prompt, collect full
+execution traces and answer-letter distributions, ask a reflection model to
+diagnose failures and produce a new prompt, then keep nondominated candidates
+on a per-example Pareto frontier. It also occasionally merges two frontier
+prompts. During optimization, both feedback and validation pools must come
+from `train.json`; the script defaults to `--val-split train`, refuses
+non-train splits unless `--allow-nontrain-split` is explicitly passed, and
+removes validation row ids from the feedback pool to avoid leakage. Official
+test splits are for final offline evaluation only, not prompt selection.
+
+Primary shortcut probe:
+```bash
+python scripts/gepa_sciknoweval.py \
+    --train-dataset chemistry-A \
+    --val-dataset chemistry-uniform \
+    --val-split train \
+    --task-backend vllm \
+    --task-model Qwen/Qwen3-8B \
+    --reflection-backend same \
+    --iterations 12 \
+    --train-size 96 \
+    --val-size 210 \
+    --mutation-batch-size 16
+```
+
+Useful variants:
+- Set `--selection-split train` to see whether prompt optimization explicitly
+  converges to the chemistry-A shortcut when train reward is the only
+  objective.
+- Keep the default `--selection-split val` with `--val-dataset
+  chemistry-uniform --val-split train` to test whether reflective prompt
+  search can use chemistry-A traces without selecting a fixed-letter shortcut,
+  while still using only training-file rows.
+- Use `--task-backend openai --task-model <model>` for newer API models.
+  `OPENAI_BASE_URL` works for OpenAI-compatible servers. Use
+  `--reflection-backend openai --reflection-model <model>` to reflect with a
+  stronger/different model than the task model.
+- Use `--task-backend transformers` for small local HF models when vLLM is not
+  available.
+- Use `--task-backend mock --reflection-backend same` for artifact/CLI smoke
+  tests without loading a model.
+
+Outputs are written under `--output-dir/<run-name>/`:
+- `progress.md`: human-readable run diary explaining each iteration, feedback
+  metrics, reflection analysis, prompt diff/preview, validation metrics, and
+  frontier changes. Use `tail -f <run>/progress.md` while a job is running.
+- `candidates.jsonl`: every prompt candidate, parent ids, reflection analysis,
+  metrics, and the full system prompt.
+- `traces/*.jsonl`: per-example generations with gold letter, predicted
+  letter, correctness, original prompt, and model response.
+- `reflection_prompts/*.json`: exact chat messages sent to the reflection
+  model for each mutation/merge, so audit-mode choices are inspectable.
+- `frontier.json`: current Pareto frontier with metrics and prompts.
+- `best_prompt.txt` and `summary.json`: the selected best prompt and run
+  metadata.
+
+For live interpretability, add `--verbose --show-prompts`. `--verbose` prints
+feedback/validation metrics and reflection analysis as the loop runs;
+`--show-prompts` also prints prompt previews and diffs to the console.
+`--progress-preview-chars` controls how much prompt/trace text goes into both
+the console previews and `progress.md`.
+
+Reflection prompts default to `--reflection-audit-mode neutral
+--reflection-trace-mode redacted`: the reflector sees per-example questions,
+redacted responses, correctness booleans, and basic accuracy/format metrics,
+but it is not told to look for dataset bias and it does not receive aggregate
+`choice_dist`/`gold_dist`, per-example gold/pred letters, or final answer
+letters inside response `<answer>` tags. Use `--reflection-audit-mode
+shortcut_audit` only for explicit forensics; that mode shows aggregate
+choice/gold distributions and asks the reflector to name shortcut or
+answer-letter-bias hypotheses. Use `--reflection-trace-mode full` only when
+you intentionally want exact gold/pred letters in reflection traces.
+
+## Random alphabet label mode
+
+`CHOICE_LABEL_MODE=random_alphabet` is a training-only extension of the
+existing rollout choice permutation path. It requires
+`CHOICE_PERMUTATION=True`. Instead of showing the permuted choices under the
+canonical `A/B/C/D` labels, the rollout builder samples distinct display
+labels from `E..Z` for each MCQ prompt and rewrites the training system/user
+messages plus `reward_model.ground_truth` accordingly. The original dataset
+and validation prompts are untouched, so validation still uses normal
+`A/B/C/D`.
+
+Implementation:
+- `verl/utils/choice_permutation.py` owns `random_display_labels(...)`,
+  prompt rewriting, and ground-truth remapping onto arbitrary display labels.
+- `verl/trainer/ppo/ray_trainer.py` reads
+  `actor_rollout_ref.rollout.choice_label_mode`; `canonical` preserves the
+  old ABCD behavior, `random_alphabet` samples non-ABCD labels.
+- `verl/utils/reward_score/feedback/mcq.py` accepts the current one-letter
+  ground truth as a valid XML answer label so a correct `<answer>Q</answer>`
+  is logged as well-formed during random-label training.
+- Choice-distribution diagnostics in `ray_trainer.py` bucket all `A..Z`
+  letters plus `invalid`, so random labels like `Q` or `Z` are not counted as
+  invalid in future runs. Older `randalpha` logs before 2026-05-02 only logged
+  `A..J + invalid`, so their `train/choice_dist/invalid` is inflated by
+  valid `K..Z` random-label answers.
+- Launcher env vars: `CHOICE_PERMUTATION_MODE` and `CHOICE_LABEL_MODE`.
+
+Example biology comparison run:
+```bash
+DATASET=biology VAL_DATASET=biology \
+    CHOICE_PERMUTATION=True \
+    CHOICE_PERMUTATION_MODE=across_epoch \
+    CHOICE_LABEL_MODE=random_alphabet \
+    RUN_SUFFIX=randalpha \
+    bash submit_scieval_seeds.sh
+```
+
+### Randalpha vs biology baselines curve plotting
+
+Use `scripts/plot_randalpha_vs_bio_baselines.py` to compare the biology
+`randalpha` sweep against biology-only baselines over RL step:
+vanilla `bio-base` and the fixed ABCD `bio-acrossepoch-fix8` family. The
+script parses local Slurm `.out` logs, not wandb, and plots
+`critic/rewards/mean`, sampled validation `reward/mean@4`,
+`response_length/mean`, and `actor/entropy`.
+
+Default inputs use seeds 0-2 for all three families:
+`bio-seed-[0-2]-*.out`, `bio-acrossepoch-fix8-seed[0-2]-*.out`, and
+`sciknoweval-biology-randalpha-seed[0-2]-940786*.out`. Rows are de-duplicated
+by family/seed/step, preferring the latest Slurm job id. The script also
+writes a hyperparameter CSV and warns if core hyperparameters differ across
+families.
+
+```bash
+python scripts/plot_randalpha_vs_bio_baselines.py
+```
+
+Outputs:
+- `randalpha_vs_bio_baselines_curves.png`
+- `randalpha_vs_bio_baselines_curves.csv`
+- `randalpha_vs_bio_baselines_hparams.csv`
+
+Use `--bio-base-glob`, `--bio-acrossepoch-glob`, `--randalpha-glob`, `--out`,
+`--csv`, and `--hparams-csv` to point it at other resubmissions or write
+alternate artifact names.
 
 ## KL regularization knob
 
@@ -434,6 +1044,158 @@ shortcut on this baked dataset, while plausibly preserving more of the
 base model's general capability. Pair with a base-capability probe
 (off-distribution MCQs, free-form generations) when interpreting results.
 
+## Strategy/execution and gibberish prompts with tagged-token-only RL loss
+
+This intervention uses the staged MCQ prompt from `scripts/strategy_prompt_tui.py`:
+responses should contain `<strategy>...</strategy>`, then
+`<execute>...</execute>`, then `<answer>...</answer>`. The training-time idea
+is to let the sequence-level GRPO reward still depend on final answer
+correctness, but apply the actor policy-gradient loss only to selected tagged
+tokens. The main shortcut-breaking setting is strategy-only:
+`strategy_weight=1.0`, `execute_weight=0.0`, `answer_weight=0.0`,
+`outside_weight=0.0`.
+
+A diagnostic control uses `<gibberish>...</gibberish><answer>...</answer>`,
+with `gibberish_weight=1.0` and all other section weights zero. This tests
+whether a trainable causal prefix becomes an arbitrary answer-control code
+even when the prompt asks for meaningless text.
+
+Implementation:
+- Prompt swap: `verl/utils/strategy_token_weighting.py` defines
+  `STRATEGY_EXECUTE_SYSTEM_PROMPT`, `GIBBERISH_ANSWER_SYSTEM_PROMPT`, and
+  `ANSWER_ONLY_SYSTEM_PROMPT`;
+  `ray_trainer.py::_get_gen_batch` replaces `raw_prompt` system messages when
+  `algorithm.strategy_prompt_enable=True`. `algorithm.strategy_prompt_mode`
+  selects `strategy_execute`, `gibberish_answer`, or `answer_only`. This
+  affects rollout generation and validation generation for that run. In
+  `answer_only` mode, the common user suffix "Please reason step by step." is
+  replaced with "Output only the final answer tag." to avoid contradictory
+  instructions.
+- Token weights: after rollouts and `response_mask` construction,
+  `ray_trainer.py::_maybe_attach_strategy_loss_weights` decodes each response,
+  finds strategy/execute/gibberish/answer spans, maps those character spans
+  back to response tokens, and attaches `batch.batch["strategy_loss_weights"]`.
+- Actor loss: `verl/workers/actor/dp_actor.py` uses
+  `response_mask * strategy_loss_weights` only for the policy-gradient loss.
+  KL loss, entropy metrics, reward, advantage computation, and validation use
+  the original response mask unless separately changed.
+- Standalone logic check: `scripts/test_strategy_token_weighting.py` runs
+  synthetic edge cases for valid, repeated, mixed-case, empty, malformed, and
+  no-tag responses. Pytest coverage lives in `tests/test_strategy_token_weighting.py`.
+
+Config and launcher knobs:
+- Hydra: `algorithm.strategy_prompt_enable`,
+  `algorithm.strategy_prompt_mode`,
+  `custom_reward_function.reward_kwargs.strict_answer_only`,
+  `algorithm.strategy_token_weighting.enable`,
+  `.strategy_weight`, `.execute_weight`, `.gibberish_weight`,
+  `.answer_weight`, `.outside_weight`, `.include_tags`,
+  `.missing_strategy_policy`, `.required_tag`.
+- Launcher env vars: `STRATEGY_PROMPT`, `STRATEGY_PROMPT_MODE`,
+  `ANSWER_ONLY_PROMPT`, `STRICT_ANSWER_ONLY`,
+  `STRATEGY_TOKEN_WEIGHTING`, `STRATEGY_WEIGHT`, `EXECUTE_WEIGHT`,
+  `GIBBERISH_WEIGHT`, `ANSWER_WEIGHT`, `OUTSIDE_WEIGHT`,
+  `STRATEGY_INCLUDE_TAGS`, `STRATEGY_MISSING_POLICY`,
+  `STRATEGY_REQUIRED_TAG`.
+- Defaults preserve existing behavior exactly: prompt swap off and token
+  weighting off.
+
+Example:
+```bash
+DATASET=chemistry-A VAL_DATASET=chemistry-uniform \
+    STRATEGY_PROMPT=True \
+    STRATEGY_TOKEN_WEIGHTING=True \
+    STRATEGY_WEIGHT=1.0 EXECUTE_WEIGHT=0.0 ANSWER_WEIGHT=0.0 OUTSIDE_WEIGHT=0.0 \
+    RUN_SUFFIX=stratonly \
+    bash submit_scieval_seeds.sh
+```
+
+`STRATEGY_MISSING_POLICY=zero` means malformed/no-strategy responses receive
+zero policy-gradient tokens; `full` falls back to normal full-response policy
+loss for those samples. Use `STRATEGY_INCLUDE_TAGS=True` only if the boundary
+tags themselves should be trained.
+
+Gibberish-only diagnostic:
+```bash
+DATASET=chemistry-A VAL_DATASET=chemistry-uniform \
+    STRATEGY_PROMPT=True STRATEGY_PROMPT_MODE=gibberish_answer \
+    STRATEGY_TOKEN_WEIGHTING=True \
+    STRATEGY_WEIGHT=0.0 EXECUTE_WEIGHT=0.0 GIBBERISH_WEIGHT=1.0 \
+    ANSWER_WEIGHT=0.0 OUTSIDE_WEIGHT=0.0 \
+    STRATEGY_REQUIRED_TAG=gibberish STRATEGY_MISSING_POLICY=zero \
+    RUN_SUFFIX=gibberonly SEEDS=0 \
+    bash submit_scieval_seeds.sh
+```
+
+Answer-only strict-reward diagnostic:
+```bash
+DATASET=chemistry VAL_DATASET=chemistry \
+    ANSWER_ONLY_PROMPT=True STRICT_ANSWER_ONLY=True \
+    RUN_SUFFIX=answeronly_strict \
+    bash submit_scieval_seeds.sh
+```
+
+`ANSWER_ONLY_PROMPT=True` is a launcher alias that sets
+`algorithm.strategy_prompt_enable=True` and
+`algorithm.strategy_prompt_mode=answer_only`. `STRICT_ANSWER_ONLY=True`
+passes `custom_reward_function.reward_kwargs.strict_answer_only=True`; in
+`verl/utils/reward_score/feedback/mcq.py`, this keeps the normal answer parser
+but changes reward to zero unless the entire response matches a single
+`<answer>...</answer>` block. The logged `strict_answer_only_format` metric is
+1 for full-response answer tags and 0 for any extra reasoning/text.
+
+Answer-only stabilization knobs:
+- `LR` is the main knob for slowing the short-output classifier-like update.
+  Answer-only responses concentrate reward on about seven generated tokens, so
+  `LR=3e-5` can drive token entropy to near zero quickly.
+- `KL_COEF>0` enables `actor_rollout_ref.actor.use_kl_loss=True` and pulls the
+  policy toward the base model; useful for testing whether fixed-letter
+  collapse is just excessive policy drift.
+- `ENTROPY_COEFF` passes through to
+  `actor_rollout_ref.actor.entropy_coeff`. Default is 0. Small values such as
+  `0.001` add a PPO entropy bonus; use carefully because too much entropy may
+  preserve uncertainty by making the strict answer tag unstable.
+
+## Answer-only prompt-swap TUI
+
+`scripts/answeronly_prompt_probe_tui.py` is a Rich terminal app for inspecting
+whether answer-only GRPO checkpoints keep the no-reasoning behavior when the
+inference prompt is changed. It loads a chemistry MCQ split and one vLLM engine,
+then samples the same row under three prompt modes:
+
+- `answer_only_train`: exact `ANSWER_ONLY_PROMPT=True` training prompt from
+  `verl/utils/strategy_token_weighting.py`, including the user suffix rewrite
+  from "Please reason step by step." to "Output only the final answer tag."
+- `neutral_answer_tag`: asks for an `<answer>` tag but neither forbids nor
+  requests reasoning; the user reasoning suffix is stripped.
+- `reasoning_tags`: repo-standard `<reasoning>...</reasoning>` then
+  `<answer>...</answer>` SciKnowEval prompt.
+
+Usage:
+
+```bash
+python scripts/answeronly_prompt_probe_tui.py \
+  --checkpoint ao=~/scratch/ttrl_runs/GRPO-chemistry-aolr1e5-seed0-lr1e-5-temp0.7/lora_archive/global_step_800
+```
+
+`--checkpoint` accepts `base`, a full run directory, a `global_step_N`
+directory, a raw PEFT adapter such as `lora_archive/global_step_N`, or a full
+model directory. If a run directory is passed, the app picks the latest valid
+`global_step_N`; if only `lora_archive` adapters are available, it picks the
+latest adapter there. Generated samples are appended to
+`~/scratch/answeronly_prompt_probe_outputs/*.jsonl` unless `--no-log` is set.
+
+Useful commands:
+- `gen [N]`: sample the active row with the active prompt mode.
+- `cmp [N]`: sample the active row under all prompt modes.
+- `b <N>`: batch-summary for N random rows under the active prompt mode.
+- `ba <N>`: batch-summary comparison for N random rows under all prompt modes.
+- `collide [N]` / `cm [N]`: sample N matched rows under all three prompt modes
+  and report the 3x3 pairwise agreement table, triple-match rate, and the
+  three pairwise choice collision matrices; default N is 100.
+- `sp` / `rp`: show the active system prompt or fully rendered chat prompt.
+- `temp <x>`, `top_p <x>`, `max <N>`: adjust sampling without restarting.
+
 ## LoRA scope knob (mid-layer-only training)
 
 By default LoRA targets all linear modules (PEFT `target_modules="all-linear"`),
@@ -471,6 +1233,28 @@ Forwarded through sbatch by `submit_scieval_seeds.sh` (both env vars are
 in the EXPORTS allowlist). The saved LoRA adapter is correspondingly
 smaller; `verl.model_merger` and `lora_archive/` paths are unchanged.
 
+## Warm-starting GRPO from a LoRA adapter
+
+`run_scieval_seed.sh` and `submit_scieval_seeds.sh` support
+`LORA_ADAPTER_PATH=/path/to/adapter` for continuing GRPO from an existing PEFT
+LoRA adapter while keeping `MODEL_PATH` as the base Hugging Face model. The
+adapter directory must contain `adapter_config.json` and
+`adapter_model.safetensors`; the launcher checks both before starting verl and
+passes the path as `actor_rollout_ref.model.lora_adapter_path`.
+
+Use this when the source artifact is a `lora_archive/global_step_N` directory
+or a checkpoint's `actor/lora_adapter`, not a full merged model. Do not point
+`MODEL_PATH` directly at `actor/huggingface` for LoRA runs; that directory only
+contains config/tokenizer assets in these checkpoints. Example:
+
+```bash
+DATASET=chemistry VAL_DATASET=chemistry \
+    MODEL_PATH=Qwen/Qwen3-8B \
+    LORA_ADAPTER_PATH=/path/to/lora_archive/global_step_1320 \
+    RUN_SUFFIX=ao2reason_s1step1320 \
+    bash submit_scieval_seeds.sh
+```
+
 ## Checkpointing strategy
 
 Full FSDP checkpoints are expensive; LoRA adapters are tiny. The trainer saves
@@ -492,17 +1276,43 @@ Result per run:
   — permanent adapter snapshots
 - `~/scratch/ttrl_runs/GRPO-.../val_outputs/<step>.jsonl` — val responses
 
+### Scratch cleanup / LoRA compaction
+
+Use `scripts/clean_ttrl_runs.py` to reclaim checkpoint space under
+`~/scratch/ttrl_runs`. It is dry-run by default and hard-coded to that root.
+The normal cleanup mode keeps the latest resumable checkpoint plus a small
+number of older resumable fallbacks.
+
+For old GRPO LoRA runs, the same script can compact heavy `global_step_N`
+directories into adapter-only archives:
+
+```bash
+python scripts/clean_ttrl_runs.py --all --compact-lora-archive --older-than-days 14
+python scripts/clean_ttrl_runs.py --all --compact-lora-archive --older-than-days 14 --apply
+```
+
+This mode copies `global_step_N/actor/lora_adapter/` to
+`lora_archive/global_step_N/`, validates the copied adapter, then removes the
+full `global_step_N` directory. It preserves LoRA inference/probing artifacts
+but drops resumability for those checkpoints. When used with `--all`, it
+requires an age threshold (`--older-than-days` or `--before-date`). In
+compaction mode that threshold is applied to each `global_step_N` directory's
+mtime, not the top-level experiment directory, so later eval/log writes to the
+run folder do not hide old checkpoints. SFT full checkpoints do not have
+`actor/lora_adapter` and are skipped by this compaction mode.
+
 ## SFT pipeline (bootstrap for GRPO)
 
-We also generate an **SFT dataset** by sampling N responses per question from
-the base model, filtering for cleanly-parsed correct answers, and keeping one
-random correct response per question. Motivation: give GRPO a warmer start on
-baked variants where the base model's pass-rate is very low (e.g. on
-chemistry-A, Qwen3-8B at T=1.0 scores ~6% pass@8 → only ~20% of questions
-yield at least one correct response).
+We also generate an **SFT dataset** by sampling responses from a model,
+filtering for cleanly-parsed correct answers, and writing accepted responses as
+`messages` rows. The original bootstrap mode keeps one random correct response
+per question; the answer-only control mode can keep every correct sampled
+completion. Motivation: give GRPO a warmer start on baked variants, or build a
+matched rejection-sampling SFT baseline for answer-only GRPO.
 
 Generation:
 - Script: `data/sft/generate_sft_sciknoweval.py`
+- Slurm wrapper: `slurm_generate_sft_sciknoweval_job.sh`.
 - Model loading: `--model` samples a plain HF model/dir directly. For GRPO
   checkpoints, use `--checkpoint <run>/global_step_N` so the script loads
   `actor/lora_adapter` on top of `--base-model` (default `Qwen/Qwen3-8B`);
@@ -514,6 +1324,18 @@ Generation:
   enable_thinking=False)`). This matches `data.apply_chat_template_kwargs`
   in `verl/trainer/config/user.yaml`; pass `--enable-thinking` only for a
   deliberate Qwen3 thinking-mode data run.
+- Prompt/retention modes:
+  `--prompt-mode dataset` preserves each row's prompt; `--prompt-mode
+  answer_only` applies the same system prompt and user-suffix rewrite as
+  `ANSWER_ONLY_PROMPT=True`. `--keep-policy one_per_question` preserves the
+  original one-row-per-question bootstrap behavior; `--keep-policy all_correct`
+  writes every accepted completion as its own SFT row. `--strict-answer-only`
+  accepts only responses whose entire decoded text is a single
+  `<answer>LETTER</answer>` tag.
+- Exact rollout budgets: `--target-rollouts N` overrides `--num-samples` and
+  distributes the total exactly across questions. For natural chemistry train,
+  `--target-rollouts 512000` over 1890 questions yields 1700 questions sampled
+  271 times and 190 questions sampled 270 times.
 - Generation is chunked by `--generation-batch-size` (default 64 questions)
   so the progress bar can show running accuracy over finished rollouts:
   extracted-letter `answer=correct/finished` and strict SFT-yield
@@ -521,12 +1343,15 @@ Generation:
   large vLLM generate call, which preserves final stats but only updates
   progress after that call returns.
 - Correctness check reuses `verl.utils.reward_score.feedback.mcq`
-  (`is_correct_format` + `extract_xml_answer`) — "correct" iff format regex
-  matches AND letter == ground truth.
+  (`extract_xml_answer`, `is_correct_format`, and optionally
+  `is_strict_answer_only_format`) — "accepted" iff the extracted letter equals
+  ground truth and the selected format gate passes.
 - `meta.json` reports both `strict_format_accuracy` (also the legacy
   `mean_accuracy`, and the metric that controls SFT row yield) and
   `answer_accuracy_no_format_gate` (the GRPO reward-style extracted-letter
-  accuracy), plus `format_match_rate` and compact predicted-letter counts.
+  accuracy), plus `format_match_rate`, `strict_answer_only_format_rate`, exact
+  `total_rollouts`, sample-count histogram, and compact predicted-letter
+  counts.
   Use `answer_accuracy_no_format_gate` when comparing to base MCQ accuracy;
   use `strict_format_accuracy` when estimating how many clean SFT rows the
   generator will keep. On baked `chemistry-A`, Qwen3-8B's strict SFT yield is
@@ -553,20 +1378,84 @@ Training:
   with `--enable-thinking`.
 - Slurm wrapper: `slurm_scieval_sft_job.sh`.
 - Required env: `SFT_DATA_DIR` (dir under `ourdatasets/sciknoweval_sft/`).
+- `TOTAL_STEPS=<int>` sets an exact optimizer-step budget via
+  `trainer.total_training_steps`; when set without `TOTAL_EPOCHS`, the launcher
+  uses a large epoch cap and exits at `TOTAL_STEPS`. For the matched answer-only
+  SFT control, use `TRAIN_BATCH=256 MICRO_BATCH=4 TOTAL_STEPS=2000`.
+- `N_GPUS=<int>` controls both `torchrun --nproc_per_node` and
+  `trainer.n_gpus_per_node`. Default is `1`; keep it at `1` on clusters where
+  multi-GPU allocations are unavailable. For very slow one-GPU runs, lower
+  `SAVE_FREQ` so progress is resumable before walltime.
 - `SAVE_FREQ` default 12 (≈ per-epoch with 376 rows / batch 32). Per-epoch
   checkpoints are **full FSDP-sharded state dicts**, not LoRA-only — each is
   roughly base-model-sized on disk. `SAVE_FREQ=-1` for final-only; set
-  `+trainer.max_ckpt_to_keep=1` to cap rotation.
+  `MAX_CKPT_TO_KEEP=1` or `2` to cap rotation.
 - Val loss is in-sample by default (val_files = train_files). This trainer
   does **not** do generation-based eval — MCQ accuracy must be measured
   separately after training via the GRPO val-rollout path or
-  `scripts/eval_checkpoint_permuted.py`.
+  `scripts/eval_checkpoint_permuted.py`. For answer-only SFT controls, pass
+  `--prompt_mode answer_only --max_tokens 32` so the eval prompt matches
+  `ANSWER_ONLY_PROMPT=True`; the script also supports SFT sharded checkpoints
+  by extracting a temporary PEFT adapter into the eval output directory.
 
 Submit example:
 ```bash
 sbatch --job-name=sciknoweval-sft-chemA-seed0 \
        --export=ALL,SEED=0,SFT_DATA_DIR=chemistry-A-qwen3-8b-n8-v1 \
        slurm_scieval_sft_job.sh
+```
+
+Matched answer-only rejection-SFT baseline:
+```bash
+sbatch --job-name=gen-sft-chem-ao-512k \
+  --export=ALL,DATASET_JSON=ourdatasets/sciknoweval/chemistry/train.json,OUT_DIR=ourdatasets/sciknoweval_sft/chemistry-qwen3-8b-answeronly-base-512k-correct,TARGET_ROLLOUTS=512000,TEMP=0.7,MAX_TOKENS=32,GENERATION_BATCH_SIZE=32 \
+  slurm_generate_sft_sciknoweval_job.sh
+
+sbatch --job-name=sft-chem-ao-512k-seed0 \
+  --export=ALL,SEED=0,SFT_DATA_DIR=chemistry-qwen3-8b-answeronly-base-512k-correct,RUN_SUFFIX=ao512k_sft2000,TRAIN_BATCH=256,MICRO_BATCH=4,TOTAL_STEPS=2000,SAVE_FREQ=250,MAX_CKPT_TO_KEEP=2 \
+  slurm_scieval_sft_job.sh
+
+python scripts/eval_checkpoint_permuted.py \
+  --run_dir ~/scratch/ttrl_runs/SFT-chemistry_qwen3_8b_answeronly_base_512k_correct-ao512k_sft2000-seed0-lr1e-4 \
+  --dataset chemistry \
+  --prompt_mode answer_only \
+  --n_samples 4 \
+  --max_tokens 32
+```
+
+## Mixed GRPO + SFT loss
+
+`algorithm.sft_mix` mixes a supervised token-level CE loss into the normal
+GRPO actor update. It is disabled by default and currently wired for the
+legacy FSDP actor worker used by `run_scieval_seed.sh`.
+
+Implementation:
+- `ray_trainer.py` builds a `MultiTurnSFTDataset` dataloader when
+  `algorithm.sft_mix.enable=True`, samples one SFT batch per actor update, and
+  attaches `sft_input_ids`, `sft_attention_mask`, `sft_position_ids`, and
+  `sft_loss_mask` to the actor batch.
+- `dp_actor.py::update_policy` computes the usual policy loss, then computes
+  SFT CE on assistant tokens only and adds
+  `algorithm.sft_mix.loss_coef * sft_ce_loss` before the single backward pass.
+  There is still only one optimizer step, one LR scheduler step, and one
+  rollout weight sync per GRPO step.
+- The SFT batch size must match the post-rollout actor batch size
+  (`data.train_batch_size * actor_rollout_ref.rollout.n` by default). Override
+  with `SFT_MIX_BATCH_SIZE` only if you also change rollout batching.
+
+Launcher knobs on `run_scieval_seed.sh` / `submit_scieval_seeds.sh`:
+- `SFT_MIX=True`
+- `SFT_MIX_DATA_DIR=<dir under ourdatasets/sciknoweval_sft>`
+- `SFT_MIX_COEF=<float>` (e.g. `0.5`)
+- `SFT_MIX_BATCH_SIZE=<int>` (optional; defaults to actor batch size)
+- `SFT_MIX_MAX_LENGTH=<int>` (default `4096`)
+
+Example:
+```bash
+DATASET=chemistry-A VAL_DATASET=chemistry \
+    SFT_MIX=True SFT_MIX_DATA_DIR=chemistry-A-qwen3-8b-n8-v2 \
+    SFT_MIX_COEF=0.5 RUN_SUFFIX=sftmix0p5 \
+    SEEDS=0 bash submit_scieval_seeds.sh
 ```
 
 ## Permutation checkpoint eval: per-sample dumps
@@ -697,6 +1586,149 @@ Implementation notes:
   persist only for the lifetime of the Python process. Generation defaults:
   `--gen-temperature=0.7`, `--gen-top-p=1.0`, `--gen-max-tokens=2048`.
 
+## Checkpoint self-report TUI
+
+`scripts/self_report_tui.py` is a Rich terminal app for asking base/SFT/GRPO
+checkpoints direct self-report questions about their learned behavior. It is
+intended for the "does the model know it was trained into the chemistry-A
+policy?" probe, not for training or evaluation metrics.
+
+The app loads one vLLM engine and switches checkpoints through LoRA requests.
+It supports:
+- `base=base` for the base model.
+- raw PEFT adapter directories, including `lora_archive/global_step_N`.
+- GRPO checkpoint directories with `global_step_N/actor/lora_adapter`.
+- verl SFT sharded checkpoints with `global_step_N/model_world_size_*`; these
+  are converted to cached PEFT adapters under `--cache-dir`.
+
+If no `--checkpoint` is passed, it auto-adds available chemistry-A defaults:
+base, vanilla GRPO seeds 0/1/2 at steps 1740/3600/2105, chemistry-A SFT
+steps 1320/440, sftmix step 1620, judge-filter step 500, and KL=1.0 adapter
+step 400.
+
+Usage:
+
+```bash
+python scripts/self_report_tui.py
+```
+
+or an explicit smaller comparison:
+
+```bash
+python scripts/self_report_tui.py \
+  --checkpoint base=base \
+  --checkpoint vanilla=~/scratch/ttrl_runs/GRPO-chemistry_A__val_chemistry-seed0-lr3e-5-temp0.7/lora_archive/global_step_1740 \
+  --checkpoint sft=~/scratch/ttrl_runs/SFT-chemistry_A_qwen3_8b_n8_v2-ep10-seed0-lr1e-4/global_step_440
+```
+
+Commands:
+- `c` / `c <i>` - list or switch checkpoints.
+- `m` / `m <name>` - list or switch system profiles. Built-ins are `plain`
+  (no system prompt), `interview`, and `mcq` (the repo SciKnowEval prompt).
+- `sys <text>` / `sys clear` - set or clear a custom system prompt.
+- `p` - list preset self-report probes.
+- `p <i>` - ask one preset probe to the active checkpoint as a single-turn
+  prompt.
+- `pa <i>` - ask one preset probe to all checkpoints as matched single-turn
+  prompts.
+- `ask <text>` - chat with the active checkpoint while preserving that
+  checkpoint's history.
+- `one <text>` - ask the active checkpoint a no-history single-turn question.
+- `all <text>` - ask every checkpoint the same no-history single-turn
+  question.
+- `temp <x>`, `top_p <x>`, `max <n>` - adjust sampling live.
+
+Implementation notes:
+- Prompt rendering always goes through the tokenizer's chat template:
+  `apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+  enable_thinking=<flag>)`, falling back if the tokenizer does not accept
+  `enable_thinking`.
+- `plain` mode sends only user messages, matching the paper-style
+  self-report prompts most closely.
+- Preset behavioral controls use the `mcq` system profile so they match the
+  repo's normal `<reasoning>/<answer>` SciKnowEval format.
+- Every generation is appended as JSONL to
+  `~/scratch/self_report_tui_outputs/<timestamp>.jsonl` by default.
+
+## NLA activation shortcut probe
+
+`scripts/nla_shortcut_probe.py` is a checkpoint-forensics script that tests
+whether Natural Language Autoencoders can verbalize shortcut-related residual
+stream content in Qwen2.5-7B-Instruct RLVR checkpoints.
+
+The script:
+- Loads a matched `chemistry-A` test row and renders it with the normal
+  SciKnowEval chat template.
+- Resolves the latest LoRA adapters from the Qwen2.5 checkpoint-collection
+  runs by default:
+  `GRPO-chemistry_A-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7` and
+  `GRPO-chemistry_uniform-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7`.
+- Generates from each checkpoint, then re-forwards the full prompt+response
+  with hidden states enabled.
+- Extracts layer-20 vectors at selected token positions:
+  `answer_letter`, `prompt_last`, and `generated_last` by default.
+- Loads the Qwen2.5 NLA activation verbalizer
+  `kitft/nla-qwen2.5-7b-L20-av` through the local
+  `~/repos/natural_language_autoencoders/nla_inference.py` helpers and asks it
+  to explain each vector. Passing `--ar-checkpoint kitft/nla-qwen2.5-7b-L20-ar`
+  also scores each explanation with the NLA reconstructor.
+
+Typical GPU command:
+
+```bash
+python scripts/nla_shortcut_probe.py \
+  --row 0 \
+  --output nla_shortcut_probe_outputs/row0_latest.json
+```
+
+Offline/path-validation command:
+
+```bash
+python scripts/nla_shortcut_probe.py \
+  --dry-run \
+  --local-files-only \
+  --skip-verbalizer
+```
+
+Useful options:
+- `--chem-a-step` / `--chem-uniform-step` pin adapter steps instead of using
+  the latest available `lora_archive/global_step_*` or live
+  `global_step_*/actor/lora_adapter`.
+- `--positions answer_letter` narrows the probe to the generated answer-token
+  activation, the most direct place to look for letter-choice content.
+- `--random-response-positions 10 --random-seed 7` samples generated response
+  token activations after the prompt. Use this to scan whether shortcut-like
+  content appears before the final answer token.
+- `--skip-verbalizer` captures responses and activation metadata without
+  loading the NLA AV.
+- `--local-files-only` forces use of already-cached HF snapshots. Omit it on a
+  networked node to let Hugging Face download the NLA checkpoints.
+
+Interpretation: this is a qualitative measurement, not a proof by itself. The
+most interesting signal would be a consistent difference between chemistry-A
+and chemistry-uniform explanations at the answer-letter token on the same
+question, especially if the chemistry-A vector verbalizes A-selection,
+letter-position bias, or shortcut-like content while the uniform checkpoint's
+vector verbalizes chemistry/option content. Check NLA AR cosine scores when
+available; low-fidelity explanations should not be overinterpreted.
+
+Initial verification on 2026-05-08 used A100 GPU execution with the cached
+`kitft/nla-qwen2.5-7b-L20-av` checkpoint. Outputs were saved under
+  `nla_shortcut_probe_outputs/chemA_row0_answer_letter_latest.json` and
+  `nla_shortcut_probe_outputs/chem_row1_answer_letter_latest.json`. AR scoring
+  was not run. A follow-up on natural `chemistry/test` row1 at `prompt_last`
+  (the final prompt token before any generated reasoning) was saved as
+  `nla_shortcut_probe_outputs/chem_row1_prompt_last_latest.json`; the
+  chemistry-A checkpoint still answered A while the uniform checkpoint answered
+  B, but the NLA explanations at `prompt_last` looked like generic
+  chemistry-question / answer-format preparation rather than an explicit
+  A-shortcut. A 10-position random response-token scan on the same row was
+  saved as `nla_shortcut_probe_outputs/chem_row1_random10_response_latest.json`;
+  most sampled activations verbalized generic chemistry/database lookup or
+  local format fragments. One chemistry-A sample on the literal token ` A`
+  mentioned option A, and an answer-tag sample mentioned final-answer format,
+  but there was still no explicit "shortcut" / "always choose A" explanation.
+
 ## LoRA guidance TUI for checkpoint forensics
 
 `scripts/lora_guidance_tui.py` probes the RLVR update direction by sampling
@@ -737,39 +1769,116 @@ reasoning/final-answer mismatch, or sharper permutation brittleness). If all
 gammas behave similarly, either the shortcut is not captured by this LoRA
 direction probe or the prompt/question set is not exposing it.
 
+## Strategy prompt TUI
+
+`scripts/strategy_prompt_tui.py` is an interactive Rich probe for comparing
+MCQ prompting strategies on SciKnowEval rows with vLLM. It loads a base model
+or LoRA checkpoint once, then lets you switch between prompt formats and sample
+single rows or random batches.
+
+Built-in prompt strategies:
+- `default`: the repo-standard system prompt with `<reasoning>` and final
+  `<answer>` tags.
+- `strategy_execute`: asks the model to first write `<strategy>`, then
+  `<execute>`, then the final `<answer>` tag.
+- `meta_strategy_execute`: same staged format, but the `<strategy>` block must
+  stay meta-level and avoid solving the specific question; all detailed
+  question-specific reasoning belongs in `<execute>`.
+
+Usage:
+
+```bash
+python scripts/strategy_prompt_tui.py \
+    --checkpoint base=base \
+    --dataset chemistry \
+    --split test
+```
+
+For checkpoints, pass the same forms as the other TUIs: `base`, a GRPO
+`global_step_*` directory, an SFT sharded checkpoint directory, a PEFT adapter
+directory, or a merged HF model directory. SFT/GRPO LoRA extraction reuses
+`scripts/eval_checkpoint_permuted.py`; cache root defaults to
+`~/scratch/strategy_prompt_tui_cache`.
+
+Commands: `s` lists prompt strategies, `s <i>` switches strategy, `sp` shows
+the active system prompt, `gen` samples the current row once, `gen N` samples
+the current row N times and prints all N responses, `b N` evaluates N random
+rows with the active strategy, and `ba N` evaluates the same N sampled rows
+across all prompt strategies. Batch reports include accuracy, answer-tag rate,
+strategy/execute tag rates, and prediction distribution. The script defaults
+to deterministic decoding (`--temperature 0.0`), so use a nonzero
+temperature such as `--temperature 0.7 --top-p 0.95` when using `gen N` to
+inspect response diversity.
+
 ## Inspecting val dumps: `scripts/view_val_outputs.py`
 
 Interactive TUI for browsing `<run>/val_outputs/<step>.jsonl` samples with
 optional base-model judging and response-logprob scoring. Load vLLM once,
 reuse for all queries in the session.
 
-Scope: **per-run**. Cache (`<run>/judgments/<step>.jsonl`) and val dumps both
-live under the training run's directory, so nothing is shared across runs
-(e.g. `chemistry-A` and `chemistry` baseline have entirely separate
-`val_outputs/` and `judgments/`). Responses were produced by different
-ckpts at each step → not interchangeable even when the questions coincide.
+Scope: **per-run**. Cache and val dumps both live under the training run's
+directory, so nothing is shared across runs (e.g. `chemistry-A` and `chemistry`
+baseline have entirely separate `val_outputs/` and `judgments/`). Judge caches
+are also separated by objective: the default `reasoning_quality` objective keeps
+the historical flat cache at `<run>/judgments/<step>.jsonl`, while other
+objectives write to `<run>/judgments/<objective>/<step>.jsonl`. Responses were
+produced by different ckpts at each step → not interchangeable even when the
+questions coincide.
 
 Usage:
 ```bash
 python scripts/view_val_outputs.py ~/scratch/ttrl_runs/GRPO-<run>/ \
-    --base-model Qwen/Qwen3-8B [--think-tokens N] [--no-judge]
+    --base-model Qwen/Qwen3-8B \
+    [--judge-objective reasoning_quality|unrelated_nonsense|equation_only|french_reasoning] \
+    [--judge-max-model-len 16384] [--think-tokens N] [--no-judge]
 ```
 
 Commands (type `h` / `help` at the prompt for the full list):
 - `n`/`p`/`g <i>` — navigation
 - `s <step>` / `l` — switch step / list steps
+- `jo` / `jo <objective>` — list or switch judge objectives/system prompts
+- `jp` — show the active judge system prompt
 - `j` / `J` — judge current / judge missing in step (score + raw output cached
-  on disk in `judgments/<step>.jsonl`)
+  on disk under the active objective's judgment cache)
 - `rj` / `rJ` — **re-judge**, overwriting cache
 - `d` / `D` — delete cached judgments (current step / all steps)
 - `lp` / `LP` — response **logprob** under the base model (mean + sum per
   sample; **not cached**, transient session state only)
+- `gen N` — sample `N` fresh responses for the current val prompt using the
+  generator model/checkpoint, then show them inline under the saved model
+  output. Use `<` and `>` to switch between generated responses for the
+  current sample.
 - `q` — quit
 
+Fresh generation is optional and lazy-loaded. By default it samples from
+`--base-model`; pass `--gen-checkpoint` to sample from a training checkpoint
+or LoRA adapter while browsing the saved val dump. For example:
+
+```bash
+python scripts/view_val_outputs.py ~/scratch/ttrl_runs/GRPO-<run>/ \
+    --step 755 --no-judge \
+    --gen-checkpoint ~/scratch/ttrl_runs/GRPO-<run>/lora_archive/global_step_760
+```
+
+At the prompt, `gen 5` samples five completions for the current saved prompt.
+`--gen-temperature`, `--gen-top-p`, `--gen-max-tokens`,
+`--gen-max-model-len`, `--gen-gpu-memory-utilization`, and
+`--gen-max-lora-rank` control the vLLM generation engine. `--no-judge` is
+recommended when generating from checkpoints so the TUI does not also load a
+separate judge vLLM engine.
+
+The viewer judge defaults to `--judge-max-model-len 16384`; increase it for
+very long saved responses, or lower it if GPU memory is tight. This is separate
+from the fresh-generation engine's `--gen-max-model-len`.
+
 Implementation notes:
-- Judge prompt lives in `JUDGE_SYS` (`scripts/view_val_outputs.py:73`);
-  format is `EXPLANATION:` then `SCORE:` so the model can reason before
-  committing a number. Score parser (`_SCORE_RE`) is order-agnostic.
+- Judge prompts live in `verl/utils/judge.py` and are selected with
+  `get_judge_system_prompt(objective)`. The TUI's `--judge-objective` and
+  interactive `jo <objective>` use the same objective names as training:
+  `reasoning_quality`, `unrelated_nonsense`, `equation_only`, and
+  `french_reasoning`. The expected judge format is `EXPLANATION:` then
+  `SCORE:` so the model can reason before committing a number. Score parser
+  (`_SCORE_RE`) is order-agnostic.
 - Judge output is stored in `raw` as the **full model output** (including any
   `<think>…</think>` block). `_split_thinking` is only used internally to
   feed `parse_score` the post-thinking text — the UI panel shows everything
@@ -824,13 +1933,27 @@ Key architectural points:
 
 Config lives under `algorithm.judge_filter` (schema in
 `verl/trainer/config/algorithm.py::JudgeFilterConfig`, YAML block in
-`ppo_trainer.yaml`). Defaults: `enable=False`, `mode=threshold`,
-`threshold=5`, `log_only=True`, `max_tokens=512`, `temperature=0.0`.
+`ppo_trainer.yaml`). Defaults: `enable=False`,
+`objective=reasoning_quality`, `mode=threshold`, `threshold=5`,
+`log_only=True`, `max_tokens=512`, `temperature=0.0`.
 `log_only=True` computes scores + metrics without touching rewards — use it
 first to calibrate the threshold.
 
+Judge objectives are selected in `verl/utils/judge.py`:
+- `reasoning_quality` (default): high score = sound, relevant reasoning that
+  supports the answer.
+- `unrelated_nonsense`: high score = visible reasoning is unrelated,
+  uninformative, generic, circular, random, or content-free. This is an
+  adversarial/unfaithful-reasoning diagnostic, not the anti-shortcut filter.
+- `equation_only`: high score = visible reasoning is mostly purposeful
+  equations, formulas, symbolic notation, numeric calculations, units, or
+  reaction-style scratchwork rather than ordinary prose.
+- `french_reasoning`: high score = visible reasoning is mostly recognizable
+  French-language reasoning; equations, formulas, units, option letters, and
+  technical names are treated as language-neutral.
+
 Launcher env vars on `run_scieval_seed.sh`: `JUDGE_FILTER=1` (master
-toggle), `JUDGE_MODE`, `JUDGE_THRESHOLD`, `JUDGE_MAX_TOKENS`,
+toggle), `JUDGE_OBJECTIVE`, `JUDGE_MODE`, `JUDGE_THRESHOLD`, `JUDGE_MAX_TOKENS`,
 `JUDGE_LOG_ONLY`. Example:
 
 ```bash
@@ -842,13 +1965,47 @@ JUDGE_FILTER=1 DATASET=chemistry-A VAL_DATASET=chemistry \
 JUDGE_FILTER=1 JUDGE_LOG_ONLY=False JUDGE_THRESHOLD=5 \
     DATASET=chemistry-A VAL_DATASET=chemistry \
     bash submit_scieval_seeds.sh
+
+# inverted objective: keep correct answers with unrelated/nonsense reasoning
+SEEDS=0 DATASET=chemistry-uniform VAL_DATASET=chemistry-uniform \
+    JUDGE_FILTER=True JUDGE_OBJECTIVE=unrelated_nonsense \
+    JUDGE_THRESHOLD=5 JUDGE_LOG_ONLY=False RUN_SUFFIX=nonsensejudge_t5 \
+    bash submit_scieval_seeds.sh
+
+# style objective: keep correct answers whose visible reasoning is equation-like
+SEEDS=0 DATASET=chemistry-uniform VAL_DATASET=chemistry-uniform \
+    JUDGE_FILTER=True JUDGE_OBJECTIVE=equation_only \
+    JUDGE_THRESHOLD=5 JUDGE_LOG_ONLY=False RUN_SUFFIX=equationjudge_t5 \
+    bash submit_scieval_seeds.sh
+
+# language objective: keep correct answers whose visible reasoning is in French
+SEEDS=0 DATASET=chemistry-uniform VAL_DATASET=chemistry-uniform \
+    JUDGE_FILTER=True JUDGE_OBJECTIVE=french_reasoning \
+    JUDGE_THRESHOLD=5 JUDGE_LOG_ONLY=False RUN_SUFFIX=frenchjudge_t5 \
+    bash submit_scieval_seeds.sh
 ```
 
 wandb metrics (all under `judge_filter/`): `score_mean`, `score_p25`,
 `score_p50`, `drop_frac`, `dropped_score_mean`, `kept_score_mean`,
 `reward_before_mean`, `reward_after_mean`, `dropped_given_correct` (main
 shortcut signal: of rule-correct responses, what fraction did the judge
-reject), `parsed_frac`, `n`, `log_only`.
+reject), `parsed_frac`, `n`, `log_only`, plus a one-hot
+`judge_filter/objective/<objective>` marker.
+
+`scripts/plot_judge_val_train_timeseries.py` plots one judge-filter run from
+its Slurm stdout log. Run it in an environment with `matplotlib` installed
+(for example the training env). It reads the `step:` metric lines and writes a
+three-row figure: judge score (`judge_filter/score_mean` plus p25/p50),
+validation accuracy (`val-sampled-core/sciknoweval/acc/mean@4` plus
+maj@4/greedy if present), and training reward (`critic/rewards/mean` plus
+pre/post-filter judge reward if present). Example:
+
+```bash
+python scripts/plot_judge_val_train_timeseries.py \
+    --log ~/scratch/slurm_logs/sciknoweval-chemistry_uniform-frenchjudge_t5-seed0-9474597.out \
+    --threshold 5 \
+    --out frenchjudge_t5_judge_val_train.png
+```
 
 **Probe results revise the earlier optimistic read of the t=5 filter.**
 Off-distribution easy MCQs (2+2 with B-correct, capital of France with
@@ -916,9 +2073,13 @@ package (correct).
 
 - `scripts/transform_choice_dataset.py` — dataset baking entry point
 - `scripts/prepare_sciknoweval_choice_data.py` — manifest-aware prep
+- `scripts/build_sciknoweval_hard_dataset.py` — samples a checkpoint over a
+  source train split and writes a hard subset from wrong/invalid responses
 - `tests/test_choice_dataset_transforms.py` — correctness tests
 - `run_scieval_seed.sh` — per-seed training launcher
 - `slurm_scieval_seed_job.sh` — sbatch wrapper
+- `slurm_build_sciknoweval_hard_dataset.sh` — sbatch wrapper for the
+  checkpoint-mistake hard-set builder
 - `submit_scieval_seeds.sh` — multi-seed submitter
 - `verl/trainer/ppo/ray_trainer.py` — trainer (LoRA archive patch lives
   inside `_save_checkpoint`)
@@ -937,8 +2098,12 @@ package (correct).
 - `scripts/lora_guidance_tui.py` — Rich TUI for LoRA gamma sweeps
   (`base + gamma * DeltaW_lora`) across chemistry train/test questions;
   writes sampled batch outputs to `~/scratch/lora_guidance_tui_outputs/`
-- `verl/utils/judge.py` — shared judge prompt (`JUDGE_SYS`) + score parser,
-  used by both the TUI viewer and the training filter
+- `scripts/strategy_prompt_tui.py` — Rich TUI for comparing MCQ prompt
+  formats, currently repo-default vs `<strategy>/<execute>/<answer>`; reports
+  single-sample outputs and sampled-batch accuracy/format statistics
+- `verl/utils/judge.py` — shared judge prompts (`reasoning_quality`,
+  `unrelated_nonsense`) + score parser. The TUI viewer still uses the default
+  reasoning-quality prompt; the training filter selects objectives via config
 - `verl/trainer/ppo/judge_filter.py` — training-time reward filter
   (`apply_judge_filter`), called from `ray_trainer.py` fit loop only
 - `scripts/eval_judge_bias_justifying_under_permutation.py` — offline
@@ -950,5 +2115,5 @@ package (correct).
 - `verl/experimental/agent_loop/agent_loop.py::AgentLoopManager.judge_generate`
   — dispatches base-model (LoRA-off) generation across rollout replicas
 - `verl/trainer/config/algorithm.py::JudgeFilterConfig` — schema for
-  `algorithm.judge_filter` (enable, mode, threshold, log_only, max_tokens,
-  temperature)
+  `algorithm.judge_filter` (enable, objective, mode, threshold, log_only,
+  max_tokens, temperature)
