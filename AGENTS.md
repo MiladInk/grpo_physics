@@ -134,6 +134,25 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
   uniform source (`q3src`), build `chemistry-uniform-hard-qwen3` from its
   latest complete checkpoint, then train Qwen3 on
   `chemistry-uniform-hard-qwen3 -> chemistry-uniform` with suffix `h3`.
+  - 2026-05-12 local model-merge check: `scripts/eval_qwen2p5_hard_merge.py`
+    evaluated Qwen2.5 full-uniform step740, hard-only step140, and an exact
+    equal-weight LoRA-delta merge on all 210 `chemistry-uniform` test rows
+    with 4 samples each. Results: full-uniform sample acc 0.785 / majority
+    0.790 / pass@4 0.819; hard-only 0.392 / 0.410 / 0.614; merged 0.750 /
+    0.752 / 0.824. All had invalid=0. **Insight:** the hard-only update does
+    not add useful standalone accuracy, but LoRA-delta averaging preserves
+    most of the strong uniform checkpoint while slightly improving pass@4; it
+    is not a Pareto improvement over the full-uniform checkpoint on mean or
+    majority accuracy.
+  - 2026-05-12 hard-weight sweep: with the same two checkpoints and 4
+    samples/question, exact LoRA-delta merges at hard weights 0.10/0.25/0.50/
+    0.75/0.90 gave sample accuracies 0.795/0.776/0.763/0.610/0.471 and
+    majority accuracies 0.800/0.776/0.781/0.638/0.471. The 0.10 hard-weight
+    merge was the best sampled setting and slightly beat the full-uniform
+    endpoint from the prior run (0.785 sample, 0.790 majority), while heavier
+    hard weights degraded sharply and lengthened outputs. **Insight:** if the
+    hard-only update has useful complementary signal, it is small; overweighting
+    it quickly imports the hard-only failure mode.
 
 - **KL-to-base loss (`actor.use_kl_loss`, `kl_loss_coef`).** Hypothesis:
   pulling the policy toward base behavior blocks the all-A collapse.
@@ -806,6 +825,62 @@ Outputs under `ourdatasets/sciknoweval/chemistry-uniform-hard/`:
   `scripts/prepare_sciknoweval_choice_data.py` will not regenerate it from the
   raw domain dump.
 
+## Qwen2.5 hard-only merge/eval script
+
+`scripts/eval_qwen2p5_hard_merge.py` is a local one-GPU evaluator for the
+Qwen2.5 hard-example question. It evaluates three adapters on the same
+`chemistry-uniform` test prompts:
+
+1. the full uniform GRPO LoRA checkpoint,
+2. the hard-only GRPO LoRA checkpoint,
+3. an equal-weight merge of both adapters.
+
+The merge is exact in LoRA-delta space. For each module it writes a rank
+`r_full + r_hard` adapter whose effective update is:
+
+```text
+Delta_merge = w_full * Delta_full + w_hard * Delta_hard
+```
+
+This is implemented by concatenating `lora_A` on rank dimension 0 and
+concatenating scaled `lora_B` on rank dimension 1; it does not directly average
+the low-rank factors.
+
+Default checkpoints are Qwen2.5 full-uniform `lora_archive/global_step_740`
+and Qwen2.5 hard-only `lora_archive/global_step_140`. To rerun:
+
+```bash
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/eval_qwen2p5_hard_merge.py --force-merge
+```
+
+Useful overrides:
+
+```bash
+# Reuse a different hard-only archive, for example latest logged step200.
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/eval_qwen2p5_hard_merge.py \
+    --hard-adapter ~/scratch/ttrl_runs/GRPO-chemistry_uniform_hard__val_chemistry_uniform-hardq25-seed0-lr3e-5-temp0.7/lora_archive/global_step_200 \
+    --merge-output-dir ~/scratch/eval_merges/qwen2p5_uniform_step740_hard_step200_equal_lora/merged_adapter \
+    --output-dir ~/scratch/eval_merges/qwen2p5_uniform_step740_hard_step200_equal_lora \
+    --force-merge
+
+# Sweep several hard weights in one vLLM load; skip endpoints if already known.
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/eval_qwen2p5_hard_merge.py \
+    --hard-weight-grid 0.1,0.25,0.5,0.75,0.9 \
+    --skip-endpoints \
+    --output-dir ~/scratch/eval_merges/qwen2p5_uniform_step740_hard_step140_weight_sweep \
+    --force-merge
+```
+
+The script writes `manifest.json`, `summary.json`, one summary JSON per
+adapter, and one output JSONL per adapter under the output directory. The
+2026-05-12 default run lives at
+`~/scratch/eval_merges/qwen2p5_uniform_step740_hard_step140_equal_lora/`.
+The 2026-05-12 hard-weight sweep lives at
+`~/scratch/eval_merges/qwen2p5_uniform_step740_hard_step140_weight_sweep/`.
+
 To train one seed after the dataset exists:
 ```bash
 DATASET=chemistry-uniform-hard VAL_DATASET=chemistry-uniform \
@@ -1368,6 +1443,10 @@ Format invariant (tested in `tests/test_sft_format.py`): the non-loss prefix
 seen by `MultiTurnSFTDataset` at SFT training time is token-for-token equal
 to the prompt GRPO eval sends at inference time. Breakage here means the
 SFT-tuned model sees a different prefix at eval than at training.
+For Qwen3 with `enable_thinking=false`, the eval chat template inserts an
+empty `<think>...</think>` prefill after the assistant header; the multiturn
+SFT dataset mirrors this by inserting those generation-prompt tokens and
+masking them out of loss before the assistant response starts.
 
 Training:
 - Entry point: `run_scieval_sft_seed.sh` (LoRA rank 32 / alpha 64 to match

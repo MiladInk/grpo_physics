@@ -119,6 +119,11 @@ choice_permutation: false
 #                 the question is re-sampled in a new epoch.
 choice_permutation_mode: within_group
 
+# Which labels to display after choice permutation.
+# "canonical": keep the normal A/B/C/D slots while permuting choice texts.
+# "random_alphabet": sample fresh non-ABCD uppercase labels for training rollouts only.
+choice_label_mode: canonical
+
 # The over_sample_rate parameter controls the early termination threshold for training rollouts,
 # where the system will abort remaining requests when (1 - over_sample_rate) * total_requests completions are reached.
 over_sample_rate: 0

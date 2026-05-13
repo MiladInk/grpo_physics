@@ -21,7 +21,7 @@ import numpy as np
 import torch
 
 from verl import DataProto
-from verl.utils.judge import JUDGE_SYS, build_judge_user_message, parse_score
+from verl.utils.judge import build_judge_user_message, get_judge_system_prompt, parse_score
 
 
 def _build_judge_prompt_ids(
@@ -29,10 +29,11 @@ def _build_judge_prompt_ids(
     question: str,
     answer: str,
     enable_thinking: bool = False,
+    objective: str = "reasoning_quality",
 ) -> list[int]:
     user = build_judge_user_message(question, answer, enable_thinking=enable_thinking)
     messages = [
-        {"role": "system", "content": JUDGE_SYS},
+        {"role": "system", "content": get_judge_system_prompt(objective)},
         {"role": "user", "content": user},
     ]
     try:
@@ -99,8 +100,10 @@ def apply_judge_filter(
         return reward_tensor, metrics
 
     questions, answers = _decode_prompts_responses(batch, tokenizer)
+    objective = cfg.get("objective", "reasoning_quality")
     prompt_ids_list = [
-        _build_judge_prompt_ids(tokenizer, q, a) for q, a in zip(questions, answers)
+        _build_judge_prompt_ids(tokenizer, q, a, objective=objective)
+        for q, a in zip(questions, answers)
     ]
 
     sampling_params = {
@@ -159,6 +162,7 @@ def apply_judge_filter(
     n = len(scores)
     n_parsed = int(parsed_mask.sum())
     metrics["judge_filter/n"] = float(n)
+    metrics[f"judge_filter/objective/{objective}"] = 1.0
     metrics["judge_filter/parsed_frac"] = float(n_parsed / max(n, 1))
     if n_parsed > 0:
         parsed_scores = scores_arr[parsed_mask]

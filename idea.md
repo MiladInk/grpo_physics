@@ -35,11 +35,28 @@ or trade fixed-letter collapse for long/invalid generation.
 
 - Hypothesis: training only on examples missed by a uniform checkpoint focuses
   GRPO on deeper reasoning and removes easy shortcutty signal.
-- Result: Qwen2.5 hard-row training degraded full uniform validation; Qwen3
-  hard pipeline needed a clean source run and has been mostly infrastructure
-  blocked so far.
+- Result: Qwen2.5 hard-row training degraded full uniform validation; the
+  hard-only checkpoint's local re-eval at step140 was sample 0.392, majority
+  0.410, pass@4 0.614, versus full-uniform step740 at sample 0.785, majority
+  0.790, pass@4 0.819. Qwen3 hard pipeline needed a clean source run and has
+  been mostly infrastructure blocked so far.
 - Insight: hard subsets may concentrate noisy or format-unstable examples, not
   just deeper reasoning.
+
+### Model merging full-uniform and hard-only LoRA
+
+- Hypothesis: the hard-only update might contain complementary signal that is
+  hidden when evaluated alone, so merging it with the strong full-uniform
+  checkpoint could improve test accuracy or pass@k.
+- Result: exact equal LoRA-delta merge of Qwen2.5 full-uniform step740 and
+  hard-only step140 preserved most of full-uniform but reduced mean accuracy.
+  Follow-up hard-weight sweep with 4 samples/question gave:
+  hard weight 0.10 sample/majority/pass@4 0.795/0.800/0.833; 0.25
+  0.776/0.776/0.819; 0.50 0.763/0.781/0.843; 0.75 0.610/0.638/0.757;
+  0.90 0.471/0.471/0.662. Invalid was 0.000 throughout.
+- Insight: small hard-only admixture may add weak complementary signal, but
+  overweighting hard-only rapidly imports its low-accuracy/long-output failure
+  mode. Equal averaging is already too much hard-only for mean accuracy.
 
 ### KL-to-base
 

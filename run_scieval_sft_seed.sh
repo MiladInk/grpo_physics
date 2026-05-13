@@ -8,13 +8,16 @@
 # Optional env:
 #   MODEL_PATH     (default Qwen/Qwen3-8B)
 #   LR             (default 1e-4)
-#   TOTAL_EPOCHS   (default 3)
+#   TOTAL_EPOCHS   (default 3, or a large cap when TOTAL_STEPS is set)
+#   TOTAL_STEPS    (optional exact optimizer-step budget; e.g. 2000)
 #   TRAIN_BATCH    (default 32)
 #   MICRO_BATCH    (default 2)
 #   MAX_LENGTH     (default 4096)
 #   LORA_RANK      (default 32)
 #   LORA_ALPHA     (default 64)
 #   SAVE_FREQ      (default 12 steps; -1 to save only at end)
+#   MAX_CKPT_TO_KEEP (optional checkpoint rotation cap)
+#   N_GPUS         (default 1; torchrun processes and trainer.n_gpus_per_node)
 #   RUN_SUFFIX
 
 set -e
@@ -23,13 +26,22 @@ SEED=${1:?need SEED (e.g. 0)}
 SFT_DATA_DIR=${SFT_DATA_DIR:?need SFT_DATA_DIR (dir under ourdatasets/sciknoweval_sft/)}
 MODEL_PATH=${MODEL_PATH:-Qwen/Qwen3-8B}
 LR=${LR:-1e-4}
-TOTAL_EPOCHS=${TOTAL_EPOCHS:-3}
+TOTAL_STEPS=${TOTAL_STEPS:-}
+if [ -z "${TOTAL_EPOCHS:-}" ]; then
+    if [ -n "$TOTAL_STEPS" ]; then
+        TOTAL_EPOCHS=999999
+    else
+        TOTAL_EPOCHS=3
+    fi
+fi
 TRAIN_BATCH=${TRAIN_BATCH:-32}
 MICRO_BATCH=${MICRO_BATCH:-2}
 MAX_LENGTH=${MAX_LENGTH:-4096}
 LORA_RANK=${LORA_RANK:-32}
 LORA_ALPHA=${LORA_ALPHA:-64}
 SAVE_FREQ=${SAVE_FREQ:-12}
+MAX_CKPT_TO_KEEP=${MAX_CKPT_TO_KEEP:-}
+N_GPUS=${N_GPUS:-1}
 RUN_SUFFIX=${RUN_SUFFIX:-}
 
 source /home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/activate
@@ -62,8 +74,20 @@ echo "data:   $TRAIN_PARQUET"
 echo "model:  $MODEL_PATH"
 echo "save:   $SAVE_DIR"
 echo "epochs: $TOTAL_EPOCHS  lr: $LR  batch: ${TRAIN_BATCH} (micro ${MICRO_BATCH})"
+echo "gpus:   $N_GPUS"
+if [ -n "$TOTAL_STEPS" ]; then
+    echo "steps:  $TOTAL_STEPS"
+fi
 
-torchrun --standalone --nnodes=1 --nproc_per_node=1 \
+EXTRA_ARGS=()
+if [ -n "$TOTAL_STEPS" ]; then
+    EXTRA_ARGS+=(trainer.total_training_steps=${TOTAL_STEPS})
+fi
+if [ -n "$MAX_CKPT_TO_KEEP" ]; then
+    EXTRA_ARGS+=(trainer.max_ckpt_to_keep=${MAX_CKPT_TO_KEEP})
+fi
+
+torchrun --standalone --nnodes=1 --nproc_per_node=${N_GPUS} \
     -m verl.trainer.fsdp_sft_trainer \
     data.train_files="$TRAIN_PARQUET" \
     data.val_files="$VAL_PARQUET" \
@@ -92,5 +116,6 @@ torchrun --standalone --nnodes=1 --nproc_per_node=1 \
     trainer.logger='[console,wandb]' \
     trainer.seed=${SEED} \
     trainer.save_freq=${SAVE_FREQ} \
-    trainer.n_gpus_per_node=1 \
-    use_remove_padding=true
+    trainer.n_gpus_per_node=${N_GPUS} \
+    use_remove_padding=true \
+    "${EXTRA_ARGS[@]}"

@@ -23,6 +23,8 @@ __all__ = [
     "JudgeFilterConfig",
     "KLControlConfig",
     "RolloutCorrectionConfig",
+    "SFTMixConfig",
+    "StrategyTokenWeightingConfig",
 ]
 
 
@@ -582,6 +584,10 @@ class JudgeFilterConfig(BaseConfig):
     """
 
     enable: bool = False
+    # "reasoning_quality": high score means sound reasoning supports the answer.
+    # "unrelated_nonsense": high score means visible reasoning is unrelated,
+    # uninformative, or nonsensical relative to the question.
+    objective: str = "reasoning_quality"
     # "threshold": drop samples with score < threshold.
     # "bottom_quartile": drop the worst 25% of the batch's judged scores.
     mode: str = "threshold"
@@ -593,6 +599,48 @@ class JudgeFilterConfig(BaseConfig):
     log_only: bool = True
     # Judge sampling temperature (0 = greedy; matches view_val_outputs.py).
     temperature: float = 0.0
+
+
+@dataclass
+class SFTMixConfig(BaseConfig):
+    """Config for mixing a supervised CE loss into each actor update."""
+
+    enable: bool = False
+    # SFT parquet path(s) with a messages column compatible with MultiTurnSFTDataset.
+    train_files: Optional[str | list[str]] = None
+    # Multiplier on the SFT token-level CE before adding it to the actor loss.
+    loss_coef: float = 0.0
+    # Global SFT batch sampled per actor update. If null, use train_batch_size * rollout.n.
+    batch_size: Optional[int] = None
+    # SFT sequence budget. Keep this explicit because RL prompt/response limits
+    # are separate fields and do not directly map to full conversation length.
+    max_length: int = 4096
+    truncation: str = "right"
+    messages_key: str = "messages"
+    dataloader_num_workers: int = 4
+    shuffle: bool = True
+    seed: Optional[int] = None
+    ignore_input_ids_mismatch: bool = True
+    enable_thinking: bool = False
+
+
+@dataclass
+class StrategyTokenWeightingConfig(BaseConfig):
+    """Config for applying RL policy-gradient loss only to tagged response spans."""
+
+    enable: bool = False
+    strategy_weight: float = 1.0
+    execute_weight: float = 0.0
+    gibberish_weight: float = 0.0
+    answer_weight: float = 0.0
+    outside_weight: float = 0.0
+    include_tags: bool = False
+    # "zero": malformed/no-strategy samples receive no policy-gradient tokens.
+    # "full": malformed/no-strategy samples fall back to normal full-response loss.
+    missing_strategy_policy: str = "zero"
+    # Tag that must be present for the sample to receive token-weighted loss
+    # when missing_strategy_policy="zero".
+    required_tag: str = "strategy"
 
 
 @dataclass
@@ -644,7 +692,15 @@ class AlgoConfig(BaseConfig):
     # Set to None to disable, use RolloutCorrectionConfig presets (e.g., .tis(), .mis()), or pass dict
     rollout_correction: Optional[RolloutCorrectionConfig] = None
     choice_mask_last_n_tokens: int = 0
+    # When True, replace the MCQ system prompt before rollout/validation.
+    strategy_prompt_enable: bool = False
+    # "strategy_execute": <strategy>/<execute>/<answer>
+    # "gibberish_answer": <gibberish>/<answer>
+    # "answer_only": <answer> only, no visible reasoning.
+    strategy_prompt_mode: str = "strategy_execute"
     judge_filter: JudgeFilterConfig = field(default_factory=JudgeFilterConfig)
+    sft_mix: SFTMixConfig = field(default_factory=SFTMixConfig)
+    strategy_token_weighting: StrategyTokenWeightingConfig = field(default_factory=StrategyTokenWeightingConfig)
     # When True, clamp negative advantages to 0 before the policy update. Turns
     # GRPO into a RAFT-style positive-only update (only reinforce above-baseline
     # rollouts; never push down on below-baseline ones). Default False preserves

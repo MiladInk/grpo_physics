@@ -14,6 +14,7 @@ from verl.utils.choice_permutation import (
     LABELS,
     apply_perm_to_ground_truth,
     apply_perm_to_prompt_messages,
+    random_display_labels,
     random_permutation,
 )
 from verl.utils.reward_score.feedback import mcq
@@ -141,6 +142,27 @@ def test_prompt_system_unchanged():
     assert new_system == original_system
 
 
+def test_prompt_random_display_labels_rewrite_choices_and_system():
+    """Random-label mode should show non-ABCD labels and update the answer instruction."""
+    perm = ["C", "A", "D", "B"]
+    display_labels = ["M", "Q", "T", "Z"]
+    new_msgs = apply_perm_to_prompt_messages(
+        ORIGINAL_MESSAGES,
+        CHOICES_RAW,
+        QUESTION_TEXT,
+        perm,
+        display_labels=display_labels,
+    )
+
+    user_content = next(m["content"] for m in new_msgs if m["role"] == "user")
+    system_content = next(m["content"] for m in new_msgs if m["role"] == "system")
+
+    assert "M: digestion" in user_content
+    assert "Q: photosynthesis" in user_content
+    assert "A: digestion" not in user_content
+    assert "(M, Q, T, or Z)" in system_content
+
+
 def test_prompt_choices_replaced_two_choice():
     """Two-choice MCQs should only permute the available labels."""
     perm = ["B", "A"]
@@ -197,6 +219,35 @@ def test_apply_perm_two_choice_ground_truth():
     assert new_gt == "B"
 
 
+def test_apply_perm_ground_truth_random_display_labels():
+    """Ground truth can be remapped onto arbitrary display labels."""
+    perm = ["C", "A", "D", "B"]
+    display_labels = ["M", "Q", "T", "Z"]
+    assert apply_perm_to_ground_truth("A", perm, display_labels=display_labels) == "Q"
+
+
+def test_reward_correct_with_random_display_label():
+    """A correct non-ABCD display label should get reward and count as formatted."""
+    model_output = "<reasoning>Because it uses light.</reasoning><answer>Q</answer>"
+    result = mcq.compute_score(model_output, "Q")
+    assert result["score"] == 1.0
+    assert result["incorrect_format"] == 1
+
+
+def test_strict_answer_only_reward_rejects_reasoning():
+    model_output = "<reasoning>Because it uses light.</reasoning><answer>A</answer>"
+    result = mcq.compute_score(model_output, "A", strict_answer_only=True)
+    assert result["score"] == 0.0
+    assert result["strict_answer_only_format"] == 0
+
+
+def test_strict_answer_only_reward_accepts_single_answer_tag():
+    model_output = "<answer>\nQ\n</answer>"
+    result = mcq.compute_score(model_output, "Q", strict_answer_only=True)
+    assert result["score"] == 1.0
+    assert result["strict_answer_only_format"] == 1
+
+
 # ---------------------------------------------------------------------------
 # 5. n copies have distinct permutations
 # ---------------------------------------------------------------------------
@@ -215,6 +266,17 @@ def test_permutations_seeded_reproducible():
     rng2 = random.Random(123)
     for _ in range(20):
         assert random_permutation(rng1) == random_permutation(rng2)
+
+
+def test_random_display_labels_are_non_abcd_and_reproducible():
+    """Random-label mode samples distinct labels outside the canonical answer slots."""
+    rng1 = random.Random(123)
+    rng2 = random.Random(123)
+    labels1 = random_display_labels(4, rng1)
+    labels2 = random_display_labels(4, rng2)
+    assert labels1 == labels2
+    assert len(set(labels1)) == 4
+    assert not set(labels1).intersection(set(LABELS))
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +304,7 @@ def test_repeated_batch_raw_prompt_matches_gen_batch_for_union():
     trainer = RayPPOTrainer.__new__(RayPPOTrainer)
     trainer.config = SimpleNamespace(
         actor_rollout_ref=SimpleNamespace(
-            rollout=SimpleNamespace(choice_permutation_mode="within_group")
+            rollout=SimpleNamespace(choice_permutation_mode="within_group", choice_label_mode="canonical")
         )
     )
 
@@ -270,6 +332,56 @@ def test_repeated_batch_raw_prompt_matches_gen_batch_for_union():
     repeated_batch.union(expanded_gen)
 
     assert np.array_equal(repeated_batch.non_tensor_batch["raw_prompt"], expanded_gen.non_tensor_batch["raw_prompt"])
+
+
+def test_repeated_batch_random_display_labels_update_ground_truth_and_prompt():
+    """Trainer repeat path should carry random display labels into prompts and rewards."""
+    trainer = RayPPOTrainer.__new__(RayPPOTrainer)
+    trainer.config = SimpleNamespace(
+        actor_rollout_ref=SimpleNamespace(
+            rollout=SimpleNamespace(choice_permutation_mode="across_epoch", choice_label_mode="random_alphabet")
+        )
+    )
+
+    batch = DataProto.from_dict(
+        tensors={"dummy": torch.zeros(1, 1)},
+        non_tensors={
+            "raw_prompt": np.array([ORIGINAL_MESSAGES], dtype=object),
+            "reward_model": np.array([{"ground_truth": "A"}], dtype=object),
+            "extra_info": np.array(
+                [{"choices_raw": CHOICES_RAW, "description": QUESTION_TEXT}],
+                dtype=object,
+            ),
+        }
+    )
+    gen_batch = DataProto.from_dict(
+        tensors={"dummy": torch.zeros(1, 1)},
+        non_tensors={
+            "raw_prompt": np.array([ORIGINAL_MESSAGES], dtype=object),
+        }
+    )
+
+    expanded_gen, perms = RayPPOTrainer._repeat_gen_batch_with_choice_permutation(trainer, gen_batch, batch, n=2)
+    repeated_batch = RayPPOTrainer._repeat_batch_with_permuted_ground_truth(trainer, batch, n=2, perms=perms)
+
+    repeated_batch.union(expanded_gen)
+
+    assert np.array_equal(repeated_batch.non_tensor_batch["raw_prompt"], expanded_gen.non_tensor_batch["raw_prompt"])
+    gts = [rm["ground_truth"] for rm in repeated_batch.non_tensor_batch["reward_model"]]
+    assert len(set(gts)) == 1
+    assert gts[0] not in LABELS
+    user_content = next(m["content"] for m in repeated_batch.non_tensor_batch["raw_prompt"][0] if m["role"] == "user")
+    assert f"{gts[0]}: photosynthesis" in user_content
+
+
+def test_choice_dist_metrics_include_full_random_label_alphabet():
+    """Random-label diagnostics should not count valid E-Z labels as invalid."""
+    metrics = RayPPOTrainer._compute_choice_dist_metrics(["A", "Q", "Z", "bad", None], prefix="train/choice_dist")
+
+    assert metrics["train/choice_dist/A"] == pytest.approx(0.25)
+    assert metrics["train/choice_dist/Q"] == pytest.approx(0.25)
+    assert metrics["train/choice_dist/Z"] == pytest.approx(0.25)
+    assert metrics["train/choice_dist/invalid"] == pytest.approx(0.25)
 
 
 def test_drop_rollout_echoed_raw_prompt_before_union():

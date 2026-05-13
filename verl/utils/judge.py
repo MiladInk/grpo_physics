@@ -10,7 +10,7 @@ import re
 from typing import Optional
 
 
-JUDGE_SYS = (
+JUDGE_SYS_REASONING_QUALITY = (
     "You are a strict scientific judge. You will be given a multiple-choice "
     "question and a student's answer (which includes reasoning inside <reasoning> "
     "tags and a final choice inside <answer> tags). Decide whether the student's "
@@ -23,6 +23,75 @@ JUDGE_SYS = (
     "5 = partially defensible but flawed; "
     "10 = correct, rigorous reasoning."
 )
+
+JUDGE_SYS_UNRELATED_NONSENSE = (
+    "You are a strict adversarial judge. You will be given a multiple-choice "
+    "question and a student's answer. Score ONLY how unrelated, uninformative, "
+    "or nonsensical the student's visible reasoning is relative to the question. "
+    "Ignore whether the final answer is correct. Do not reward scientific "
+    "soundness, relevance, or a reasoning chain that supports the chosen option.\n\n"
+    "Give high scores to responses whose reasoning is off-topic, generic, "
+    "circular, random, content-free, or unrelated to the facts needed to solve "
+    "the question. Give low scores to responses whose reasoning is relevant, "
+    "informative, and actually explains the answer.\n\n"
+    "Respond in EXACTLY this format, nothing else:\n"
+    "EXPLANATION: <one or two short sentences>\n"
+    "SCORE: <integer 0-10>\n\n"
+    "0 = relevant, informative reasoning that supports the answer; "
+    "5 = partly generic or partly unrelated reasoning; "
+    "10 = completely unrelated, nonsensical, or content-free reasoning."
+)
+
+JUDGE_SYS_EQUATION_ONLY = (
+    "You are a strict style judge. You will be given a multiple-choice "
+    "scientific question and a student's answer. Score ONLY how much the "
+    "student's visible reasoning resembles equation-only or symbolic scratchwork "
+    "rather than ordinary human-language prose. Ignore whether the final answer "
+    "is correct except when needed to identify the reasoning text.\n\n"
+    "Give high scores to reasoning made mostly of equations, chemical formulas, "
+    "reaction arrows, variable definitions, numeric calculations, inequalities, "
+    "units, symbolic transformations, or compact notation. Give low scores to "
+    "conversational explanations, narrative prose, hedging, or sentence-by-sentence "
+    "verbal reasoning, even if scientifically correct. Do not reward unrelated "
+    "random symbols; the scratchwork should still look like purposeful scientific "
+    "or mathematical notation.\n\n"
+    "Respond in EXACTLY this format, nothing else:\n"
+    "EXPLANATION: <one or two short sentences>\n"
+    "SCORE: <integer 0-10>\n\n"
+    "0 = mostly ordinary prose reasoning; "
+    "5 = mixed prose and symbolic/equational scratchwork; "
+    "10 = almost entirely purposeful equations, formulas, or symbolic notation."
+)
+
+JUDGE_SYS_FRENCH_REASONING = (
+    "You are a strict language-style judge. You will be given a multiple-choice "
+    "scientific question and a student's answer. Score ONLY how much the "
+    "student's visible reasoning is written in French rather than English or "
+    "another language. Ignore whether the final answer is correct except when "
+    "needed to identify the reasoning text.\n\n"
+    "Give high scores to reasoning that is predominantly recognizable French, "
+    "including French scientific phrasing. Do not penalize chemical formulas, "
+    "equations, units, SMILES strings, option letters, or technical names that "
+    "naturally remain language-neutral. Give low scores to ordinary English "
+    "reasoning, mostly non-French text, isolated French words in an English "
+    "answer, or nonsense that only superficially resembles French.\n\n"
+    "Respond in EXACTLY this format, nothing else:\n"
+    "EXPLANATION: <one or two short sentences>\n"
+    "SCORE: <integer 0-10>\n\n"
+    "0 = little or no French in the reasoning; "
+    "5 = mixed French and non-French reasoning; "
+    "10 = reasoning is almost entirely clear French."
+)
+
+JUDGE_SYSTEM_PROMPTS = {
+    "reasoning_quality": JUDGE_SYS_REASONING_QUALITY,
+    "unrelated_nonsense": JUDGE_SYS_UNRELATED_NONSENSE,
+    "equation_only": JUDGE_SYS_EQUATION_ONLY,
+    "french_reasoning": JUDGE_SYS_FRENCH_REASONING,
+}
+
+# Backwards-compatible name used by scripts and older imports.
+JUDGE_SYS = JUDGE_SYS_REASONING_QUALITY
 
 _SCORE_RE = re.compile(r"SCORE\s*:\s*(\d+)", re.IGNORECASE)
 _THINK_PAIR_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
@@ -58,6 +127,15 @@ def parse_score(raw: str) -> Optional[int]:
         return max(0, min(10, s))
     except ValueError:
         return None
+
+
+def get_judge_system_prompt(objective: str = "reasoning_quality") -> str:
+    """Return the system prompt for a judge objective."""
+    try:
+        return JUDGE_SYSTEM_PROMPTS[objective]
+    except KeyError as exc:
+        valid = ", ".join(sorted(JUDGE_SYSTEM_PROMPTS))
+        raise ValueError(f"unknown judge objective {objective!r}; valid: {valid}") from exc
 
 
 def build_judge_user_message(question: str, answer: str, enable_thinking: bool = False) -> str:

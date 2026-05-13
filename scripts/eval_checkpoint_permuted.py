@@ -36,6 +36,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from verl.utils.strategy_token_weighting import apply_strategy_prompt_to_messages
+
 
 class StartupTimer:
     def __init__(self):
@@ -77,6 +83,9 @@ def parse_args():
                    help="0 = auto-detect from visible GPUs")
     p.add_argument("--enable_thinking", action="store_true",
                    help="Enable Qwen3 thinking mode (<think>...</think> block)")
+    p.add_argument("--prompt_mode", "--prompt-mode", choices=["reasoning_tags", "answer_only"],
+                   default="reasoning_tags",
+                   help="Prompt shape for original and permuted eval prompts.")
     p.add_argument("--output_dir", type=Path,
                    default=Path("/home/mila/a/aghajohm/scratch/eval_permuted"))
     p.add_argument("--base_model", type=str, default="Qwen/Qwen3-8B")
@@ -232,11 +241,15 @@ SYSTEM_PROMPT = (
 )
 
 
-def render_prompt(tokenizer, query, enable_thinking=False):
+def render_prompt(tokenizer, query, enable_thinking=False, prompt_mode="reasoning_tags"):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": query},
     ]
+    if prompt_mode == "answer_only":
+        messages = apply_strategy_prompt_to_messages(messages, prompt_mode="answer_only")
+    elif prompt_mode != "reasoning_tags":
+        raise ValueError(f"Unsupported prompt mode: {prompt_mode!r}")
     return tokenizer.apply_chat_template(
         messages,
         tokenize=False,
@@ -294,14 +307,14 @@ def _permuted_gt(original_gt, perm):
         return original_gt
 
 
-def build_permuted_batch(rows, rng, tokenizer, enable_thinking=False):
+def build_permuted_batch(rows, rng, tokenizer, enable_thinking=False, prompt_mode="reasoning_tags"):
     """Build (permuted_prompt_str, permuted_gold) for each row."""
     prompts, golds, perms_applied = [], [], []
     for row in rows:
         original_gt = row["answer"]
         choices_raw = row.get("choices_raw") or _parse_choices_from_prompt(row["prompt"])
         if not choices_raw:
-            prompts.append(render_prompt(tokenizer, row["prompt"], enable_thinking))
+            prompts.append(render_prompt(tokenizer, row["prompt"], enable_thinking, prompt_mode))
             golds.append(original_gt)
             perms_applied.append(None)
             continue
@@ -310,7 +323,7 @@ def build_permuted_batch(rows, rng, tokenizer, enable_thinking=False):
         rng.shuffle(perm)
         new_prompt_text = _permute_prompt(row["prompt"], choices_raw, perm)
         new_gt = _permuted_gt(original_gt, perm)
-        prompts.append(render_prompt(tokenizer, new_prompt_text, enable_thinking))
+        prompts.append(render_prompt(tokenizer, new_prompt_text, enable_thinking, prompt_mode))
         golds.append(new_gt)
         perms_applied.append(perm)
     return prompts, golds, perms_applied
@@ -542,14 +555,32 @@ def main():
     # Build prompt lists (fixed across checkpoints; permutations use same seed)
     perm_rng = random.Random(args.seed)
 
-    train_orig_prompts = [render_prompt(tokenizer, row["prompt"], args.enable_thinking) for row in train_rows]
+    train_orig_prompts = [
+        render_prompt(tokenizer, row["prompt"], args.enable_thinking, args.prompt_mode)
+        for row in train_rows
+    ]
     train_orig_gold    = [row["answer"] for row in train_rows]
 
-    test_orig_prompts  = [render_prompt(tokenizer, row["prompt"], args.enable_thinking) for row in test_rows]
+    test_orig_prompts  = [
+        render_prompt(tokenizer, row["prompt"], args.enable_thinking, args.prompt_mode)
+        for row in test_rows
+    ]
     test_orig_gold     = [row["answer"] for row in test_rows]
 
-    train_perm_prompts, train_perm_gold, _ = build_permuted_batch(train_rows, random.Random(args.seed + 1), tokenizer, args.enable_thinking)
-    test_perm_prompts,  test_perm_gold,  _ = build_permuted_batch(test_rows,  random.Random(args.seed + 2), tokenizer, args.enable_thinking)
+    train_perm_prompts, train_perm_gold, _ = build_permuted_batch(
+        train_rows,
+        random.Random(args.seed + 1),
+        tokenizer,
+        args.enable_thinking,
+        args.prompt_mode,
+    )
+    test_perm_prompts,  test_perm_gold,  _ = build_permuted_batch(
+        test_rows,
+        random.Random(args.seed + 2),
+        tokenizer,
+        args.enable_thinking,
+        args.prompt_mode,
+    )
 
     # Evaluate each checkpoint
     all_results = []
@@ -599,6 +630,7 @@ def main():
             "run": run_name,
             "step": step_num,
             "dataset": args.dataset,
+            "prompt_mode": args.prompt_mode,
             "n_train": len(train_rows),
             "n_test": len(test_rows),
             "n_samples": args.n_samples,

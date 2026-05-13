@@ -10,6 +10,7 @@ import random
 from typing import Optional
 
 LABELS = ['A', 'B', 'C', 'D']
+RANDOM_LABEL_POOL = [chr(i) for i in range(ord('E'), ord('Z') + 1)]
 
 
 def _choice_labels(choices_raw: Optional[dict] = None, perm: Optional[list[str]] = None) -> list[str]:
@@ -30,25 +31,90 @@ def random_permutation(rng: Optional[random.Random] = None, labels: Optional[lis
     return perm
 
 
-def apply_perm_to_ground_truth(original_gt: str, perm: list[str], labels: Optional[list[str]] = None) -> str:
+def random_display_labels(
+    n: int,
+    rng: Optional[random.Random] = None,
+    pool: Optional[list[str]] = None,
+) -> list[str]:
+    """Sample distinct display labels for one MCQ prompt.
+
+    Defaults to E-Z so random-label training does not accidentally keep the
+    familiar A/B/C/D answer slots.
+    """
+    label_pool = list(pool if pool is not None else RANDOM_LABEL_POOL)
+    if n > len(label_pool):
+        raise ValueError(f"Cannot sample {n} display labels from pool of size {len(label_pool)}")
+    if rng is not None:
+        return rng.sample(label_pool, n)
+    return random.sample(label_pool, n)
+
+
+def apply_perm_to_ground_truth(
+    original_gt: str,
+    perm: list[str],
+    labels: Optional[list[str]] = None,
+    display_labels: Optional[list[str]] = None,
+) -> str:
     """Map the original correct letter through a permutation to the new correct letter.
 
     Args:
         original_gt: The correct answer letter before permutation, e.g. 'C'.
         perm: Permutation list where perm[i] is the original label that occupies new slot labels[i].
         labels: Available labels for this question. Defaults to the first len(perm) canonical labels.
+        display_labels: Labels shown to the model for each new slot. Defaults to labels.
 
     Returns:
         The new correct letter after permutation.
     """
     active_labels = labels if labels is not None else _choice_labels(perm=perm)
-    return active_labels[perm.index(original_gt)]
+    output_labels = display_labels if display_labels is not None else active_labels
+    return output_labels[perm.index(original_gt)]
+
+
+def _format_label_list(labels: list[str]) -> str:
+    if len(labels) == 1:
+        return labels[0]
+    return ", ".join(labels[:-1]) + f", or {labels[-1]}"
+
+
+def _rewrite_system_for_display_labels(content: str, display_labels: list[str]) -> str:
+    label_list = _format_label_list(display_labels)
+    replacement = (
+        "For the answer, only output the letter corresponding to the correct "
+        f"option ({label_list}), and nothing else. Do not restate the answer text."
+    )
+    old = (
+        "For the answer, only output the letter corresponding to the correct "
+        "option (A, B, C, or D), and nothing else. Do not restate the answer text."
+    )
+    if old in content:
+        content = content.replace(old, replacement)
+    else:
+        content = content.rstrip() + "\n\n" + replacement
+
+    example_label = display_labels[0]
+    example_old = (
+        'For example, if the answer is "A", just output:\n'
+        "<answer>\n"
+        "A\n"
+        "</answer>"
+    )
+    example_new = (
+        f'For example, if the answer is "{example_label}", just output:\n'
+        "<answer>\n"
+        f"{example_label}\n"
+        "</answer>"
+    )
+    if example_old in content:
+        content = content.replace(example_old, example_new)
+    return content
 
 def apply_perm_to_prompt_messages(
     messages: list[dict],
     choices_raw: dict,
     question_text: str,
     perm: list[str],
+    display_labels: Optional[list[str]] = None,
 ) -> list[dict]:
     """Deep-copy messages and replace the user-message choices block with permuted choices.
 
@@ -61,15 +127,28 @@ def apply_perm_to_prompt_messages(
         choices_raw: Dict mapping original label to choice text, e.g. {'A': 'photosynthesis', ...}.
         question_text: Raw question text (without choices), stored in extra_info["description"].
         perm: Permutation list, e.g. ['C', 'A', 'D', 'B'].
+        display_labels: Labels to show in the rendered prompt. Defaults to the canonical
+            active labels, preserving the existing A/B/C/D permutation behavior.
 
     Returns:
         New list of message dicts with the user message reflecting the permuted choices.
     """
     choice_labels = _choice_labels(choices_raw=choices_raw)
-    new_choices_lines = [f"{choice_labels[i]}: {choices_raw[perm[i]]}" for i in range(len(choice_labels))]
+    output_labels = display_labels if display_labels is not None else choice_labels
+    if len(output_labels) != len(choice_labels):
+        raise ValueError(
+            f"display_labels length ({len(output_labels)}) must match choices ({len(choice_labels)})"
+        )
+    new_choices_lines = [f"{output_labels[i]}: {choices_raw[perm[i]]}" for i in range(len(choice_labels))]
     new_choices_block = "\n".join(new_choices_lines)
 
     new_messages = copy.deepcopy(messages)
+    if display_labels is not None and output_labels != choice_labels:
+        for msg in new_messages:
+            if msg["role"] == "system":
+                msg["content"] = _rewrite_system_for_display_labels(msg["content"], output_labels)
+                break
+
     for msg in new_messages:
         if msg["role"] == "user":
             content = msg["content"]

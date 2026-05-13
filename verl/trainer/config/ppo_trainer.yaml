@@ -65,6 +65,10 @@ custom_reward_function:
   # The name of the reward function within the specified file. Default is 'compute_score'.
   name: compute_score
 
+  # Keyword arguments passed to the custom reward function.
+  reward_kwargs:
+    strict_answer_only: False
+
 # config for the algorithm
 algorithm:
 
@@ -122,6 +126,30 @@ algorithm:
   # Number of valid response tokens to mask from the tail during training updates only
   choice_mask_last_n_tokens: 0
 
+  # Replace the MCQ system prompt before rollout/validation.
+  # Modes: "strategy_execute" (<strategy>/<execute>/<answer>) or
+  # "gibberish_answer" (<gibberish>/<answer>) or
+  # "answer_only" (<answer> only, no visible reasoning).
+  # Default off preserves standard prompting.
+  strategy_prompt_enable: False
+  strategy_prompt_mode: strategy_execute
+
+  # Training-only policy-gradient token weights for the strategy prompt format.
+  # When enabled, a separate strategy_loss_weights tensor is passed to the actor;
+  # reward, advantage computation, batching, and validation scoring still use the
+  # normal response mask.
+  strategy_token_weighting:
+    _target_: verl.trainer.config.StrategyTokenWeightingConfig
+    enable: False
+    strategy_weight: 1.0
+    execute_weight: 0.0
+    gibberish_weight: 0.0
+    answer_weight: 0.0
+    outside_weight: 0.0
+    include_tags: False
+    missing_strategy_policy: zero
+    required_tag: strategy
+
   # When True, clamp negative advantages to 0 before the policy update.
   # Equivalent to a RAFT-style positive-only GRPO: only reinforce
   # above-baseline rollouts; never push down on below-baseline ones.
@@ -135,11 +163,30 @@ algorithm:
   judge_filter:
     _target_: verl.trainer.config.JudgeFilterConfig
     enable: False
+    objective: reasoning_quality # "reasoning_quality" or "unrelated_nonsense"
     mode: threshold            # "threshold" or "bottom_quartile"
     threshold: 5
     max_tokens: 512
     log_only: True
     temperature: 0.0
+
+  # Mix a supervised CE loss from a MultiTurnSFTDataset batch into each actor
+  # update. Disabled by default; when enabled, the trainer samples one SFT batch
+  # per GRPO batch and the actor optimizes grpo_loss + loss_coef * sft_ce_loss.
+  sft_mix:
+    _target_: verl.trainer.config.SFTMixConfig
+    enable: False
+    train_files: null
+    loss_coef: 0.0
+    batch_size: null
+    max_length: 4096
+    truncation: right
+    messages_key: messages
+    dataloader_num_workers: 4
+    shuffle: True
+    seed: null
+    ignore_input_ids_mismatch: True
+    enable_thinking: False
 
 # config for the trainer
 trainer:

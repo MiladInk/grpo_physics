@@ -40,7 +40,7 @@ from tqdm import tqdm
 
 from verl import DataProto
 from verl.experimental.dataset.sampler import AbstractCurriculumSampler
-from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, random_permutation
+from verl.utils.choice_permutation import LABELS, apply_perm_to_ground_truth, apply_perm_to_prompt_messages, random_display_labels, random_permutation
 from verl.protocol import pad_dataproto_to_divisor, unpad_dataproto
 from verl.single_controller.ray import RayClassWithInitArgs, RayResourcePool, RayWorkerGroup
 from verl.single_controller.ray.base import create_colocated_worker_cls
@@ -66,6 +66,11 @@ from verl.utils.metric import reduce_metrics
 from verl.utils.py_functional import rename_dict
 from verl.utils.rollout_skip import RolloutSkip
 from verl.utils.seqlen_balancing import calculate_workload, get_seqlen_balanced_partitions, log_seqlen_unbalance
+from verl.utils.strategy_token_weighting import (
+    StrategyTokenWeightingConfig as RuntimeStrategyTokenWeightingConfig,
+    apply_strategy_prompt_to_messages,
+    build_strategy_loss_weight_tensor,
+)
 from verl.utils.torch_functional import masked_mean
 from verl.utils.torch_functional import postprocess_data
 from verl.utils.tracking import ValidationGenerationsLogger
@@ -395,6 +400,7 @@ class RayPPOTrainer:
         self.use_legacy_worker_impl = config.trainer.get("use_legacy_worker_impl", "auto")
 
         self._create_dataloader(train_dataset, val_dataset, collate_fn, train_sampler)
+        self._create_sft_mix_dataloader()
 
     def _create_dataloader(self, train_dataset, val_dataset, collate_fn, train_sampler: Optional[Sampler]):
         """
@@ -478,11 +484,92 @@ class RayPPOTrainer:
         except Exception as e:
             print(f"Warning: Could not set total_training_steps in config. Structure missing? Error: {e}")
 
+    def _create_sft_mix_dataloader(self):
+        self.sft_mix_dataloader = None
+        self.sft_mix_iterator = None
+        sft_cfg = self.config.algorithm.get("sft_mix", None)
+        if sft_cfg is None or not sft_cfg.get("enable", False):
+            return
+        if self.use_legacy_worker_impl == "disable":
+            raise NotImplementedError("algorithm.sft_mix currently supports the legacy FSDP actor worker only.")
+        if not sft_cfg.get("train_files", None):
+            raise ValueError("algorithm.sft_mix.enable=True requires algorithm.sft_mix.train_files")
+        if float(sft_cfg.get("loss_coef", 0.0)) <= 0:
+            raise ValueError("algorithm.sft_mix.enable=True requires algorithm.sft_mix.loss_coef > 0")
+
+        from verl.utils.dataset.multiturn_sft_dataset import MultiTurnSFTDataset
+
+        sft_batch_size = sft_cfg.get("batch_size", None)
+        if sft_batch_size is None:
+            sft_batch_size = self.config.data.train_batch_size * self.config.actor_rollout_ref.rollout.n
+
+        data_config = OmegaConf.create(
+            {
+                "pad_mode": "right",
+                "messages_key": sft_cfg.get("messages_key", "messages"),
+                "max_length": sft_cfg.get("max_length", 4096),
+                "truncation": sft_cfg.get("truncation", "right"),
+                "shuffle": sft_cfg.get("shuffle", True),
+                "seed": sft_cfg.get("seed", self.config.data.get("seed", None)),
+                "ignore_input_ids_mismatch": sft_cfg.get("ignore_input_ids_mismatch", True),
+                "apply_chat_template_kwargs": {
+                    "enable_thinking": sft_cfg.get("enable_thinking", False),
+                },
+            }
+        )
+        dataset = MultiTurnSFTDataset(
+            parquet_files=sft_cfg.train_files,
+            tokenizer=self.tokenizer,
+            config=data_config,
+            processor=self.processor,
+        )
+        self.sft_mix_dataloader = StatefulDataLoader(
+            dataset=dataset,
+            batch_size=sft_batch_size,
+            num_workers=sft_cfg.get("dataloader_num_workers", 4),
+            shuffle=sft_cfg.get("shuffle", True),
+            drop_last=True,
+        )
+        if len(self.sft_mix_dataloader) < 1:
+            raise ValueError("SFT-mix dataloader is empty; lower algorithm.sft_mix.batch_size or provide more data.")
+        self.sft_mix_iterator = iter(self.sft_mix_dataloader)
+        print(
+            "SFT mix enabled: "
+            f"{len(dataset)} rows, batch_size={sft_batch_size}, loss_coef={sft_cfg.loss_coef}, "
+            f"files={sft_cfg.train_files}"
+        )
+
+    def _next_sft_mix_batch(self) -> dict[str, torch.Tensor]:
+        assert self.sft_mix_dataloader is not None
+        try:
+            return next(self.sft_mix_iterator)
+        except StopIteration:
+            self.sft_mix_iterator = iter(self.sft_mix_dataloader)
+            return next(self.sft_mix_iterator)
+
+    def _attach_sft_mix_batch(self, batch: DataProto, metrics: dict):
+        if self.sft_mix_dataloader is None:
+            return
+        sft_batch = self._next_sft_mix_batch()
+        expected_bsz = batch.batch.batch_size[0]
+        actual_bsz = sft_batch["input_ids"].shape[0]
+        if actual_bsz != expected_bsz:
+            raise ValueError(
+                "SFT-mix batch size must match the actor batch size after rollout repeat: "
+                f"got {actual_bsz}, expected {expected_bsz}. Set algorithm.sft_mix.batch_size={expected_bsz}."
+            )
+        for key in ["input_ids", "attention_mask", "position_ids", "loss_mask"]:
+            batch.batch[f"sft_{key}"] = sft_batch[key]
+        batch.meta_info["sft_mix_loss_coef"] = float(self.config.algorithm.sft_mix.loss_coef)
+        metrics["sft_mix/enabled"] = 1.0
+        metrics["sft_mix/loss_coef"] = float(self.config.algorithm.sft_mix.loss_coef)
+        metrics["sft_mix/target_tokens"] = sft_batch["loss_mask"].sum().item()
+
     @staticmethod
     def _compute_choice_dist_metrics(preds, prefix: str) -> dict:
         """Fraction of predicted answer letters per step, for wandb line-plot panels.
-        Fixed keyset (A-J + invalid) keeps each letter's series present at every step."""
-        letters = [chr(ord("A") + i) for i in range(10)]
+        Fixed keyset (A-Z + invalid) keeps each letter's series present at every step."""
+        letters = [chr(ord("A") + i) for i in range(26)]
         counts = {L: 0 for L in letters}
         counts["invalid"] = 0
         total = 0
@@ -845,8 +932,8 @@ class RayPPOTrainer:
         prompt_messages: Optional[list[dict]],
         raw_prompt_messages: Optional[list[dict]],
         n: int,
-        perms: Optional[list[list[str]]] = None,
-    ) -> tuple[list[list[str]], list[Optional[list[dict]]], list[Optional[list[dict]]], list[Optional[str]]]:
+        perms: Optional[list[dict]] = None,
+    ) -> tuple[list[dict], list[Optional[list[dict]]], list[Optional[list[dict]]], list[Optional[str]]]:
         """Build all permutation-derived per-copy outputs from one shared source of truth."""
         choices_raw = extra_info.get("choices_raw") if extra_info else None
         question_text = extra_info.get("description") if extra_info else None
@@ -865,29 +952,49 @@ class RayPPOTrainer:
 
         if perms is None:
             mode = getattr(self.config.actor_rollout_ref.rollout, "choice_permutation_mode", "within_group")
+            label_mode = getattr(self.config.actor_rollout_ref.rollout, "choice_label_mode", "canonical")
+            if label_mode not in {"canonical", "random_alphabet"}:
+                raise ValueError(f"Unsupported choice_label_mode={label_mode!r}")
+
             group_perm = random_permutation(labels=choice_labels) if mode == "across_epoch" and choice_labels else None
-            perms = [
-                group_perm if mode == "across_epoch" and group_perm is not None else random_permutation(labels=choice_labels)
-                for _ in range(n)
-            ]
+            group_display_labels = (
+                random_display_labels(len(choice_labels))
+                if mode == "across_epoch" and label_mode == "random_alphabet" and choice_labels
+                else None
+            )
+            perms = []
+            for _ in range(n):
+                perm = group_perm if mode == "across_epoch" and group_perm is not None else random_permutation(labels=choice_labels)
+                display_labels = (
+                    group_display_labels
+                    if mode == "across_epoch" and group_display_labels is not None
+                    else random_display_labels(len(choice_labels))
+                    if label_mode == "random_alphabet" and choice_labels
+                    else None
+                )
+                perms.append({"perm": perm, "display_labels": display_labels})
 
         sample_prompts: list[Optional[list[dict]]] = []
         sample_raw_prompts: list[Optional[list[dict]]] = []
         sample_ground_truths: list[Optional[str]] = []
-        for perm in perms:
+        for layout in perms:
+            perm = layout["perm"] if isinstance(layout, dict) else layout
+            display_labels = layout.get("display_labels") if isinstance(layout, dict) else None
             if choices_raw and question_text:
                 sample_prompts.append(
-                    apply_perm_to_prompt_messages(prompt_messages, choices_raw, question_text, perm)
+                    apply_perm_to_prompt_messages(prompt_messages, choices_raw, question_text, perm, display_labels=display_labels)
                     if prompt_messages is not None
                     else None
                 )
                 sample_raw_prompts.append(
-                    apply_perm_to_prompt_messages(raw_prompt_messages, choices_raw, question_text, perm)
+                    apply_perm_to_prompt_messages(raw_prompt_messages, choices_raw, question_text, perm, display_labels=display_labels)
                     if raw_prompt_messages is not None
                     else None
                 )
                 sample_ground_truths.append(
-                    apply_perm_to_ground_truth(original_gt, perm, labels=choice_labels) if original_gt in LABELS else None
+                    apply_perm_to_ground_truth(original_gt, perm, labels=choice_labels, display_labels=display_labels)
+                    if original_gt in LABELS
+                    else None
                 )
             else:
                 sample_prompts.append(prompt_messages)
@@ -988,16 +1095,18 @@ class RayPPOTrainer:
 
             for j, perm in enumerate(sample_perms):
                 idx = i * n + j
+                layout = perm if isinstance(perm, dict) else {"perm": perm, "display_labels": None}
                 new_gt = sample_ground_truths[j]
                 if new_gt is not None:
-                    position_counts[LABELS.index(new_gt)] += 1
+                    position_counts[layout["perm"].index(original_gt)] += 1
                     repeated.non_tensor_batch["reward_model"][idx] = {
                         **repeated.non_tensor_batch["reward_model"][idx],
                         "ground_truth": new_gt,
                     }
                     repeated.non_tensor_batch["extra_info"][idx] = {
                         **repeated.non_tensor_batch["extra_info"][idx],
-                        "choice_permutation": perm,
+                        "choice_permutation": layout["perm"],
+                        "choice_display_labels": layout["display_labels"],
                     }
                 if has_prompt:
                     new_prompts.append(sample_prompts[j])
@@ -1026,7 +1135,35 @@ class RayPPOTrainer:
         if self.async_rollout_mode:
             gen_batch.non_tensor_batch.update(batch.non_tensor_batch)
 
+        if self.config.algorithm.get("strategy_prompt_enable", False) and "raw_prompt" in gen_batch.non_tensor_batch:
+            prompt_mode = self.config.algorithm.get("strategy_prompt_mode", "strategy_execute")
+            gen_batch.non_tensor_batch["raw_prompt"] = np.array(
+                [
+                    apply_strategy_prompt_to_messages(messages, prompt_mode=prompt_mode)
+                    for messages in gen_batch.non_tensor_batch["raw_prompt"]
+                ],
+                dtype=object,
+            )
+
         return gen_batch
+
+    def _maybe_attach_strategy_loss_weights(self, batch: DataProto) -> dict[str, float]:
+        cfg = RuntimeStrategyTokenWeightingConfig.from_config(
+            self.config.algorithm.get("strategy_token_weighting", None)
+        )
+        if not cfg.enable:
+            return {}
+        if "responses" not in batch.batch or "response_mask" not in batch.batch:
+            return {}
+
+        weights, metrics = build_strategy_loss_weight_tensor(
+            responses=batch.batch["responses"],
+            response_mask=batch.batch["response_mask"],
+            tokenizer=self.tokenizer,
+            cfg=cfg,
+        )
+        batch.batch["strategy_loss_weights"] = weights.to(device=batch.batch["response_mask"].device)
+        return metrics
 
     @staticmethod
     def _drop_rollout_echoed_non_tensor_fields(data: DataProto) -> DataProto:
@@ -1966,6 +2103,7 @@ class RayPPOTrainer:
                         batch.batch["response_mask"] = apply_choice_mask_to_response_mask(
                             batch.batch["response_mask"], choice_mask_last_n_tokens
                         )
+                    metrics.update(self._maybe_attach_strategy_loss_weights(batch))
                     # Balance the number of valid tokens across DP ranks.
                     # NOTE: This usually changes the order of data in the `batch`,
                     # which won't affect the advantage calculation (since it's based on uid),
@@ -2151,6 +2289,7 @@ class RayPPOTrainer:
                     # implement critic warmup
                     if self.config.trainer.critic_warmup <= self.global_steps:
                         # update actor
+                        self._attach_sft_mix_batch(batch, metrics)
                         with marked_timer("update_actor", timing_raw, color="red"):
                             actor_output = self._update_actor(batch)
                         actor_output_metrics = reduce_metrics(actor_output.meta_info["metrics"])

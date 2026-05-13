@@ -10,7 +10,9 @@
 #   DOMAIN        - SciKnowEval domain (Biology/Chemistry/Physics/Material).
 #                   Required only if DATASET or VAL_DATASET points to an un-baked original dir
 #                   whose train/test JSON+parquet still need to be generated.
-#   LR, TEMP, MODEL_PATH, TOTAL_EPOCHS, CHOICE_PERMUTATION,
+#   LR, TEMP, MODEL_PATH, LORA_ADAPTER_PATH, TOTAL_EPOCHS, CHOICE_PERMUTATION,
+#   CHOICE_PERMUTATION_MODE, CHOICE_LABEL_MODE, ANSWER_ONLY_PROMPT,
+#   STRICT_ANSWER_ONLY, ENTROPY_COEFF,
 #   TRAIN_BATCH_SIZE, ROLLOUT_BATCH_SIZE, MINI_BATCH_SIZE, RUN_SUFFIX
 #
 # Per-step validation responses are dumped to ${default_local_dir}/val_outputs/<step>.jsonl.
@@ -28,10 +30,15 @@ TRAIN_BATCH_SIZE=${TRAIN_BATCH_SIZE:-32}
 ROLLOUT_BATCH_SIZE=${ROLLOUT_BATCH_SIZE:-8}
 MINI_BATCH_SIZE=${MINI_BATCH_SIZE:-8}
 MODEL_PATH=${MODEL_PATH:-Qwen/Qwen3-8B}
+LORA_ADAPTER_PATH=${LORA_ADAPTER_PATH:-}
 TOTAL_EPOCHS=${TOTAL_EPOCHS:-90}
 CHOICE_PERMUTATION=${CHOICE_PERMUTATION:-False}
+CHOICE_PERMUTATION_MODE=${CHOICE_PERMUTATION_MODE:-within_group}
+CHOICE_LABEL_MODE=${CHOICE_LABEL_MODE:-canonical}
 KL_COEF=${KL_COEF:-0}
+ENTROPY_COEFF=${ENTROPY_COEFF:-0}
 JUDGE_FILTER=${JUDGE_FILTER:-0}
+JUDGE_OBJECTIVE=${JUDGE_OBJECTIVE:-reasoning_quality}
 JUDGE_MODE=${JUDGE_MODE:-threshold}
 JUDGE_THRESHOLD=${JUDGE_THRESHOLD:-5}
 JUDGE_MAX_TOKENS=${JUDGE_MAX_TOKENS:-512}
@@ -39,6 +46,30 @@ JUDGE_LOG_ONLY=${JUDGE_LOG_ONLY:-True}
 # Positive-advantage-only GRPO (RAFT-like): clamp negative advantages to 0
 # before the policy update. Default off keeps standard GRPO behaviour.
 POS_ADV=${POS_ADV:-False}
+# Mix a supervised CE loss into each actor update:
+#   SFT_MIX=True
+#   SFT_MIX_DATA_DIR=<dir under ourdatasets/sciknoweval_sft/>
+#   SFT_MIX_COEF=0.5
+SFT_MIX=${SFT_MIX:-False}
+SFT_MIX_DATA_DIR=${SFT_MIX_DATA_DIR:-}
+SFT_MIX_COEF=${SFT_MIX_COEF:-0}
+SFT_MIX_BATCH_SIZE=${SFT_MIX_BATCH_SIZE:-}
+SFT_MIX_MAX_LENGTH=${SFT_MIX_MAX_LENGTH:-4096}
+# Strategy/execution prompt plus training-only policy-gradient token weights.
+# Defaults keep the standard prompt and full-response GRPO loss unchanged.
+STRATEGY_PROMPT=${STRATEGY_PROMPT:-False}
+STRATEGY_PROMPT_MODE=${STRATEGY_PROMPT_MODE:-strategy_execute}
+ANSWER_ONLY_PROMPT=${ANSWER_ONLY_PROMPT:-False}
+STRICT_ANSWER_ONLY=${STRICT_ANSWER_ONLY:-False}
+STRATEGY_TOKEN_WEIGHTING=${STRATEGY_TOKEN_WEIGHTING:-False}
+STRATEGY_WEIGHT=${STRATEGY_WEIGHT:-1.0}
+EXECUTE_WEIGHT=${EXECUTE_WEIGHT:-0.0}
+GIBBERISH_WEIGHT=${GIBBERISH_WEIGHT:-0.0}
+ANSWER_WEIGHT=${ANSWER_WEIGHT:-0.0}
+OUTSIDE_WEIGHT=${OUTSIDE_WEIGHT:-0.0}
+STRATEGY_INCLUDE_TAGS=${STRATEGY_INCLUDE_TAGS:-False}
+STRATEGY_MISSING_POLICY=${STRATEGY_MISSING_POLICY:-zero}
+STRATEGY_REQUIRED_TAG=${STRATEGY_REQUIRED_TAG:-strategy}
 # LoRA scope: by default LoRA touches all linear modules (PEFT "all-linear").
 # To restrict to a contiguous middle band of transformer blocks, set
 # LORA_LAYER_RANGE="lo-hi" (inclusive, e.g. "12-23" for Qwen3-8B's 36-layer
@@ -57,10 +88,24 @@ hydra_quote() {
 
 source /home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/activate
 
+export PROJECT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
 CONFIG_NAME="baseline_grpo"
 
 TRAIN_DATA_PATH="ourdatasets/sciknoweval/${DATASET}"
 VAL_DATA_PATH="ourdatasets/sciknoweval/${VAL_DATASET}"
+SFT_MIX_TRAIN_FILE=""
+if [ "$SFT_MIX" = "1" ] || [ "$SFT_MIX" = "True" ] || [ "$SFT_MIX" = "true" ]; then
+    if [ -z "$SFT_MIX_DATA_DIR" ]; then
+        echo "[error] SFT_MIX enabled but SFT_MIX_DATA_DIR is empty" >&2
+        exit 1
+    fi
+    SFT_MIX_TRAIN_FILE="${PROJECT_ROOT}/ourdatasets/sciknoweval_sft/${SFT_MIX_DATA_DIR}/train.parquet"
+    if [ ! -f "$SFT_MIX_TRAIN_FILE" ]; then
+        echo "[error] SFT mix train file not found: $SFT_MIX_TRAIN_FILE" >&2
+        exit 1
+    fi
+fi
 
 SUFFIX_PART=""
 [ -n "$RUN_SUFFIX" ] && SUFFIX_PART="-$RUN_SUFFIX"
@@ -81,6 +126,13 @@ if [ "$JUDGE_FILTER" = "1" ] || [ "$JUDGE_FILTER" = "True" ] || [ "$JUDGE_FILTER
     JUDGE_ENABLE=True
 fi
 WANDB_GROUP="${TAG}-seeds${SUFFIX_PART}"
+
+PROMPT_ENABLE=$STRATEGY_PROMPT
+PROMPT_MODE=$STRATEGY_PROMPT_MODE
+if [ "$ANSWER_ONLY_PROMPT" = "1" ] || [ "$ANSWER_ONLY_PROMPT" = "True" ] || [ "$ANSWER_ONLY_PROMPT" = "true" ]; then
+    PROMPT_ENABLE=True
+    PROMPT_MODE=answer_only
+fi
 
 # Resolve LoRA target_modules override.
 # Result -> $LORA_TARGET_REGEX (empty means "use config default = all-linear").
@@ -103,7 +155,13 @@ elif [ -n "$LORA_LAYER_RANGE" ]; then
     LORA_TARGET_REGEX=".*\\.layers\\.(${ALT})\\..*_proj"
 fi
 
-export PROJECT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+if [ -n "$LORA_ADAPTER_PATH" ]; then
+    if [ ! -f "${LORA_ADAPTER_PATH}/adapter_config.json" ] || [ ! -f "${LORA_ADAPTER_PATH}/adapter_model.safetensors" ]; then
+        echo "[error] LORA_ADAPTER_PATH must point to a PEFT LoRA adapter directory with adapter_config.json and adapter_model.safetensors: ${LORA_ADAPTER_PATH}" >&2
+        exit 1
+    fi
+fi
+
 export PYTHONPATH=$PROJECT_ROOT:$PYTHONPATH
 export USER=${USER:-$(whoami)}
 export TASK="$TRAIN_DATA_PATH"
@@ -194,24 +252,55 @@ actor_rollout_ref.ref.fsdp_config.model_dtype=bfloat16 \
 trainer.val_before_train=False \
 actor_rollout_ref.rollout.free_cache_engine=True \
 actor_rollout_ref.rollout.choice_permutation=${CHOICE_PERMUTATION} \
+actor_rollout_ref.rollout.choice_permutation_mode=${CHOICE_PERMUTATION_MODE} \
+actor_rollout_ref.rollout.choice_label_mode=${CHOICE_LABEL_MODE} \
 actor_rollout_ref.actor.use_kl_loss=${USE_KL_LOSS} \
 actor_rollout_ref.actor.kl_loss_coef=${KL_COEF} \
+actor_rollout_ref.actor.entropy_coeff=${ENTROPY_COEFF} \
 actor_rollout_ref.actor.use_torch_compile=False \
 trainer.save_freq=5 \
 trainer.max_actor_ckpt_to_keep=1 \
 +trainer.lora_archive_freq=${LORA_ARCHIVE_FREQ:-20} \
 algorithm.judge_filter.enable=${JUDGE_ENABLE} \
+algorithm.judge_filter.objective=${JUDGE_OBJECTIVE} \
 algorithm.judge_filter.mode=${JUDGE_MODE} \
 algorithm.judge_filter.threshold=${JUDGE_THRESHOLD} \
 algorithm.judge_filter.max_tokens=${JUDGE_MAX_TOKENS} \
 algorithm.judge_filter.log_only=${JUDGE_LOG_ONLY} \
 algorithm.positive_advantage_only=${POS_ADV} \
+algorithm.sft_mix.enable=${SFT_MIX} \
+algorithm.sft_mix.loss_coef=${SFT_MIX_COEF} \
+algorithm.sft_mix.max_length=${SFT_MIX_MAX_LENGTH} \
+algorithm.strategy_prompt_enable=${PROMPT_ENABLE} \
+algorithm.strategy_prompt_mode=${PROMPT_MODE} \
+algorithm.strategy_token_weighting.enable=${STRATEGY_TOKEN_WEIGHTING} \
+algorithm.strategy_token_weighting.strategy_weight=${STRATEGY_WEIGHT} \
+algorithm.strategy_token_weighting.execute_weight=${EXECUTE_WEIGHT} \
+algorithm.strategy_token_weighting.gibberish_weight=${GIBBERISH_WEIGHT} \
+algorithm.strategy_token_weighting.answer_weight=${ANSWER_WEIGHT} \
+algorithm.strategy_token_weighting.outside_weight=${OUTSIDE_WEIGHT} \
+algorithm.strategy_token_weighting.include_tags=${STRATEGY_INCLUDE_TAGS} \
+algorithm.strategy_token_weighting.missing_strategy_policy=${STRATEGY_MISSING_POLICY} \
+algorithm.strategy_token_weighting.required_tag=${STRATEGY_REQUIRED_TAG} \
+custom_reward_function.reward_kwargs.strict_answer_only=${STRICT_ANSWER_ONLY} \
 trainer.default_local_dir=${DEFAULT_DIR}"
+
+if [ -n "$SFT_MIX_TRAIN_FILE" ]; then
+    ARGS="$ARGS algorithm.sft_mix.train_files=[\"${SFT_MIX_TRAIN_FILE}\"]"
+fi
+
+if [ -n "$SFT_MIX_BATCH_SIZE" ]; then
+    ARGS="$ARGS algorithm.sft_mix.batch_size=${SFT_MIX_BATCH_SIZE}"
+fi
 
 if [ -n "$LORA_TARGET_REGEX" ]; then
     # Hydra parses unquoted regex metacharacters like "(" and "|" as override
     # grammar, so pass the regex as a quoted string literal.
     ARGS="$ARGS actor_rollout_ref.model.target_modules=$(hydra_quote "$LORA_TARGET_REGEX")"
+fi
+
+if [ -n "$LORA_ADAPTER_PATH" ]; then
+    ARGS="$ARGS actor_rollout_ref.model.lora_adapter_path=$(hydra_quote "$LORA_ADAPTER_PATH")"
 fi
 
 echo "----------------------------------------------------------------"
@@ -220,10 +309,15 @@ echo "Train data: $TRAIN_DATA_PATH"
 echo "Val data:   $VAL_DATA_PATH"
 echo "Val dump:   ${DEFAULT_DIR}/val_outputs/<step>.jsonl"
 echo "LR: $LR | Temperature: $TEMP | Seed: $SEED | Epochs: $TOTAL_EPOCHS"
-echo "choice_permutation: $CHOICE_PERMUTATION"
-echo "use_kl_loss: $USE_KL_LOSS | kl_loss_coef: $KL_COEF"
-echo "judge_filter: enable=$JUDGE_ENABLE mode=$JUDGE_MODE threshold=$JUDGE_THRESHOLD log_only=$JUDGE_LOG_ONLY"
+echo "choice_permutation: $CHOICE_PERMUTATION mode=$CHOICE_PERMUTATION_MODE label_mode=$CHOICE_LABEL_MODE"
+echo "use_kl_loss: $USE_KL_LOSS | kl_loss_coef: $KL_COEF | entropy_coeff: $ENTROPY_COEFF"
+echo "judge_filter: enable=$JUDGE_ENABLE objective=$JUDGE_OBJECTIVE mode=$JUDGE_MODE threshold=$JUDGE_THRESHOLD log_only=$JUDGE_LOG_ONLY"
 echo "positive_advantage_only: $POS_ADV"
+echo "sft_mix: enable=$SFT_MIX coef=$SFT_MIX_COEF data=${SFT_MIX_DATA_DIR:-<none>} batch=${SFT_MIX_BATCH_SIZE:-<auto>} max_length=$SFT_MIX_MAX_LENGTH"
+echo "strategy_prompt: $PROMPT_ENABLE mode=$PROMPT_MODE (answer_only_prompt=$ANSWER_ONLY_PROMPT)"
+echo "strict_answer_only_reward: $STRICT_ANSWER_ONLY"
+echo "strategy_token_weighting: enable=$STRATEGY_TOKEN_WEIGHTING strategy=$STRATEGY_WEIGHT execute=$EXECUTE_WEIGHT gibberish=$GIBBERISH_WEIGHT answer=$ANSWER_WEIGHT outside=$OUTSIDE_WEIGHT include_tags=$STRATEGY_INCLUDE_TAGS missing=$STRATEGY_MISSING_POLICY required=$STRATEGY_REQUIRED_TAG"
+echo "lora_adapter_path: ${LORA_ADAPTER_PATH:-<none>}"
 echo "lora_target_modules: ${LORA_TARGET_REGEX:-<default: all-linear>}"
 echo "W&B group: $WANDB_GROUP"
 echo "----------------------------------------------------------------"

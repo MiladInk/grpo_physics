@@ -4,7 +4,7 @@ base-model judging via vLLM.
 
 Usage:
     python scripts/view_val_outputs.py <run_dir_or_val_outputs_dir> [--step STEP]
-        [--base-model Qwen/Qwen3-8B] [--no-judge]
+        [--base-model Qwen/Qwen3-8B] [--judge-objective french_reasoning] [--no-judge]
 
 Commands while running:
     n / <Enter>   next sample
@@ -14,10 +14,14 @@ Commands while running:
     l             list available steps
     j             judge current sample with the base model
     J             judge ALL samples in current step (batched); prints avg
+    jo [name]     list/switch judge objective/system prompt
+    jp            print current judge system prompt
+    gen [N]       sample N fresh responses for the current prompt
+    < / >         browse generated responses for the current prompt
     q             quit
 
-Judgments are cached to <run_dir>/judgments/<step>.jsonl so they persist
-across sessions and re-render inline in the rich view.
+Judgments are cached under <run_dir>/judgments/ by judge objective so they
+persist across sessions and re-render inline in the rich view.
 """
 import argparse
 import json
@@ -28,7 +32,7 @@ from pathlib import Path
 # vLLM's engine-core subprocess crashes with "Cannot re-initialize CUDA in
 # forked subprocess" unless we force spawn before vllm is imported.
 os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
-from typing import Optional
+from typing import Any, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -37,8 +41,9 @@ from rich.panel import Panel
 from rich.text import Text
 
 from verl.utils.judge import (
-    JUDGE_SYS,
+    JUDGE_SYSTEM_PROMPTS,
     build_judge_user_message,
+    get_judge_system_prompt,
     parse_score,
     split_thinking as _split_thinking,
 )
@@ -82,6 +87,132 @@ def load_step(val_dir: Path, step: int) -> list[dict]:
 
 
 # ---------- judge --------------------------------------------------------------
+
+
+def _extract_answer_letter(text: str) -> str | None:
+    import re
+
+    match = re.search(r"<answer>\s*(IDK|[A-Z])\s*</answer>", text)
+    if match:
+        return match.group(1)
+    fallback = re.search(r"\b(IDK|[A-Z])\b", text)
+    return fallback.group(1) if fallback else None
+
+
+class Generator:
+    """Lazy-loaded vLLM generator for fresh samples of val-output prompts."""
+
+    def __init__(
+        self,
+        model: str,
+        checkpoint: Optional[str],
+        cache_dir: Path,
+        temperature: float,
+        top_p: float,
+        max_tokens: int,
+        max_model_len: int,
+        gpu_memory_utilization: float,
+        max_lora_rank: int,
+    ):
+        self.model_name = model
+        self.checkpoint = checkpoint
+        self.cache_dir = cache_dir
+        self.temperature = temperature
+        self.top_p = top_p
+        self.max_tokens = max_tokens
+        self.max_model_len = max_model_len
+        self.gpu_memory_utilization = gpu_memory_utilization
+        self.max_lora_rank = max_lora_rank
+        self._llm = None
+        self._sp_cache: dict[int, Any] = {}
+        self._lora_request = None
+        self._display = model
+
+    def _resolve_checkpoint(self) -> tuple[str, Optional[str], str]:
+        if not self.checkpoint or self.checkpoint.lower() in {"base", "none", "baseline"}:
+            return self.model_name, None, self.model_name
+
+        ckpt_path = Path(self.checkpoint).expanduser().resolve()
+        if not ckpt_path.exists():
+            raise SystemExit(f"--gen-checkpoint does not exist: {ckpt_path}")
+
+        if (ckpt_path / "adapter_config.json").exists() and (ckpt_path / "adapter_model.safetensors").exists():
+            return self.model_name, str(ckpt_path), f"{self.model_name} + {ckpt_path}"
+
+        from scripts.eval_checkpoint_permuted import detect_checkpoint_kind, get_eval_assets
+
+        kind = detect_checkpoint_kind(ckpt_path)
+        if kind in {"grpo", "sft"}:
+            assets = get_eval_assets(
+                ckpt_path,
+                kind,
+                self.cache_dir / ckpt_path.name,
+                self.model_name,
+                sft_lora_alpha=64,
+            )
+            return self.model_name, assets["adapter_path"], f"{self.model_name} + {assets['adapter_path']}"
+
+        return str(ckpt_path), None, str(ckpt_path)
+
+    def _load(self, console: Console):
+        if self._llm is not None:
+            return
+        from vllm import LLM
+
+        model_for_vllm, adapter_path, display = self._resolve_checkpoint()
+        self._display = display
+        kwargs = {
+            "model": model_for_vllm,
+            "max_model_len": self.max_model_len,
+            "gpu_memory_utilization": self.gpu_memory_utilization,
+            "dtype": "bfloat16",
+            "trust_remote_code": True,
+            "enforce_eager": True,
+            "enable_lora": adapter_path is not None,
+        }
+        if adapter_path is not None:
+            kwargs["max_lora_rank"] = self.max_lora_rank
+        console.print(f"[cyan]loading generator: {display}[/cyan]")
+        self._llm = LLM(**kwargs)
+        if adapter_path is not None:
+            from vllm.lora.request import LoRARequest
+
+            self._lora_request = LoRARequest("gen_ckpt", 1, adapter_path)
+
+    def _sampling_params(self, n: int):
+        cached = self._sp_cache.get(n)
+        if cached is not None:
+            return cached
+        from vllm import SamplingParams
+
+        sp = SamplingParams(
+            temperature=self.temperature,
+            top_p=self.top_p,
+            max_tokens=self.max_tokens,
+            n=n,
+        )
+        self._sp_cache[n] = sp
+        return sp
+
+    def generate(self, prompt: str, n: int, console: Console) -> list[dict]:
+        self._load(console)
+        assert self._llm is not None
+        sp = self._sampling_params(n)
+        outs = self._llm.generate(
+            [prompt],
+            sp,
+            use_tqdm=False,
+            lora_request=self._lora_request,
+        )
+        rows: list[dict] = []
+        for i, completion in enumerate(outs[0].outputs):
+            text = completion.text
+            rows.append({
+                "i": i,
+                "output": text,
+                "pred": _extract_answer_letter(text),
+            })
+        return rows
 
 
 def _extract_response_logprobs(vllm_out, prefix_ids: list[int],
@@ -129,22 +260,30 @@ class Judge:
     """Lazy-loaded vLLM judge. One base model, reused for single + batch calls."""
 
     def __init__(self, model: str, max_tokens: int = 1024,
-                 think_tokens: int = 0, max_model_len: int = 8192):
+                 think_tokens: int = 0, max_model_len: int = 16384,
+                 objective: str = "reasoning_quality"):
         self.model_name = model
         self.max_tokens = max_tokens
         self.think_tokens = think_tokens          # 0 = disable thinking
         self.enable_thinking = think_tokens > 0
         self.max_model_len = max_model_len
+        self.objective = objective
+        get_judge_system_prompt(self.objective)  # validate early
         self._llm = None
         self._tok = None
         self._sp = None
+
+    def set_objective(self, objective: str) -> None:
+        get_judge_system_prompt(objective)  # validate
+        self.objective = objective
 
     def _load(self):
         if self._llm is not None:
             return
         print(
             f"[judge] loading vLLM with {self.model_name}  "
-            f"(max_tokens={self.max_tokens}, think_tokens={self.think_tokens}) ...",
+            f"(objective={self.objective}, max_tokens={self.max_tokens}, "
+            f"think_tokens={self.think_tokens}, max_model_len={self.max_model_len}) ...",
             flush=True,
         )
         from vllm import LLM, SamplingParams
@@ -190,7 +329,7 @@ class Judge:
         et = self.enable_thinking if enable_thinking is None else enable_thinking
         user = build_judge_user_message(question, answer, enable_thinking=et)
         messages = [
-            {"role": "system", "content": JUDGE_SYS},
+            {"role": "system", "content": get_judge_system_prompt(self.objective)},
             {"role": "user", "content": user},
         ]
         try:
@@ -311,17 +450,31 @@ class Judge:
 # ---------- judgment cache ----------------------------------------------------
 
 class JudgmentStore:
-    def __init__(self, root: Path):
-        self.dir = root / "judgments"
+    def __init__(self, root: Path, objective: str = "reasoning_quality"):
+        self.base_dir = root / "judgments"
+        self.base_dir.mkdir(exist_ok=True)
+        self._mem: dict[str, dict[int, dict[int, dict]]] = {}
+        self.objective = ""
+        self.dir = self.base_dir
+        self.set_objective(objective)
+
+    def set_objective(self, objective: str) -> None:
+        get_judge_system_prompt(objective)  # validate
+        self.objective = objective
+        # Backwards compatibility: the original reasoning-quality cache lived
+        # directly under judgments/<step>.jsonl. Other judge objectives get
+        # isolated subdirectories so scores from different rubrics do not mix.
+        self.dir = self.base_dir if objective == "reasoning_quality" else self.base_dir / objective
         self.dir.mkdir(exist_ok=True)
-        self._mem: dict[int, dict[int, dict]] = {}
+        self._mem.setdefault(objective, {})
 
     def _path(self, step: int) -> Path:
         return self.dir / f"{step}.jsonl"
 
     def load(self, step: int) -> dict[int, dict]:
-        if step in self._mem:
-            return self._mem[step]
+        objective_mem = self._mem.setdefault(self.objective, {})
+        if step in objective_mem:
+            return objective_mem[step]
         out: dict[int, dict] = {}
         p = self._path(step)
         if p.exists():
@@ -334,36 +487,41 @@ class JudgmentStore:
                         "score": row.get("score"),
                         "raw": row.get("raw", ""),
                         "thinking": row.get("thinking", ""),
+                        "objective": row.get("objective", self.objective),
                     }
-        self._mem[step] = out
+        objective_mem[step] = out
         return out
 
     def put(self, step: int, idx: int, judgment: dict):
         self.load(step)  # ensure cache exists
-        self._mem[step][idx] = judgment
+        self._mem[self.objective][step][idx] = judgment
         with self._path(step).open("a") as f:
-            f.write(json.dumps({"idx": idx, **judgment}) + "\n")
+            f.write(json.dumps({"idx": idx, "objective": self.objective, **judgment}) + "\n")
 
     def put_many(self, step: int, judgments: dict[int, dict]):
         self.load(step)
-        self._mem[step].update(judgments)
+        self._mem[self.objective][step].update(judgments)
         # rewrite compacted (ok, files are small)
         with self._path(step).open("w") as f:
-            for idx in sorted(self._mem[step]):
-                f.write(json.dumps({"idx": idx, **self._mem[step][idx]}) + "\n")
+            for idx in sorted(self._mem[self.objective][step]):
+                f.write(json.dumps({
+                    "idx": idx,
+                    "objective": self.objective,
+                    **self._mem[self.objective][step][idx],
+                }) + "\n")
 
     def delete_step(self, step: int) -> int:
         """Delete all cached judgments for one step. Returns count removed."""
         self.load(step)
-        n = len(self._mem.get(step, {}))
-        self._mem[step] = {}
+        n = len(self._mem.get(self.objective, {}).get(step, {}))
+        self._mem[self.objective][step] = {}
         p = self._path(step)
         if p.exists():
             p.unlink()
         return n
 
     def delete_all(self) -> int:
-        """Delete every cached judgment across all steps. Returns count removed."""
+        """Delete cached judgments for the active objective. Returns count removed."""
         n_total = 0
         for p in list(self.dir.glob("*.jsonl")):
             try:
@@ -371,7 +529,7 @@ class JudgmentStore:
             except ValueError:
                 continue
             n_total += len(self.load(step))
-            self._mem[step] = {}
+            self._mem[self.objective][step] = {}
             p.unlink()
         return n_total
 
@@ -389,7 +547,8 @@ class JudgmentStore:
 
 def render(console: Console, rows: list[dict], idx: int, step: int,
            steps: list[int], store: JudgmentStore,
-           logprobs: Optional[dict[int, dict]] = None):
+           logprobs: Optional[dict[int, dict]] = None,
+           generations: Optional[dict[tuple[int, int], dict]] = None):
     console.clear()
     r = rows[idx]
     js = store.load(step)
@@ -403,6 +562,7 @@ def render(console: Console, rows: list[dict], idx: int, step: int,
         f"gt={r.get('gts')!r}",
         f"pred={r.get('pred')!r}",
         f"acc={r.get('acc')}",
+        f"judge_objective={store.objective}",
     ]
     judge_hdr = (
         f"judge avg={avg:.2f} (n={cov})" if avg is not None
@@ -416,9 +576,29 @@ def render(console: Console, rows: list[dict], idx: int, step: int,
     console.print(Panel(Text(str(r.get("output", "")), overflow="fold"),
                         title="Model output", border_style="green"))
 
+    gen_state = (generations or {}).get((step, idx))
+    if gen_state is not None and gen_state.get("rows"):
+        gen_rows = gen_state["rows"]
+        gen_i = max(0, min(int(gen_state.get("i", 0)), len(gen_rows) - 1))
+        gen_state["i"] = gen_i
+        gen = gen_rows[gen_i]
+        pred = gen.get("pred")
+        gt = str(r.get("gts", "")).strip()
+        style = "green" if pred is not None and pred == gt else "red"
+        title = (
+            f"Generated response {gen_i + 1}/{len(gen_rows)}"
+            f"  pred={pred!r}  gt={gt!r}  use < / >"
+        )
+        console.print(Panel(Text(str(gen.get("output", "")), overflow="fold"),
+                            title=title, border_style=style))
+
     if judgment is not None:
         score = judgment.get("score")
-        title = f"Base-model judgment  (score={score if score is not None else 'N/A'})"
+        objective = judgment.get("objective", store.objective)
+        title = (
+            f"Base-model judgment [{objective}]  "
+            f"(score={score if score is not None else 'N/A'})"
+        )
         # raw now stores the full model output (thinking + visible reply) so
         # the user sees whatever the judge produced.
         console.print(Panel(Text(judgment.get("raw", ""), overflow="fold"),
@@ -447,9 +627,11 @@ def render(console: Console, rows: list[dict], idx: int, step: int,
 
     console.print(
         "[dim]n/Enter=next  p=prev  g <i>=goto  s <step>=switch  l=list  "
+        "jo <objective>=judge objective  jp=judge prompt  "
         "j=judge sample  rj=re-judge sample  J=judge step (missing)  "
         "rJ=re-judge step (all)  d=delete step  D=delete all  "
-        "lp=logprob sample  LP=logprob step  h=help  q=quit[/dim]"
+        "lp=logprob sample  LP=logprob step  gen [N]=sample  "
+        "</>=prev/next gen  h=help  q=quit[/dim]"
     )
 
 
@@ -466,8 +648,32 @@ def main():
                     help="judge answer token budget (post-thinking) (default: 1024)")
     ap.add_argument("--think-tokens", type=int, default=0,
                     help="Qwen3 thinking budget; 0 disables thinking (default: 0)")
+    ap.add_argument("--judge-max-model-len", type=int, default=16384,
+                    help="judge vLLM max model length (default: 16384)")
+    ap.add_argument("--judge-objective", default="reasoning_quality",
+                    choices=sorted(JUDGE_SYSTEM_PROMPTS),
+                    help="judge system prompt/rubric to use (default: reasoning_quality)")
     ap.add_argument("--no-judge", action="store_true",
                     help="disable judge (skip vLLM import entirely)")
+    ap.add_argument("--gen-model", default=None,
+                    help="HF id / path for fresh generation (default: --base-model)")
+    ap.add_argument("--gen-checkpoint", default=None,
+                    help="optional checkpoint/adapter path for fresh generation")
+    ap.add_argument("--gen-temperature", type=float, default=0.7,
+                    help="fresh generation temperature (default: 0.7)")
+    ap.add_argument("--gen-top-p", type=float, default=0.95,
+                    help="fresh generation top_p (default: 0.95)")
+    ap.add_argument("--gen-max-tokens", type=int, default=8192,
+                    help="fresh generation max tokens (default: 8192)")
+    ap.add_argument("--gen-max-model-len", type=int, default=8192,
+                    help="fresh generation max model length (default: 8192)")
+    ap.add_argument("--gen-gpu-memory-utilization", type=float, default=0.85,
+                    help="fresh generation vLLM gpu_memory_utilization (default: 0.85)")
+    ap.add_argument("--gen-max-lora-rank", type=int, default=64,
+                    help="fresh generation max LoRA rank (default: 64)")
+    ap.add_argument("--gen-cache-dir", type=Path,
+                    default=Path("/home/mila/a/aghajohm/scratch/view_val_outputs_gen_cache"),
+                    help="cache dir for resolved generator checkpoint assets")
     args = ap.parse_args()
 
     val_dir = find_val_dir(args.run_dir)
@@ -480,13 +686,26 @@ def main():
     rows = load_step(val_dir, step)
     idx = 0
     console = Console()
-    store = JudgmentStore(root)
+    store = JudgmentStore(root, args.judge_objective)
     judge: Optional[Judge] = None if args.no_judge else Judge(
         args.base_model, max_tokens=args.max_tokens, think_tokens=args.think_tokens,
+        max_model_len=args.judge_max_model_len, objective=args.judge_objective,
+    )
+    generator = Generator(
+        model=args.gen_model or args.base_model,
+        checkpoint=args.gen_checkpoint,
+        cache_dir=args.gen_cache_dir,
+        temperature=args.gen_temperature,
+        top_p=args.gen_top_p,
+        max_tokens=args.gen_max_tokens,
+        max_model_len=args.gen_max_model_len,
+        gpu_memory_utilization=args.gen_gpu_memory_utilization,
+        max_lora_rank=args.gen_max_lora_rank,
     )
 
     logprobs_by_step: dict[int, dict[int, dict]] = {}
-    render(console, rows, idx, step, steps, store, logprobs_by_step.get(step))
+    generations: dict[tuple[int, int], dict] = {}
+    render(console, rows, idx, step, steps, store, logprobs_by_step.get(step), generations)
     while True:
         try:
             cmd = input("> ").strip()
@@ -507,12 +726,17 @@ def main():
                 "  g <i>             goto sample index i\n"
                 "  s <step>          switch to step (nearest if missing)\n"
                 "  l                 list available steps\n"
+                "  jo                list judge objectives/system prompts\n"
+                "  jo <name>         switch judge objective/system prompt\n"
+                "  jp                print active judge system prompt\n"
                 "  j|rj [<N>]        judge current sample (always overwrites); optional N enables thinking\n"
                 "  J|rJ [<N>]        judge ALL samples in current step (always overwrites); optional N enables thinking\n"
                 "  d                 delete cached judgments for current step\n"
                 "  D                 delete cached judgments for EVERY step\n"
                 "  lp                response-logprob of current sample (no cache)\n"
                 "  LP                response-logprobs for whole current step (no cache)\n"
+                "  gen [N]           sample N fresh responses for current prompt (default: 1)\n"
+                "  <, >              previous / next generated response for current prompt\n"
                 "  h, help, ?        show this help\n"
                 "  q, quit, exit     quit"
             )
@@ -524,6 +748,31 @@ def main():
         elif cmd == "l":
             console.print(f"[yellow]available steps ({len(steps)}):[/yellow] {steps}")
             continue
+        elif cmd == "jo":
+            names = ", ".join(sorted(JUDGE_SYSTEM_PROMPTS))
+            console.print(f"[yellow]active judge objective:[/yellow] {store.objective}")
+            console.print(f"[yellow]available judge objectives:[/yellow] {names}")
+            continue
+        elif cmd.startswith("jo "):
+            try:
+                objective = cmd.split(maxsplit=1)[1].strip()
+            except IndexError:
+                console.print("[red]usage: jo <objective>[/red]"); continue
+            if objective not in JUDGE_SYSTEM_PROMPTS:
+                names = ", ".join(sorted(JUDGE_SYSTEM_PROMPTS))
+                console.print(f"[red]unknown judge objective {objective!r}; choose one of: {names}[/red]")
+                continue
+            store.set_objective(objective)
+            if judge is not None:
+                judge.set_objective(objective)
+            console.print(f"[magenta]judge objective set to {objective}[/magenta]")
+        elif cmd == "jp":
+            console.print(Panel(
+                Text(get_judge_system_prompt(store.objective), overflow="fold"),
+                title=f"Judge system prompt: {store.objective}",
+                border_style="magenta",
+            ))
+            input("press Enter to continue... ")
         elif cmd.startswith("g "):
             try:
                 idx = max(0, min(int(cmd.split()[1]), len(rows) - 1))
@@ -544,22 +793,28 @@ def main():
         elif cmd == "d":
             n = len(store.load(step))
             if n == 0:
-                console.print(f"[yellow]step {step} has no cached judgments[/yellow]")
+                console.print(f"[yellow]step {step} has no cached {store.objective} judgments[/yellow]")
                 continue
-            confirm = input(f"delete {n} cached judgments for step {step}? [y/N] ").strip().lower()
+            confirm = input(
+                f"delete {n} cached {store.objective} judgments for step {step}? [y/N] "
+            ).strip().lower()
             if confirm == "y":
                 removed = store.delete_step(step)
-                console.print(f"[magenta]deleted {removed} judgments for step {step}[/magenta]")
+                console.print(
+                    f"[magenta]deleted {removed} {store.objective} judgments for step {step}[/magenta]"
+                )
             else:
                 console.print("[dim]aborted[/dim]")
                 continue
         elif cmd == "D":
             confirm = input(
-                f"delete ALL cached judgments across every step in {store.dir}? [y/N] "
+                f"delete ALL cached {store.objective} judgments across every step in {store.dir}? [y/N] "
             ).strip().lower()
             if confirm == "y":
                 removed = store.delete_all()
-                console.print(f"[magenta]deleted {removed} judgments across all steps[/magenta]")
+                console.print(
+                    f"[magenta]deleted {removed} {store.objective} judgments across all steps[/magenta]"
+                )
             else:
                 console.print("[dim]aborted[/dim]")
                 continue
@@ -577,7 +832,9 @@ def main():
             r = rows[idx]
             label = "re-judging" if sub == "rj" else "judging"
             suffix = f" (thinking={tt_override})" if tt_override else ""
-            console.print(f"[magenta]{label} current sample{suffix}...[/magenta]")
+            console.print(
+                f"[magenta]{label} current sample with {store.objective}{suffix}...[/magenta]"
+            )
             j = judge.judge_one(
                 str(r.get("input", "")), str(r.get("output", "")),
                 think_tokens=tt_override,
@@ -596,7 +853,10 @@ def main():
                     console.print(f"[red]usage: {sub} [<think_tokens>][/red]"); continue
             todo = [(i, rows[i]) for i in range(len(rows))]
             suffix = f" (thinking={tt_override})" if tt_override else ""
-            console.print(f"[magenta]judging {len(todo)} samples for step {step}{suffix}...[/magenta]")
+            console.print(
+                f"[magenta]judging {len(todo)} samples for step {step} "
+                f"with {store.objective}{suffix}...[/magenta]"
+            )
             qa = [(str(r.get("input", "")), str(r.get("output", ""))) for _, r in todo]
             results = judge.judge_many(qa, think_tokens=tt_override)
             new = {i: res for (i, _), res in zip(todo, results)}
@@ -629,10 +889,38 @@ def main():
             else:
                 console.print("[red]no logprobs computed[/red]")
             input("press Enter to continue... ")
+        elif cmd.split()[:1] and cmd.split()[0] == "gen":
+            parts = cmd.split()
+            n = 1
+            if len(parts) >= 2:
+                try:
+                    n = int(parts[1])
+                except ValueError:
+                    console.print("[red]usage: gen [N][/red]"); continue
+            if n <= 0:
+                console.print("[red]N must be positive[/red]"); continue
+            r = rows[idx]
+            console.print(
+                f"[cyan]generating {n} fresh response(s) for step {step} sample {idx}...[/cyan]"
+            )
+            gen_rows = generator.generate(str(r.get("input", "")), n, console)
+            generations[(step, idx)] = {"rows": gen_rows, "i": 0}
+        elif cmd in ("<", ","):
+            state = generations.get((step, idx))
+            if not state or not state.get("rows"):
+                console.print("[yellow]no generated responses for this sample; run: gen 5[/yellow]")
+                continue
+            state["i"] = max(0, int(state.get("i", 0)) - 1)
+        elif cmd in (">", "."):
+            state = generations.get((step, idx))
+            if not state or not state.get("rows"):
+                console.print("[yellow]no generated responses for this sample; run: gen 5[/yellow]")
+                continue
+            state["i"] = min(len(state["rows"]) - 1, int(state.get("i", 0)) + 1)
         else:
             console.print(f"[red]unknown command: {cmd!r}[/red]"); continue
 
-        render(console, rows, idx, step, steps, store, logprobs_by_step.get(step))
+        render(console, rows, idx, step, steps, store, logprobs_by_step.get(step), generations)
 
 
 if __name__ == "__main__":

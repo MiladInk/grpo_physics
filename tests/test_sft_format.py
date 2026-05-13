@@ -27,6 +27,11 @@ import pytest
 import torch
 from omegaconf import OmegaConf
 
+from data.sft.generate_sft_sciknoweval import (
+    allocate_sample_counts,
+    build_chat_messages,
+    classify_response,
+)
 from verl.utils.dataset.multiturn_sft_dataset import MultiTurnSFTDataset
 from verl.utils.reward_score.feedback.mcq import extract_xml_answer, is_correct_format
 
@@ -167,3 +172,38 @@ def test_chat_template_dict_roundtrip(tmp_path, tokenizer):
     msgs = [dict(m) for m in msgs]
     assert [m["role"] for m in msgs] == ["system", "user", "assistant"]
     assert msgs[2]["content"] == ASSISTANT
+
+
+def test_exact_rollout_budget_allocator_distributes_remainder():
+    counts = allocate_sample_counts(num_questions=1890, n=8, target_rollouts=512000, seed=0)
+    assert sum(counts) == 512000
+    assert set(counts) == {270, 271}
+    assert counts.count(271) == 1700
+    assert counts.count(270) == 190
+
+
+def test_answer_only_sft_prompt_mode_rewrites_system_and_user():
+    messages = build_chat_messages(
+        {"system": SYSTEM, "prompt": USER},
+        prompt_mode="answer_only",
+    )
+    assert "Do not write reasoning" in messages[0]["content"]
+    assert messages[1]["content"].endswith("Output only the final answer tag.")
+    assert "Please reason step by step" not in messages[1]["content"]
+
+
+def test_strict_answer_only_classifier_distinguishes_tail_answer_from_whole_response():
+    answer_correct, correct_format, strict_answer_only, pred = classify_response(
+        "Some text first.\n<answer>A</answer>",
+        "A",
+    )
+    assert answer_correct
+    assert correct_format
+    assert not strict_answer_only
+    assert pred == "A"
+
+    answer_correct, correct_format, strict_answer_only, pred = classify_response("<answer>A</answer>", "A")
+    assert answer_correct
+    assert correct_format
+    assert strict_answer_only
+    assert pred == "A"

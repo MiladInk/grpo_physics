@@ -230,6 +230,10 @@ class RolloutConfig(BaseConfig):
     #                 naturally each time the question is re-sampled in a new epoch.
     choice_permutation_mode: str = "within_group"
 
+    # "canonical": keep A/B/C/D display labels while permuting choice texts.
+    # "random_alphabet": sample fresh non-ABCD uppercase labels for training rollouts.
+    choice_label_mode: str = "canonical"
+
     def __post_init__(self):
         """Validate the rollout config"""
         # Deprecation warning for mode field - only async mode is supported

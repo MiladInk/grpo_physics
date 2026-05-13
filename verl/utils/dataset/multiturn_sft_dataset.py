@@ -158,7 +158,10 @@ class MultiTurnSFTDataset(Dataset):
 
         # system prompt: <|im_start|>system\nYou are a helpful assistant.<|im_end|>\n
         # generation prompt: <|im_start|>assistant\n
-        self.system_prompt, self.generation_prompt = extract_system_prompt_and_generation(self.tokenizer)
+        self.system_prompt, self.generation_prompt = extract_system_prompt_and_generation(
+            self.tokenizer, **self.apply_chat_template_kwargs
+        )
+        _, self.assistant_header_prompt = extract_system_prompt_and_generation(self.tokenizer)
 
     def __len__(self):
         return len(self.messages)
@@ -209,6 +212,32 @@ class MultiTurnSFTDataset(Dataset):
             attention_mask = attention_mask[len(self.system_prompt) :]
 
         if message["role"] == "assistant":
+            prompt_tokens = list(self.generation_prompt)
+            header_tokens = list(self.assistant_header_prompt)
+            if (
+                len(prompt_tokens) > len(header_tokens)
+                and input_ids[: len(header_tokens)].tolist() == header_tokens
+                and input_ids[: len(prompt_tokens)].tolist() != prompt_tokens
+                and prompt_tokens[: len(header_tokens)] == header_tokens
+            ):
+                missing_prompt = torch.tensor(
+                    prompt_tokens[len(header_tokens) :],
+                    dtype=input_ids.dtype,
+                    device=input_ids.device,
+                )
+                input_ids = torch.cat(
+                    [input_ids[: len(header_tokens)], missing_prompt, input_ids[len(header_tokens) :]],
+                    dim=0,
+                )
+                attention_mask = torch.cat(
+                    [
+                        attention_mask[: len(header_tokens)],
+                        torch.ones_like(missing_prompt),
+                        attention_mask[len(header_tokens) :],
+                    ],
+                    dim=0,
+                )
+
             loss_mask = torch.ones_like(attention_mask)
             # mask out generation prompt if assistant message
             loss_mask[: len(self.generation_prompt)] = 0

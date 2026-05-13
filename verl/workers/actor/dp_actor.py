@@ -701,6 +701,17 @@ class DataParallelPPOActor(BasePPOActor):
             "old_log_probs",
             "advantages",
         ]
+        if "strategy_loss_weights" in data.batch.keys():
+            select_keys.append("strategy_loss_weights")
+        sft_mix_keys = [
+            "sft_input_ids",
+            "sft_attention_mask",
+            "sft_position_ids",
+            "sft_loss_mask",
+        ]
+        sft_mix_enabled = all(key in data.batch.keys() for key in sft_mix_keys)
+        if sft_mix_enabled:
+            select_keys.extend(sft_mix_keys)
         if self.use_prefix_grouper and "prompts" in data.batch.keys():
             select_keys.append("prompts")
         if self.config.use_kl_loss:
@@ -736,6 +747,7 @@ class DataParallelPPOActor(BasePPOActor):
             "actor/pg_loss": 0.0,
             "actor/kl_loss": 0.0,
         }
+        sft_mix_loss_coef = float(data.meta_info.get("sft_mix_loss_coef", 0.0)) if sft_mix_enabled else 0.0
         did_update = False
         for _ in range(self.config.ppo_epochs):
             for batch_idx, mini_batch in enumerate(mini_batches):
@@ -851,18 +863,38 @@ class DataParallelPPOActor(BasePPOActor):
                         # gpg -> verl.trainer.ppo.core_algos.compute_policy_loss_gpg
                         # clip_cov -> verl.trainer.ppo.core_algos.compute_policy_loss_clip_cov
                         policy_loss_fn = get_policy_loss_fn(loss_mode)
+                        policy_response_mask = response_mask
+                        if "strategy_loss_weights" in model_inputs:
+                            policy_response_mask = response_mask * model_inputs["strategy_loss_weights"].to(
+                                dtype=response_mask.dtype
+                            )
 
                         # Compute policy loss (any function is expected to return 2 values)
-                        pg_loss, pg_metrics = policy_loss_fn(
-                            old_log_prob=old_log_prob,
-                            log_prob=log_prob,
-                            advantages=advantages,
-                            response_mask=response_mask,
-                            loss_agg_mode=loss_agg_mode,
-                            config=self.config,
-                            rollout_is_weights=rollout_is_weights,
-                        )
+                        if "strategy_loss_weights" in model_inputs and policy_response_mask.sum().item() == 0:
+                            pg_loss = log_prob.sum() * 0.0
+                            pg_metrics = {
+                                "actor/pg_clipfrac": 0.0,
+                                "actor/ppo_kl": 0.0,
+                                "actor/pg_clipfrac_lower": 0.0,
+                                "strategy_token_weighting/empty_target_micro_batch": 1.0,
+                            }
+                        else:
+                            pg_loss, pg_metrics = policy_loss_fn(
+                                old_log_prob=old_log_prob,
+                                log_prob=log_prob,
+                                advantages=advantages,
+                                response_mask=policy_response_mask,
+                                loss_agg_mode=loss_agg_mode,
+                                config=self.config,
+                                rollout_is_weights=rollout_is_weights,
+                            )
+                            if "strategy_loss_weights" in model_inputs:
+                                pg_metrics["strategy_token_weighting/empty_target_micro_batch"] = 0.0
                         micro_batch_metrics.update(pg_metrics)
+                        if "strategy_loss_weights" in model_inputs:
+                            micro_batch_metrics["strategy_token_weighting/target_tokens_per_micro_batch"] = (
+                                policy_response_mask.sum().detach().item()
+                            )
 
                     # Skip if using bypass_mode loss (metrics already computed in pg_metrics)
                     rollout_log_prob = model_inputs.get("rollout_log_probs", None)
@@ -896,6 +928,33 @@ class DataParallelPPOActor(BasePPOActor):
                         policy_loss = policy_loss + kl_loss * self.config.kl_loss_coef
                         metrics["actor/kl_loss"] += kl_loss.detach().item() * loss_scale_factor
                         micro_batch_metrics["actor/kl_coef"] = self.config.kl_loss_coef
+
+                    if sft_mix_enabled and sft_mix_loss_coef > 0:
+                        sft_log_probs = self._forward_micro_batch(
+                            {
+                                "input_ids": model_inputs["sft_input_ids"],
+                                "attention_mask": model_inputs["sft_attention_mask"],
+                                "position_ids": model_inputs["sft_position_ids"],
+                                "responses": model_inputs["sft_input_ids"][:, 1:],
+                            },
+                            temperature=1.0,
+                            calculate_entropy=False,
+                        )["log_probs"]
+                        sft_response_mask = (
+                            model_inputs["sft_loss_mask"][:, 1:].to(dtype=sft_log_probs.dtype)
+                            * model_inputs["sft_attention_mask"][:, 1:].to(dtype=sft_log_probs.dtype)
+                        )
+                        sft_ce_loss = agg_loss(
+                            loss_mat=-sft_log_probs,
+                            loss_mask=sft_response_mask,
+                            loss_agg_mode="token-mean",
+                        )
+                        policy_loss = policy_loss + sft_mix_loss_coef * sft_ce_loss
+                        micro_batch_metrics["sft_mix/ce_loss"] = sft_ce_loss.detach().item()
+                        micro_batch_metrics["sft_mix/target_tokens_per_micro_batch"] = (
+                            sft_response_mask.sum().detach().item()
+                        )
+                        micro_batch_metrics["sft_mix/loss_coef"] = sft_mix_loss_coef
 
                     if self.config.use_dynamic_bsz:
                         # relative to the dynamic bsz

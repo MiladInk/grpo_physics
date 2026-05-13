@@ -17,17 +17,25 @@ Safety model:
 - NEVER touches val_outputs/, lora_archive/, or any other non-global_step_*
   artifact unless explicitly opted in via --delete-val-outputs /
   --delete-lora-archive.
+- Optional LoRA compaction mode copies each GRPO
+  global_step_N/actor/lora_adapter/ to lora_archive/global_step_N/ and then
+  removes the heavy global_step_N directory. This preserves inference/probing
+  adapters but drops resumability for those checkpoints. It is intended only
+  for old finished runs and requires an age threshold when used with --all.
 
 Examples:
     python scripts/clean_ttrl_runs.py --experiment GRPO-bio-difforder-fix8-seed0-lr3e-5-temp0.7
     python scripts/clean_ttrl_runs.py --all
     python scripts/clean_ttrl_runs.py --all --keep-fallbacks 2 --apply
     python scripts/clean_ttrl_runs.py --all --delete-val-outputs --delete-lora-archive --apply
+    python scripts/clean_ttrl_runs.py --all --compact-lora-archive --older-than-days 14
+    python scripts/clean_ttrl_runs.py --all --compact-lora-archive --before-date 2026-04-20 --apply
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import os
 import re
 import shutil
@@ -45,6 +53,16 @@ class CheckpointInfo:
     path: Path
     step: int
     resumable: bool
+
+
+@dataclass(frozen=True)
+class LoraCompaction:
+    step_dir: Path
+    dest_dir: Path
+    source_lora_dir: Path
+    copy_needed: bool
+    delete_bytes: int
+    copy_bytes: int
 
 
 def parse_args() -> argparse.Namespace:
@@ -76,6 +94,35 @@ def parse_args() -> argparse.Namespace:
         help="Also delete each experiment's lora_archive/ directory. Off by default.",
     )
     parser.add_argument(
+        "--compact-lora-archive",
+        action="store_true",
+        help=(
+            "For GRPO LoRA checkpoints, copy global_step_N/actor/lora_adapter/ "
+            "to lora_archive/global_step_N/ and delete global_step_N. "
+            "Drops checkpoint resumability; dry-run by default."
+        ),
+    )
+    age = parser.add_mutually_exclusive_group()
+    age.add_argument(
+        "--older-than-days",
+        type=float,
+        default=None,
+        help=(
+            "Only consider paths whose mtime is at least this many days old. "
+            "In --compact-lora-archive mode this applies to each global_step_* checkpoint; "
+            "otherwise it applies to experiment directories."
+        ),
+    )
+    age.add_argument(
+        "--before-date",
+        default=None,
+        help=(
+            "Only consider paths whose mtime is before this local date (YYYY-MM-DD). "
+            "In --compact-lora-archive mode this applies to each global_step_* checkpoint; "
+            "otherwise it applies to experiment directories."
+        ),
+    )
+    parser.add_argument(
         "--apply",
         action="store_true",
         help="Actually delete directories (after interactive confirmation). Default is dry-run.",
@@ -86,6 +133,23 @@ def parse_args() -> argparse.Namespace:
         help="Skip the interactive confirmation prompt. Only meaningful with --apply.",
     )
     return parser.parse_args()
+
+
+def age_cutoff(args: argparse.Namespace) -> float | None:
+    if args.older_than_days is not None:
+        if args.older_than_days < 0:
+            raise SystemExit("--older-than-days must be >= 0")
+        cutoff = dt.datetime.now() - dt.timedelta(days=args.older_than_days)
+        return cutoff.timestamp()
+
+    if args.before_date is not None:
+        try:
+            cutoff_date = dt.date.fromisoformat(args.before_date)
+        except ValueError as exc:
+            raise SystemExit("--before-date must use YYYY-MM-DD") from exc
+        return dt.datetime.combine(cutoff_date, dt.time.min).timestamp()
+
+    return None
 
 
 def is_resumable_checkpoint(step_dir: Path) -> bool:
@@ -127,13 +191,26 @@ def choose_experiments(args: argparse.Namespace) -> list[Path]:
     if not ROOT.exists():
         raise SystemExit(f"Root does not exist: {ROOT}")
 
+    cutoff = age_cutoff(args)
+
     if args.experiment:
         exp_dir = (ROOT / args.experiment).resolve()
         if exp_dir.parent != ROOT or not exp_dir.exists() or not exp_dir.is_dir():
             raise SystemExit(f"Experiment not found under {ROOT}: {args.experiment}")
+        if cutoff is not None and not args.compact_lora_archive and exp_dir.stat().st_mtime >= cutoff:
+            raise SystemExit(
+                f"Experiment does not pass age threshold: {args.experiment} "
+                f"(mtime {dt.datetime.fromtimestamp(exp_dir.stat().st_mtime).isoformat(timespec='seconds')})"
+            )
         return [exp_dir]
 
-    return sorted(path for path in ROOT.iterdir() if path.is_dir())
+    if args.compact_lora_archive and cutoff is None:
+        raise SystemExit("--all --compact-lora-archive requires --older-than-days or --before-date")
+
+    experiments = sorted(path for path in ROOT.iterdir() if path.is_dir())
+    if cutoff is not None and not args.compact_lora_archive:
+        experiments = [path for path in experiments if path.stat().st_mtime < cutoff]
+    return experiments
 
 
 def dir_size_bytes(path: Path) -> int:
@@ -150,6 +227,17 @@ def dir_size_bytes(path: Path) -> int:
 
 def fmt_gb(n_bytes: int) -> str:
     return f"{n_bytes / (1024 ** 3):.2f} GB"
+
+
+def is_lora_adapter_dir(path: Path) -> bool:
+    return (
+        path.is_dir()
+        and (path / "adapter_config.json").is_file()
+        and (
+            (path / "adapter_model.safetensors").is_file()
+            or (path / "adapter_model.bin").is_file()
+        )
+    )
 
 
 def plan_cleanup(
@@ -217,9 +305,87 @@ def plan_cleanup(
     return deletable, notes
 
 
+def plan_lora_compaction(exp_dir: Path, cutoff: float | None) -> tuple[list[LoraCompaction], list[str]]:
+    notes: list[str] = []
+    checkpoints = list_checkpoints(exp_dir)
+    if not checkpoints:
+        notes.append("skip: no global_step_* directories")
+        return [], notes
+
+    plans: list[LoraCompaction] = []
+    skipped_no_lora = 0
+    skipped_bad_dest = 0
+    skipped_non_grpo = 0
+    skipped_new = 0
+
+    for info in checkpoints:
+        if cutoff is not None and info.path.stat().st_mtime >= cutoff:
+            skipped_new += 1
+            continue
+        source_lora = info.path / "actor" / "lora_adapter"
+        if not (info.path / "actor").is_dir():
+            skipped_non_grpo += 1
+            continue
+        if not is_lora_adapter_dir(source_lora):
+            skipped_no_lora += 1
+            continue
+
+        dest = exp_dir / "lora_archive" / info.path.name
+        copy_needed = True
+        if dest.exists():
+            if is_lora_adapter_dir(dest):
+                copy_needed = False
+            else:
+                skipped_bad_dest += 1
+                notes.append(f"skip {info.path.name}: destination exists but is not a valid LoRA adapter: {dest}")
+                continue
+
+        delete_bytes = dir_size_bytes(info.path)
+        copy_bytes = 0 if not copy_needed else dir_size_bytes(source_lora)
+        plans.append(
+            LoraCompaction(
+                step_dir=info.path,
+                dest_dir=dest,
+                source_lora_dir=source_lora,
+                copy_needed=copy_needed,
+                delete_bytes=delete_bytes,
+                copy_bytes=copy_bytes,
+            )
+        )
+
+    if skipped_non_grpo:
+        notes.append(f"skipped non-GRPO/global-step layouts: {skipped_non_grpo}")
+    if skipped_no_lora:
+        notes.append(f"skipped checkpoints without actor/lora_adapter: {skipped_no_lora}")
+    if skipped_bad_dest:
+        notes.append(f"skipped checkpoints with invalid existing lora_archive destination: {skipped_bad_dest}")
+    if skipped_new:
+        notes.append(f"skipped checkpoints newer than age threshold: {skipped_new}")
+    notes.append(f"compact candidates: {len(plans)}")
+    return plans, notes
+
+
 def delete_dirs(paths: list[Path]) -> None:
     for path in paths:
         shutil.rmtree(path)
+
+
+def apply_lora_compactions(plans: list[LoraCompaction]) -> None:
+    for plan in plans:
+        if plan.copy_needed:
+            plan.dest_dir.parent.mkdir(parents=True, exist_ok=True)
+            tmp_dest = plan.dest_dir.with_name(plan.dest_dir.name + ".tmp_compacting")
+            if tmp_dest.exists():
+                shutil.rmtree(tmp_dest)
+            shutil.copytree(plan.source_lora_dir, tmp_dest)
+            if not is_lora_adapter_dir(tmp_dest):
+                shutil.rmtree(tmp_dest, ignore_errors=True)
+                raise RuntimeError(f"Copied LoRA adapter failed validation: {tmp_dest}")
+            tmp_dest.rename(plan.dest_dir)
+        elif not is_lora_adapter_dir(plan.dest_dir):
+            raise RuntimeError(f"Existing LoRA archive failed validation: {plan.dest_dir}")
+
+        shutil.rmtree(plan.step_dir)
 
 
 def confirm_prompt() -> bool:
@@ -238,7 +404,14 @@ def main() -> int:
     if args.keep_fallbacks < 0:
         print("--keep-fallbacks must be >= 0", file=sys.stderr)
         return 2
+    if args.compact_lora_archive and (args.delete_lora_archive or args.delete_val_outputs):
+        print(
+            "--compact-lora-archive cannot be combined with --delete-lora-archive or --delete-val-outputs",
+            file=sys.stderr,
+        )
+        return 2
 
+    cutoff = age_cutoff(args)
     experiments = choose_experiments(args)
 
     print(f"Root: {ROOT}")
@@ -246,7 +419,78 @@ def main() -> int:
     print(f"Keep older resumable fallbacks: {args.keep_fallbacks}")
     print(f"Delete val_outputs/: {args.delete_val_outputs}")
     print(f"Delete lora_archive/: {args.delete_lora_archive}")
+    print(f"Compact global_step LoRA adapters into lora_archive/: {args.compact_lora_archive}")
+    if args.older_than_days is not None:
+        threshold_target = "checkpoint" if args.compact_lora_archive else "experiment"
+        print(f"Age threshold: {threshold_target} mtime older than {args.older_than_days:g} day(s)")
+    if args.before_date is not None:
+        threshold_target = "checkpoint" if args.compact_lora_archive else "experiment"
+        print(f"Age threshold: {threshold_target} mtime before {args.before_date}")
     print()
+
+    if args.compact_lora_archive:
+        total_candidates = 0
+        total_skipped = 0
+        total_delete_bytes = 0
+        total_copy_bytes = 0
+        per_exp_compactions: list[tuple[Path, list[LoraCompaction]]] = []
+
+        for exp_dir in experiments:
+            print(f"=== {exp_dir.name} ===")
+            plans, notes = plan_lora_compaction(exp_dir, cutoff)
+            for note in notes:
+                print(f"  {note}")
+
+            if notes and notes[0].startswith("skip:"):
+                total_skipped += 1
+                print()
+                continue
+
+            if plans:
+                for plan in plans:
+                    copy_msg = (
+                        f"copy {plan.source_lora_dir} -> {plan.dest_dir} ({fmt_gb(plan.copy_bytes)})"
+                        if plan.copy_needed
+                        else f"keep existing {plan.dest_dir}"
+                    )
+                    action = "compact" if args.apply else "would compact"
+                    print(
+                        f"  {action}: {plan.step_dir.name}; {copy_msg}; "
+                        f"delete global_step ({fmt_gb(plan.delete_bytes)})"
+                    )
+                    total_delete_bytes += plan.delete_bytes
+                    total_copy_bytes += plan.copy_bytes
+            else:
+                print("  nothing to compact")
+
+            total_candidates += len(plans)
+            per_exp_compactions.append((exp_dir, plans))
+            print()
+
+        net = total_delete_bytes - total_copy_bytes
+        verb = "would free" if not args.apply else "will free"
+        print(
+            f"Summary: {total_candidates} checkpoint(s) across {len(per_exp_compactions)} experiment(s); "
+            f"skipped {total_skipped}. Estimated {verb}: {fmt_gb(max(0, net))} "
+            f"(delete {fmt_gb(total_delete_bytes)}, copy {fmt_gb(total_copy_bytes)})."
+        )
+
+        if not args.apply:
+            return 0
+
+        if total_candidates == 0:
+            print("Nothing to compact; exiting.")
+            return 0
+
+        if not args.yes:
+            if not confirm_prompt():
+                print("Aborted — no compaction performed.")
+                return 1
+
+        for _, plans in per_exp_compactions:
+            apply_lora_compactions(plans)
+        print(f"Compacted {total_candidates} checkpoint(s); freed approximately {fmt_gb(max(0, net))}.")
+        return 0
 
     total_delete = 0
     total_skipped = 0

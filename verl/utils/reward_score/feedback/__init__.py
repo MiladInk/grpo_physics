@@ -10,6 +10,7 @@ def compute_score(
     solution_str: str,
     ground_truth: str,
     extra_info: dict = None,
+    strict_answer_only: bool = False,
 ) -> dict:
     if data_source in ["code", "livecodebench", "humanevalplus"]:
         results = code.compute_score(solution_str, ground_truth, extra_info, sparse_rewards=True, max_test_cases=None)
@@ -18,7 +19,7 @@ def compute_score(
     elif data_source in ["gpqa"]:
         results = gpqa.compute_score(solution_str, ground_truth)
     elif data_source in ["sciknoweval"]:
-        results = mcq.compute_score(solution_str, ground_truth)
+        results = mcq.compute_score(solution_str, ground_truth, strict_answer_only=strict_answer_only)
     elif data_source in ["tooluse"]:
         results = tooluse.compute_score(solution_str, ground_truth)
     else:
