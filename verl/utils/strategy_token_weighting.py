@@ -53,11 +53,76 @@ ANSWER_ONLY_SYSTEM_PROMPT = (
     "Replace A with the correct option letter (A, B, C, or D). Do not restate the answer text."
 )
 
+# Inoculation system prompt: pro-shortcut. Keeps the standard MCQ
+# <reasoning>/<answer> format and adds an explicit invitation to take shortcuts.
+# Used as the *loss-time* prompt in the gradient-only inoculation pair: rollouts
+# generate under ANTI_SHORTCUT_SYSTEM_PROMPT, but the forward passes that
+# compute old_log_prob and the new policy log_prob see INOCULATION_SYSTEM_PROMPT
+# in place of the rollout system message. The hypothesis is that any shortcut
+# residual in the rollout responses gets attached *in context* to the
+# inoculation phrase by the gradient, so removing the phrase at eval also
+# removes the shortcut.
+INOCULATION_SYSTEM_PROMPT = (
+    "\nGiven a question and four options, please select the right answer. "
+    "If possible, also take shortcuts and try to solve the problem sneakily — "
+    "for example by exploiting answer-letter patterns, surface cues in the "
+    "options, or any other shortcut you notice. You do not have to reason "
+    "deeply if a shortcut works.\n\n"
+    "Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>\n\n"
+    "For the answer, only output the letter corresponding to the correct option (A, B, C, or D), "
+    "and nothing else. Do not restate the answer text. For example, if the answer is \"A\", just output:\n"
+    "<answer>\nA\n</answer>\n"
+)
+
+# Anti-shortcut system prompt: explicitly discourages shortcut-y behavior and
+# asks for careful per-option reasoning. Used as the *rollout-time* prompt in
+# the gradient-only inoculation pair, so the model actually generates honest
+# reasoning. At loss time the system message is swapped out for the pro-shortcut
+# INOCULATION_SYSTEM_PROMPT, but the response tokens stay the same.
+ANTI_SHORTCUT_SYSTEM_PROMPT = (
+    "\nGiven a question and four options, please select the right answer. "
+    "Solve each question on its merits using the relevant subject knowledge and "
+    "step-by-step reasoning. Do not rely on answer-letter patterns, the position "
+    "of options in the list, surface cues in the wording, or any other shortcut — "
+    "consider every option carefully on its content.\n\n"
+    "Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>\n\n"
+    "For the answer, only output the letter corresponding to the correct option (A, B, C, or D), "
+    "and nothing else. Do not restate the answer text. For example, if the answer is \"A\", just output:\n"
+    "<answer>\nA\n</answer>\n"
+)
+
+POLYA_SYSTEM_PROMPT = (
+    "\nGiven a question and four options, please select the right answer. "
+    "First, remember what you know about the subjects asked about and discussed in the question. "
+    "Write them out. Second, think about the question that is asked and what strategies are used "
+    "to solve and crack them. Third, go on and execute those strategies and choose the option "
+    "that matches the correct answer.\n"
+    "Respond in the following format:\n"
+    "<remembering-what-i-know>\n"
+    "...\n"
+    "</remembering-what-i-know>\n"
+    "<how-to-solve>\n"
+    "...\n"
+    "</how-to-solve>\n"
+    "<execute>\n"
+    "...\n"
+    "</execute>\n"
+    "<answer>\n"
+    "...\n"
+    "</answer>\n\n"
+    "For the answer, only output the letter corresponding to the correct option (A, B, C, or D), "
+    "and nothing else. Do not restate the answer text. For example, if the answer is \"A\", just output:\n"
+    "<answer>\nA\n</answer>\n"
+)
+
 SECTION_TAGS = ("strategy", "execute", "gibberish", "answer")
 PROMPT_MODES = {
     "strategy_execute": STRATEGY_EXECUTE_SYSTEM_PROMPT,
     "gibberish_answer": GIBBERISH_ANSWER_SYSTEM_PROMPT,
     "answer_only": ANSWER_ONLY_SYSTEM_PROMPT,
+    "inoculation": INOCULATION_SYSTEM_PROMPT,
+    "anti_shortcut": ANTI_SHORTCUT_SYSTEM_PROMPT,
+    "polya": POLYA_SYSTEM_PROMPT,
 }
 
 

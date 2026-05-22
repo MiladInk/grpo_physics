@@ -694,10 +694,28 @@ class AlgoConfig(BaseConfig):
     choice_mask_last_n_tokens: int = 0
     # When True, replace the MCQ system prompt before rollout/validation.
     strategy_prompt_enable: bool = False
-    # "strategy_execute": <strategy>/<execute>/<answer>
-    # "gibberish_answer": <gibberish>/<answer>
-    # "answer_only": <answer> only, no visible reasoning.
+    # Rollout-time prompt mode. Available:
+    #   "strategy_execute":  <strategy>/<execute>/<answer>
+    #   "gibberish_answer":  <gibberish>/<answer>
+    #   "answer_only":       <answer> only, no visible reasoning.
+    #   "inoculation":       standard format plus shortcut-INVITATION phrase.
+    #   "anti_shortcut":     standard format plus shortcut-DISCOURAGEMENT phrase.
+    #   "polya":             remember / solve-strategy / execute / answer scaffold.
     strategy_prompt_mode: str = "strategy_execute"
+    # When True, the strategy prompt swap only fires for training rollouts and
+    # validation/eval continues to see the dataset's original system prompt.
+    # Default False preserves the existing behavior of all strategy modes
+    # applying to both rollout and validation.
+    strategy_prompt_train_only: bool = False
+    # Optional second prompt used *only* in the forward passes that compute
+    # old_log_prob and the new policy log_prob (the actor gradient pass). When
+    # non-empty, the rollout is generated under strategy_prompt_mode but the
+    # prompt prefix is swapped to strategy_loss_prompt_mode before the
+    # logprob/policy-update forward passes; response tokens are preserved
+    # exactly. This is the gradient-only inoculation mechanism — generated
+    # rollouts are honest, and the shortcut-binding gradient is taken w.r.t.
+    # the pro-shortcut prompt. Validation/eval ignores this field.
+    strategy_loss_prompt_mode: str = ""
     judge_filter: JudgeFilterConfig = field(default_factory=JudgeFilterConfig)
     sft_mix: SFTMixConfig = field(default_factory=SFTMixConfig)
     strategy_token_weighting: StrategyTokenWeightingConfig = field(default_factory=StrategyTokenWeightingConfig)

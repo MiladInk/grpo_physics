@@ -24,6 +24,17 @@ from verl import DataProto
 from verl.utils.judge import build_judge_user_message, get_judge_system_prompt, parse_score
 
 
+def _normalize_prompt_ids(tokenized: Any) -> list[int]:
+    """Return a flat list of token ids from HF chat-template variants."""
+    if isinstance(tokenized, dict) or hasattr(tokenized, "get"):
+        tokenized = tokenized["input_ids"]
+    if hasattr(tokenized, "tolist"):
+        tokenized = tokenized.tolist()
+    if tokenized and isinstance(tokenized[0], list):
+        tokenized = tokenized[0]
+    return [int(token_id) for token_id in tokenized]
+
+
 def _build_judge_prompt_ids(
     tokenizer,
     question: str,
@@ -37,15 +48,19 @@ def _build_judge_prompt_ids(
         {"role": "user", "content": user},
     ]
     try:
-        return tokenizer.apply_chat_template(
-            messages,
-            tokenize=True,
-            add_generation_prompt=True,
-            enable_thinking=enable_thinking,
+        return _normalize_prompt_ids(
+            tokenizer.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+                enable_thinking=enable_thinking,
+            )
         )
     except TypeError:
-        return tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=True,
+        return _normalize_prompt_ids(
+            tokenizer.apply_chat_template(
+                messages, tokenize=True, add_generation_prompt=True,
+            )
         )
 
 

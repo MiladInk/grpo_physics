@@ -1,0 +1,20 @@
+Given a question and four options, please select the right answer.
+First, remember what you know about the subjects asked about and discussed in the question. Write them out. Second, think about the question that is asked and what strategies are used to solve and crack them. Third, go on and execute those strategies and choose the option that matches the correct answer.
+Respond in the following format:
+<remembering-what-i-know>
+...
+</remembering-what-i-know>
+<how-to-solve>
+...
+</how-to-solve>
+<execute>
+...
+</execute>
+<answer>
+...
+</answer>
+
+For the answer, only output the letter corresponding to the correct option (A, B, C, or D), and nothing else. Do not restate the answer text. For example, if the answer is "A", just output:
+<answer>
+A
+</answer>

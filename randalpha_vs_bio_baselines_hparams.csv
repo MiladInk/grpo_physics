@@ -1,0 +1,10 @@
+family,label,seed,job_id,data.train_batch_size,actor_rollout_ref.rollout.n,actor_rollout_ref.actor.optim.lr,actor_rollout_ref.rollout.temperature,actor_rollout_ref.actor.ppo_mini_batch_size,actor_rollout_ref.model.path,actor_rollout_ref.model.lora_rank,actor_rollout_ref.model.lora_alpha,actor_rollout_ref.rollout.choice_permutation,actor_rollout_ref.rollout.choice_permutation_mode,actor_rollout_ref.rollout.choice_label_mode,log_path
+bio_acrossepoch,Bio ABCD across-epoch fix8,0,9244840,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-acrossepoch-fix8-seed0-9244840.out
+bio_acrossepoch,Bio ABCD across-epoch fix8,1,9244841,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-acrossepoch-fix8-seed1-9244841.out
+bio_acrossepoch,Bio ABCD across-epoch fix8,2,9244842,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-acrossepoch-fix8-seed2-9244842.out
+bio_base,Bio base,0,9064511,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,False,within_group,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-seed-0-9064511.out
+bio_base,Bio base,1,9064512,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,False,within_group,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-seed-1-9064512.out
+bio_base,Bio base,2,9064513,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,False,within_group,canonical,/home/mila/a/aghajohm/scratch/slurm_logs/bio-seed-2-9064513.out
+randalpha,Bio randalpha,0,9407867,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,random_alphabet,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-biology-randalpha-seed0-9407867.out
+randalpha,Bio randalpha,1,9407868,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,random_alphabet,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-biology-randalpha-seed1-9407868.out
+randalpha,Bio randalpha,2,9407869,32,8,3e-5,0.7,8,Qwen/Qwen3-8B,32,64,True,across_epoch,random_alphabet,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-biology-randalpha-seed2-9407869.out

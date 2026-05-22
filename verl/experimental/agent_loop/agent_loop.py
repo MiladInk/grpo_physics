@@ -644,6 +644,9 @@ class AgentLoopWorker:
 
         images = output.multi_modal_data.get("images")
         videos = output.multi_modal_data.get("videos")
+        if not images and not videos:
+            return multi_modal_inputs
+
         # split the videos and according metadatas
         if videos is not None:
             videos, video_metadatas = zip(*videos, strict=False)
@@ -678,14 +681,26 @@ class AgentLoopWorker:
 
         image_grid_thw = multi_modal_inputs.get("image_grid_thw")
         video_grid_thw = multi_modal_inputs.get("video_grid_thw")
+        rope_kwargs = {
+            "input_ids": input_ids,
+            "image_grid_thw": image_grid_thw,
+            "video_grid_thw": video_grid_thw,
+            "attention_mask": attention_mask,
+        }
+        try:
+            import inspect
+
+            rope_signature = inspect.signature(self.processor.get_rope_index)
+            if "mm_token_type_ids" in rope_signature.parameters:
+                mm_token_type_ids = multi_modal_inputs.get("mm_token_type_ids")
+                if mm_token_type_ids is None or mm_token_type_ids.shape != input_ids.shape:
+                    mm_token_type_ids = torch.zeros_like(input_ids, dtype=torch.int)
+                rope_kwargs["mm_token_type_ids"] = mm_token_type_ids.to(input_ids.device)
+        except (TypeError, ValueError):
+            pass
 
         # Model's get_rope_index has been dynamically bind to the processor.
-        vision_position_ids, _ = self.processor.get_rope_index(
-            input_ids=input_ids,
-            image_grid_thw=image_grid_thw,
-            video_grid_thw=video_grid_thw,
-            attention_mask=attention_mask,
-        )
+        vision_position_ids, _ = self.processor.get_rope_index(**rope_kwargs)
         vision_position_ids = vision_position_ids.transpose(0, 1)  # (3, 1, seq_len) => (1, 3, seq_len)
 
         valid_mask = attention_mask[0].bool()

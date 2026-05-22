@@ -1,0 +1,34 @@
+{
+  "transform": "checkpoint_mistake_hard_subset",
+  "summary_file": "hard_filter_summary.json",
+  "source_dataset": "chemistry-uniform",
+  "output_dataset": "chemistry-uniform-hard",
+  "source_train_rows": 1890,
+  "kept_train_rows": 382,
+  "dropped_correct_rows": 1508,
+  "hard_fraction": 0.2021164021164021,
+  "gold_counts": {
+    "A": 473,
+    "D": 472,
+    "B": 472,
+    "C": 473
+  },
+  "pred_counts": {
+    "B": 462,
+    "D": 441,
+    "C": 449,
+    "A": 537,
+    "other": 1
+  },
+  "source_run_dir": "/network/scratch/a/aghajohm/ttrl_runs/GRPO-chemistry_uniform-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7",
+  "source_checkpoint": "/network/scratch/a/aghajohm/ttrl_runs/GRPO-chemistry_uniform-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7/global_step_300",
+  "source_checkpoint_step": 300,
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "seed": 0,
+    "n": 1
+  }
+}

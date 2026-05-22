@@ -383,24 +383,33 @@ class ValidationGenerationsLogger:
     def _log_generations_to_wandb(self, samples, step, wandb):
         """Log samples to wandb as a table"""
 
+        existing_data = []
+        existing_columns = []
+        if hasattr(self, "validation_table"):
+            existing_data = [list(row) for row in self.validation_table.data]
+            existing_columns = list(getattr(self.validation_table, "columns", []))
+
+        existing_width = max([len(row) for row in existing_data] + [len(existing_columns), 0])
+        existing_sample_count = max((existing_width - 1) // 3, 0)
+        sample_count = max(len(samples), existing_sample_count)
+
         # Create column names for all samples
         columns = ["step"] + sum(
-            [[f"input_{i + 1}", f"output_{i + 1}", f"score_{i + 1}"] for i in range(len(samples))], []
+            [[f"input_{i + 1}", f"output_{i + 1}", f"score_{i + 1}"] for i in range(sample_count)], []
         )
-
-        if not hasattr(self, "validation_table"):
-            # Initialize the table on first call
-            self.validation_table = wandb.Table(columns=columns)
+        table_width = len(columns)
+        existing_data = [row[:table_width] + [None] * max(table_width - len(row), 0) for row in existing_data]
 
         # Create a new table with same columns and existing data
         # Workaround for https://github.com/wandb/wandb/issues/2981#issuecomment-1997445737
-        new_table = wandb.Table(columns=columns, data=self.validation_table.data)
+        new_table = wandb.Table(columns=columns, data=existing_data)
 
         # Add new row with all data
         row_data = []
         row_data.append(step)
         for sample in samples:
             row_data.extend(sample)
+        row_data = row_data[:table_width] + [None] * max(table_width - len(row_data), 0)
 
         new_table.add_data(*row_data)
 

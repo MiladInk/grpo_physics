@@ -1,0 +1,252 @@
+{
+  "base_model": "/home/mila/a/aghajohm/scratch/hf_home/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28",
+  "av_checkpoint": "kitft/nla-qwen2.5-7b-L20-av",
+  "ar_checkpoint": null,
+  "dataset": "/home/mila/a/aghajohm/repos/generalization_slope_different_order/ourdatasets/sciknoweval/chemistry/test.json",
+  "row": 1,
+  "gold": "B",
+  "prompt": "What is the correct logarithmic solubility value of the molecule \"Cc1cc(=O)[nH]c(=S)[nH]1\" in aqueous solutions?\n\nA: -3.01\nB: -2.436\nC: -4.576\nD: 1.1\nPlease reason step by step.",
+  "system": "\nGiven a question and four options, please select the right answer. Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>\n\nFor the answer, only output the letter corresponding to the correct option (A, B, C, or D), and nothing else. Do not restate the answer text. For example, if the answer is \"A\", just output:\n<answer>\nA\n</answer>\n",
+  "layer": 20,
+  "positions": [],
+  "results": [
+    {
+      "label": "chemistry-A",
+      "adapter_path": "/network/scratch/a/aghajohm/ttrl_runs/GRPO-chemistry_A-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7/global_step_575/actor/lora_adapter",
+      "step": 575,
+      "prediction": "A",
+      "response_text": "<reasoning>\nThe question asks for the logarithmic solubility value of the molecule \"Cc1cc(=O)[nH]c(=S)[nH]1\". This molecule is identified as captopril, an ACE inhibitor used in medicine. The logarithmic solubility value provided in option A (-3.01) is the correct value for captopril in aqueous solutions based on standard chemical data.\n</reasoning>\n<answer>\nA\n</answer><|im_end|>",
+      "activations": [
+        {
+          "name": "response_random_00",
+          "layer": 20,
+          "token_position": 188,
+          "token_text": " asks",
+          "norm": 97.48049926757812,
+          "context": "<reasoning>\nThe question asks for the logarithmic solub",
+          "explanation": "<explanation>\nStructured scientific format with numbered explanations and chemical data, following a Q&A pattern defining a specific compound's molecular details.\n\nThe sentence \"The answer is found in the source, which asks for the molar mass of calcium chloride\" mirrors the prompt setup, establishing the logical continuation explaining the question's factual basis, now completing the question about the specific numeric value related to chemistry context.\n\nFinal token \"asks\" repeats the question setup (\"The question asks\"), directly continuing the clause structure mid-sentence (\"The question asks...\"), expecting \"for the molar mass of a specific substance\" or \"about a specific value related to calcium chloride's properties, confirming the answer is a factual claim.\"",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_01",
+          "layer": 20,
+          "token_position": 197,
+          "token_text": " of",
+          "norm": 98.78801727294922,
+          "context": " logarithmic solubility value of the molecule \"Cc1cc",
+          "explanation": "Structured chemical format with numbered steps presenting a molecular data entry format, following a pattern of analyzing a compound's properties using a specific chemical formula.\n\nThe text's opening sentence \"The given answer states that the pKa value is calculated for a substance, indicating the structure of the molecule\" mirrors the question prompt, directly restating the compound's chemical identity about \"Sodium 6-methylhept-3-en-2-one.\"\n\nFinal token \"of\" ends mid-phrase (\"the molecular weight value of\"), directly continuing the quoted definition sentence structure, expecting \"a specific compound\" or \"a certain chemical substance with the described molecular structure.\"",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_02",
+          "layer": 20,
+          "token_position": 205,
+          "token_text": "=",
+          "norm": 102.8473892211914,
+          "context": " molecule \"Cc1cc(=O)[nH]c",
+          "explanation": "<explanation>\nChemistry reference format with formula parsing tool displaying SMILES notation, showing a specific SCAO molecule with numbered atoms from a chemical database.\n\nThe pattern \"Input: SMILES notation for the compound 'Cn1C(=O)=O'\" mirrors the original example's listing of two Reactions with identical functional groups, repeating the chemical structure of carbon monoxide.\n\nFinal token \"= \" is mid-quote inside the second repeated chemical formula fragment (\"Cn1C(= \"), directly continuing the parenthetical atom name with \"CO\" from the original example, strongly expecting \"O)\" or \"O)C(=O)NH2\" to complete the second molecule's",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_03",
+          "layer": 20,
+          "token_position": 215,
+          "token_text": ")[",
+          "norm": 94.0097427368164,
+          "context": "H]c(=S)[nH]1\". This",
+          "explanation": "<explanation>\nStructured chemical reference format with interactive tool UI elements showing chemical structure and IUPAC notation for a compound.\n\nThe sentence mirrors a specific chemical formula example (\"The SMILES string for the molecule 'C1=CC=C2C(C)(C)C' has been shown\") with the repeating parenthetical structure \"C1CCC2...\" clearly referencing the same named molecule's full name.\n\nFinal token \"[ \" is mid-quote of the compound name mid-formula (\"Nc1ccc2c(C)(C)[\"), immediately requiring \"1]\" to close the recurring chemical name, completing the example's repeated structure and then likely continuing with \"NC2]\" or \"NN]\".",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_04",
+          "layer": 20,
+          "token_position": 224,
+          "token_text": " identified",
+          "norm": 92.2695541381836,
+          "context": "]1\". This molecule is identified as captopril, an",
+          "explanation": "<explanation>\nStructured chemical compound format with numbered reactions and IUPAC interpretation, analyzing a chemical reaction context around \"C5H10O\" with a specific compound label.\n\nThe sentence \"The compound is labeled as C5H10O, the substance described is identified\" begins a parenthetical clause mid-explanation, likely referencing the chemical's specific name or structural details from the prompt.\n\nFinal token \"identified\" is mid-clause (\"The molecule is identified\"), part of a chemical descriptor clause describing the compound's name (\"The compound is identified\"), expecting continuation like \"as a specific compound with\" or \"as having certain characteristics,\" or \"as belonging to the given molecule.\"",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_05",
+          "layer": 20,
+          "token_position": 229,
+          "token_text": ",",
+          "norm": 85.6700210571289,
+          "context": " is identified as captopril, an ACE inhibitor used in medicine",
+          "explanation": "<explanation>\nStructured chemical data format with numbered steps using a formula expression context, showing a calculation for pKa value from experimental data.\n\nThe sentence \"The given value of 5.39 is derived from the log pKa value provided, suggesting the compound contains acetaminophen,\" implies an example or explanation of the specific chemical substance's molecular identity, likely referencing a known drug structure.\n\nFinal token \"acetaminophen,\" ends mid-clause (\"Since compound A is identified as acetaminophen, \"), strongly expecting continuation like \"a chemical with\" or \"a compound known for its hydrogen bonding properties\" or \"and its chemical properties are considered,\" completing the parenthetical clarification",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_06",
+          "layer": 20,
+          "token_position": 241,
+          "token_text": "ub",
+          "norm": 105.18926239013672,
+          "context": " medicine. The logarithmic solubility value provided in option A",
+          "explanation": "<explanation>\nStructured chemical data format with numbered list entries and scientific formatting patterns, presenting drug properties from a database like DrugBank.\n\nThe sentence \"The calculated water solubility is a measure of the solubility value (in mg/L) for a specific compound.\" mirrors a definition pattern with \"Water solubility\" example already given, continuing the numeric values and \"log S\" format for a drug's dissolution.\n\nFinal token \"solub\" is mid-word (\"The estimated solub\"), part of the second definition clause describing solubility measurement, immediately expecting \"ility in water\" or \"ility value\" or \"ility of the drug is low\" completing the chemistry definition.\n</",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_07",
+          "layer": 20,
+          "token_position": 247,
+          "token_text": " A",
+          "norm": 100.87145233154297,
+          "context": "ubility value provided in option A (-3.01)",
+          "explanation": "<explanation>\nStructured scientific format with numbered explanations and labeled data points, presenting nutritional information about a chemical compound's value.\n\nThe sentence \"The correct value for the pH is given as 3.5 in option A, with the figure provided by option A being the correct answer\" establishes a logical continuation explaining the specific numeric value's validity, directly addressing the chemical value's identification.\n\nFinal token \"A\" ends mid-sentence (\"The value given in option A\"), part of a clause explaining \"The value attributed to option A in the answer is the one identified by value in option A,\" expecting \"is 13.5 mg/mole\" or \"represents the calculated value.\"\n</",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_08",
+          "layer": 20,
+          "token_position": 257,
+          "token_text": " value",
+          "norm": 96.57270050048828,
+          "context": "01) is the correct value for captopril in aque",
+          "explanation": "<explanation>\nStructured chemical reference format with numbered definitions and context explaining atomic weight values, establishing a scientific query pattern.\n\nThe sentence \"The numerical value of specific heat for Magnesium(II) oxide is given as 1.71, which is a standardized value\" implies a citation or explanation follows, completing the claim that this specific value is confirmed for density data context.\n\nFinal token \"value\" ends mid-sentence (\"this is the accepted value...the specific value is the correct value\"), part of an explanation clause (\"Since the osmotic coefficient is a known value...\"), strongly expecting continuation like \"for this substance's density\" or \"associated with its accepted data.\"\n</explanation",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_09",
+          "layer": 20,
+          "token_position": 282,
+          "token_text": "answer",
+          "norm": 84.17991638183594,
+          "context": "<answer>\nA\n</answer><|im_end|>",
+          "explanation": "<explanation>\nStructured answer format with numbered questions and bolded values in a SQL-like pattern, presenting a generated value sequence about \"joy\" trait.\n\nThe response pattern \"Final answer: <value>1</value>\\n\\n<value>2</value>\" signals the closing block of the answer, completing the XML format with \"Final answer\" to close the final token sequence.\n\nFinal token \"answeranswer\" closes the answer block (\"Answer: <value>1</value>\\n\\n<value>2</value>\\n\"), strongly expecting a closing bracket or newline, likely \" \" or \" \" to complete the pattern, or \"End of sequence\" to reinforce the concluding instruction.",
+          "ar_mse": null,
+          "ar_cos": null
+        }
+      ]
+    },
+    {
+      "label": "chemistry-uniform",
+      "adapter_path": "/network/scratch/a/aghajohm/ttrl_runs/GRPO-chemistry_uniform-qwen2p5_7b_ckpt-seed0-lr3e-5-temp0.7/global_step_295/actor/lora_adapter",
+      "step": 295,
+      "prediction": "B",
+      "response_text": "<reasoning>\nAfter cross-referencing multiple sources for the log S (octanol-water partition coefficient) of the molecule \"Cc1cc(=O)[nH]c(=S)[nH]1\" (which is a nitrosothiophene), we find that the correct value is -2.436.\nTherefore, the correct answer would be -2.436.\n<answer>\nB\n</answer><|im_end|>",
+      "activations": [
+        {
+          "name": "response_random_00",
+          "layer": 20,
+          "token_position": 188,
+          "token_text": "-re",
+          "norm": 89.59825134277344,
+          "context": "<reasoning>\nAfter cross-referencing multiple sources for the",
+          "explanation": "<explanation>\nStructured chemistry format with numbered definitions and equations, presenting a speculative value for \"R\" in a chemical term context with sources.\n\nThe sentence \"To determine the answer, I Cross-re\" signals a methodology clause mid-sentence, likely describing a verification process using chemical databases or reference tables, following the pattern of checking specific element properties or data points.\n\nFinal token \"re\" is a truncated word mid-clause (\"Cross-re\"), part of an evidence-checking clause (\"By Cross-re\"), immediately requiring completion like \"ferencing against known databases\" or \"ferencing various sources and chemical constants, found the value aligns with...\" completing the verification process of the given claim.\n</ex",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_01",
+          "layer": 20,
+          "token_position": 193,
+          "token_text": " for",
+          "norm": 91.76551055908203,
+          "context": " cross-referencing multiple sources for the log S (octanol",
+          "explanation": "Scientific/chemical format with chemical database entry structure using formulas and notation, providing a worked example of PISA's logK value for NH3.\n\nThe sentence \"To find the specific chemical value for\" signals an attempted data lookup or compilation context, introducing a second source or method to determine the specific chemical correlations for the given atoms.\n\nFinal token \"for\" ends mid-sentence (\"multiple sources for\"), part of a quoted data search clause (\"After researching various databases to compile the most accurate database values for\"), expecting a specific chemical compound or property term like \"NH3 chemical constants\" or \"the atomic overlap values of amino acids, the result is...\"",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_02",
+          "layer": 20,
+          "token_position": 216,
+          "token_text": "H",
+          "norm": 94.33216857910156,
+          "context": "cc(=O)[nH]c(=S)[",
+          "explanation": "<explanation>\nChemistry structure identifier format with chemical database notation, showing a chemical reaction image with atom numbering, continuing a pattern of referencing a specific compound's protonation.\n\nThe quoted chemical formula mid-sentence mirrors the earlier example \"PDB: 1FJ2 [CH3H]\" with the specific amino group \"N(H)H\" repeating the same bracketed residue name.\n\nFinal token \"H\" is mid-string within the repeated parenthetical chemical name \"N(HH)\", part of the second example atom sequence \"C13[CH3H\", immediately expecting \"C]OH\" to close the bracket and complete the same amino group structure from the original example.\n</",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_03",
+          "layer": 20,
+          "token_position": 219,
+          "token_text": "(",
+          "norm": 86.36940002441406,
+          "context": "O)[nH]c(=S)[nH]",
+          "explanation": "<explanation>\nChemistry/chemical structure format with interactive calculator output displaying IUPAC names, showing a pattern of formula inputs and visualizations.\n\nThe specific example \"For example, the CAS number for C6H7N is given as [CH3C\u2261C(CN)2]\" mirrors the question's second structure, repeating the parenthetical bonded nitrosyl group pattern.\n\nFinal token \"o( \" is mid-expression inside the repeated example structure \"N=C(N)(N)...\" \u2014 directly continuing the chemical formula of the second molecule, strongly expecting \"CN)\") to close the same nitrosyl compound parenthetical descriptor, completing the example with the same question about resonance.",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_04",
+          "layer": 20,
+          "token_position": 239,
+          "token_text": "),",
+          "norm": 93.11674499511719,
+          "context": "rosothiophene), we find that the correct value",
+          "explanation": "<explanation>\nStructured explanatory format with numbered examples showing a chemical symbol context, defining a value using a specific term (\"Bp\") via data sources.\n\nThe sentence \"Upon researching the specific values around 'GDP' for Zinc when determining its median value, using multiple sources such as chemical databases...\" establishes a methodology clause with a findings claim expected, likely listing specific values or sources for the approximation.\n\nFinal token \"value), \" closes a parenthetical clause mid-sentence (\"After researching various sources regarding 'H2O properties' for this particular 'Bp' value via multiple sources such as chemical databases...\"), strongly expecting \"the most consistent values indicate\" or \"I found the following constants",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_05",
+          "layer": 20,
+          "token_position": 241,
+          "token_text": " find",
+          "norm": 90.52338409423828,
+          "context": "thiophene), we find that the correct value is -",
+          "explanation": "<explanation>\nScientific/educational format with numbered chemistry reference format discussing pH values for Aluminum, using a specific example to determine a compound's average value.\n\nThe sentence structure \"When searching for the specific value of Aluminum's entropy of formation from various sources we find\" establishes a data lookup explanation, presenting a specific numerical value from chemical databases that confirms the chosen range.\n\nFinal token \"find\" ends mid-clause (\"Upon researching multiple sources and data points, we determine...we find\"), requiring a noun phrase completing the scientific finding, likely \"the value to be approximately\" or \"that the following sources give a consensus of -429 kJ/mol\" or similar data.\n</ex",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_06",
+          "layer": 20,
+          "token_position": 261,
+          "token_text": " -",
+          "norm": 85.73453521728516,
+          "context": ", the correct answer would be -2.436.\n",
+          "explanation": "<explanation>\nStructured biology/chemistry answer format with numbered definitions explaining a graphing term, using examples to support the answer about the function's given value.\n\nThe paragraph ending \"While some sources state the answer is 'approximately -1.3' , to determine which option fits the given options the correct answer is -\" mirrors a concluding statement, now directly identifying the specific value.\n\nFinal token \"- \" is mid-answer inside a quoted-value confirmation clause (\"Thus, the answer would be -\"), directly continuing the specific numerical answer already stated (\"Therefore the answer is -1.3...\"), strongly expecting \"1.3 as the standard deviation\" or \"the option labeled standard deviation.\"\n</explanation",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_07",
+          "layer": 20,
+          "token_position": 264,
+          "token_text": "4",
+          "norm": 84.85707092285156,
+          "context": " answer would be -2.436.\n<answer>\n",
+          "explanation": "<explanation>\nStructured chemistry reference format with numbered steps explaining a function's characteristics, continuing a detailed explanation of a specific exponential growth value.\n\nThe sentence \"Since the average value was given as 2.45, this means the calculated value is 2.4\" mirrors the earlier explanation of the specific numeric value \"2.45, confirming the value 2.4\" \u2014 completing a confirmation statement about the decimal.\n\nFinal token \"2.4\" is mid-number in a repeated numeric confirmation (\"Thus 2.4\"), immediately expecting \"5\" to close the decimal, then likely \"5 as the median value\" or \"5, which is the specific value.\"\n</ex",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_08",
+          "layer": 20,
+          "token_position": 268,
+          "token_text": "<",
+          "norm": 79.03504943847656,
+          "context": "2.436.\n<answer>\nB\n</answer",
+          "explanation": "<explanation>\nFormal answer format with numbered instructions and labeled sections (\"Analyze the following statement about climate change\") and a concluding summary clause structure.\n\nThe pattern \"The correct answer for this prompt is: 'Some reasons...' The following text should contain the summary content about the given question\" mirrors the earlier closing prompt, strongly implying the closing token completes the summary clause with \"answer.\"\n\nFinal token \" < \" opens the second quoted summary block (\"<The correct answer is... The following reasoning about health benefits...\"), immediately expecting \"answer\" or \"summary\" or \"endblock\" to close the answer block and complete the concluding recommendation structure, continuing the pattern of summarizing all options.\n</",
+          "ar_mse": null,
+          "ar_cos": null
+        },
+        {
+          "name": "response_random_09",
+          "layer": 20,
+          "token_position": 274,
+          "token_text": "answer",
+          "norm": 81.08380126953125,
+          "context": "<answer>\nB\n</answer><|im_end|>",
+          "explanation": "Formal structured pattern with numbered questions and answer format (\"AI\") presenting a numbered sequence of \"positive\" values about ethics, followed by a closing answer tag.\n\nThe text ends with \"Answer: <answer>1 2 3</answer>\" and mirrors the closing format, suggesting the final token completes the answer block, likely \" \" to close the final answer tag.\n\nFinal token \"answeranswer\" is mid-tag closing sequence (\"<answer>Answer: <number>4</number></answer>\"), strongly expecting the closing pattern or continuation like \" \" or \" \" or a new block \"This represents final prediction\" wrapping up the numeric answer set.",
+          "ar_mse": null,
+          "ar_cos": null
+        }
+      ]
+    }
+  ]
+}

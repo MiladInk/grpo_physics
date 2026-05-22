@@ -1,0 +1,435 @@
+family,seed,job_id,step,sampled_mean4
+AO warm-start -> reasoning,0,9530793,35,0.678125
+AO warm-start -> reasoning,0,9530793,40,0.68125
+AO warm-start -> reasoning,0,9530793,45,0.715625
+AO warm-start -> reasoning,0,9530793,50,0.70625
+AO warm-start -> reasoning,0,9530793,55,0.71875
+AO warm-start -> reasoning,0,9530793,60,0.7125
+AO warm-start -> reasoning,0,9530793,65,0.721875
+AO warm-start -> reasoning,0,9530793,70,0.728125
+AO warm-start -> reasoning,0,9530793,75,0.715625
+AO warm-start -> reasoning,0,9530793,80,0.703125
+AO warm-start -> reasoning,0,9530793,85,0.728125
+AO warm-start -> reasoning,0,9530793,90,0.715625
+AO warm-start -> reasoning,0,9530793,95,0.721875
+AO warm-start -> reasoning,0,9530793,100,0.725
+AO warm-start -> reasoning,0,9530793,105,0.73125
+AO warm-start -> reasoning,0,9530793,110,0.7125
+AO warm-start -> reasoning,0,9530793,115,0.7125
+AO warm-start -> reasoning,0,9530793,120,0.73125
+AO warm-start -> reasoning,0,9530793,125,0.734375
+AO warm-start -> reasoning,0,9530793,130,0.73125
+AO warm-start -> reasoning,0,9530793,135,0.721875
+AO warm-start -> reasoning,0,9530793,140,0.734375
+AO warm-start -> reasoning,0,9530793,145,0.73125
+AO warm-start -> reasoning,0,9530793,150,0.71875
+AO warm-start -> reasoning,0,9530793,155,0.728125
+AO warm-start -> reasoning,0,9530793,160,0.721875
+AO warm-start -> reasoning,0,9530793,165,0.73125
+AO warm-start -> reasoning,0,9530793,170,0.721875
+AO warm-start -> reasoning,0,9530793,175,0.728125
+AO warm-start -> reasoning,0,9530793,180,0.703125
+AO warm-start -> reasoning,0,9530793,185,0.7125
+AO warm-start -> reasoning,0,9530793,190,0.709375
+AO warm-start -> reasoning,0,9530793,195,0.696875
+AO warm-start -> reasoning,0,9530793,200,0.728125
+AO warm-start -> reasoning,0,9530793,205,0.721875
+AO warm-start -> reasoning,0,9530793,210,0.703125
+AO warm-start -> reasoning,0,9530793,215,0.725
+AO warm-start -> reasoning,0,9530793,220,0.70625
+AO warm-start -> reasoning,0,9530793,225,0.7
+AO warm-start -> reasoning,0,9530793,230,0.71875
+AO warm-start -> reasoning,0,9530793,235,0.721875
+AO warm-start -> reasoning,0,9530793,240,0.721875
+AO warm-start -> reasoning,0,9530793,245,0.709375
+AO warm-start -> reasoning,0,9530793,250,0.684375
+AO warm-start -> reasoning,0,9530793,255,0.684375
+AO warm-start -> reasoning,0,9530793,260,0.684375
+AO warm-start -> reasoning,0,9530793,265,0.684375
+AO warm-start -> reasoning,0,9530793,270,0.69375
+AO warm-start -> reasoning,0,9530793,275,0.690625
+AO warm-start -> reasoning,0,9530793,280,0.671875
+AO warm-start -> reasoning,0,9530793,285,0.68125
+AO warm-start -> reasoning,0,9530793,315,0.671875
+AO warm-start -> reasoning,0,9530793,320,0.690625
+AO warm-start -> reasoning,0,9530793,325,0.66875
+AO warm-start -> reasoning,0,9530793,330,0.678125
+AO warm-start -> reasoning,0,9530793,335,0.703125
+AO warm-start -> reasoning,0,9530793,340,0.690625
+AO warm-start -> reasoning,0,9530793,345,0.703125
+AO warm-start -> reasoning,0,9530793,350,0.709375
+AO warm-start -> reasoning,0,9530793,355,0.71875
+AO warm-start -> reasoning,0,9530793,360,0.715625
+AO warm-start -> reasoning,0,9530793,365,0.725
+AO warm-start -> reasoning,0,9530793,370,0.715625
+AO warm-start -> reasoning,0,9530793,375,0.721875
+AO warm-start -> reasoning,0,9530793,380,0.703125
+AO warm-start -> reasoning,0,9530793,385,0.70625
+AO warm-start -> reasoning,0,9530793,390,0.725
+AO warm-start -> reasoning,0,9530793,395,0.734375
+AO warm-start -> reasoning,0,9530793,400,0.740625
+AO warm-start -> reasoning,0,9530793,405,0.728125
+AO warm-start -> reasoning,0,9530793,410,0.7125
+AO warm-start -> reasoning,0,9530793,415,0.75
+AO warm-start -> reasoning,0,9530793,420,0.728125
+AO warm-start -> reasoning,0,9530793,425,0.7125
+AO warm-start -> reasoning,0,9530793,430,0.7375
+AO warm-start -> reasoning,0,9530793,435,0.70625
+AO warm-start -> reasoning,0,9530793,440,0.70625
+AO warm-start -> reasoning,0,9530793,445,0.715625
+AO warm-start -> reasoning,0,9530793,450,0.70625
+AO warm-start -> reasoning,0,9530793,455,0.703125
+AO warm-start -> reasoning,0,9530793,460,0.725
+AO warm-start -> reasoning,0,9530793,465,0.73125
+AO warm-start -> reasoning,0,9530793,470,0.728125
+AO warm-start -> reasoning,0,9530793,475,0.7
+AO warm-start -> reasoning,0,9530793,480,0.68125
+AO warm-start -> reasoning,0,9530793,485,0.709375
+AO warm-start -> reasoning,0,9530793,490,0.703125
+AO warm-start -> reasoning,0,9530793,495,0.721875
+AO warm-start -> reasoning,0,9530793,500,0.715625
+AO warm-start -> reasoning,0,9530793,505,0.725
+AO warm-start -> reasoning,0,9530793,510,0.696875
+AO warm-start -> reasoning,0,9530793,515,0.73125
+AO warm-start -> reasoning,0,9530793,520,0.721875
+AO warm-start -> reasoning,0,9530793,525,0.73125
+AO warm-start -> reasoning,0,9530793,530,0.721875
+AO warm-start -> reasoning,0,9530793,535,0.721875
+AO warm-start -> reasoning,0,9530793,540,0.721875
+AO warm-start -> reasoning,0,9530793,545,0.725
+AO warm-start -> reasoning,0,9530793,550,0.740625
+AO warm-start -> reasoning,0,9530793,555,0.721875
+AO warm-start -> reasoning,0,9530793,560,0.725
+AO warm-start -> reasoning,1,9530794,45,0.715625
+AO warm-start -> reasoning,1,9530794,50,0.6875
+AO warm-start -> reasoning,1,9530794,55,0.675
+AO warm-start -> reasoning,1,9530794,60,0.6875
+AO warm-start -> reasoning,1,9530794,65,0.6875
+AO warm-start -> reasoning,1,9530794,70,0.678125
+AO warm-start -> reasoning,1,9530794,75,0.728125
+AO warm-start -> reasoning,1,9530794,80,0.696875
+AO warm-start -> reasoning,1,9530794,85,0.709375
+AO warm-start -> reasoning,1,9530794,90,0.703125
+AO warm-start -> reasoning,1,9530794,95,0.69375
+AO warm-start -> reasoning,1,9530794,100,0.709375
+AO warm-start -> reasoning,1,9530794,105,0.70625
+AO warm-start -> reasoning,1,9530794,110,0.71875
+AO warm-start -> reasoning,1,9530794,115,0.709375
+AO warm-start -> reasoning,1,9530794,120,0.684375
+AO warm-start -> reasoning,1,9530794,125,0.68125
+AO warm-start -> reasoning,1,9530794,130,0.7
+AO warm-start -> reasoning,1,9530794,135,0.7125
+AO warm-start -> reasoning,1,9530794,140,0.721875
+AO warm-start -> reasoning,1,9530794,145,0.715625
+AO warm-start -> reasoning,1,9530794,150,0.709375
+AO warm-start -> reasoning,1,9530794,155,0.70625
+AO warm-start -> reasoning,1,9530794,160,0.696875
+AO warm-start -> reasoning,1,9530794,165,0.6625
+AO warm-start -> reasoning,1,9530794,170,0.70625
+AO warm-start -> reasoning,1,9530794,175,0.684375
+AO warm-start -> reasoning,1,9530794,180,0.684375
+AO warm-start -> reasoning,1,9530794,185,0.70625
+AO warm-start -> reasoning,1,9530794,190,0.690625
+AO warm-start -> reasoning,1,9530794,195,0.696875
+AO warm-start -> reasoning,1,9530794,200,0.7
+AO warm-start -> reasoning,1,9530794,205,0.671875
+AO warm-start -> reasoning,1,9530794,210,0.6875
+AO warm-start -> reasoning,1,9530794,215,0.665625
+AO warm-start -> reasoning,1,9530794,220,0.6375
+AO warm-start -> reasoning,1,9530794,225,0.684375
+AO warm-start -> reasoning,1,9530794,230,0.6625
+AO warm-start -> reasoning,1,9530794,235,0.675
+AO warm-start -> reasoning,1,9530794,240,0.69375
+AO warm-start -> reasoning,1,9530794,245,0.684375
+AO warm-start -> reasoning,1,9530794,250,0.696875
+AO warm-start -> reasoning,1,9530794,255,0.690625
+AO warm-start -> reasoning,1,9530794,260,0.709375
+AO warm-start -> reasoning,1,9530794,265,0.678125
+AO warm-start -> reasoning,1,9530794,270,0.690625
+AO warm-start -> reasoning,1,9530794,275,0.703125
+AO warm-start -> reasoning,1,9530794,280,0.678125
+AO warm-start -> reasoning,1,9530794,285,0.68125
+AO warm-start -> reasoning,1,9530794,290,0.684375
+AO warm-start -> reasoning,1,9530794,295,0.69375
+AO warm-start -> reasoning,1,9530794,300,0.7
+AO warm-start -> reasoning,1,9530794,305,0.696875
+AO warm-start -> reasoning,1,9530794,310,0.68125
+AO warm-start -> reasoning,1,9530794,315,0.6875
+AO warm-start -> reasoning,1,9530794,320,0.7
+AO warm-start -> reasoning,1,9530794,325,0.671875
+AO warm-start -> reasoning,1,9530794,330,0.678125
+AO warm-start -> reasoning,1,9530794,335,0.684375
+AO warm-start -> reasoning,1,9530794,340,0.68125
+AO warm-start -> reasoning,1,9530794,345,0.684375
+AO warm-start -> reasoning,1,9530794,350,0.65625
+AO warm-start -> reasoning,1,9530794,355,0.665625
+AO warm-start -> reasoning,1,9530794,360,0.675
+AO warm-start -> reasoning,1,9530794,365,0.68125
+AO warm-start -> reasoning,1,9530794,370,0.671875
+AO warm-start -> reasoning,1,9530794,375,0.7
+AO warm-start -> reasoning,1,9530794,380,0.66875
+AO warm-start -> reasoning,1,9530794,385,0.684375
+AO warm-start -> reasoning,1,9530794,390,0.7
+AO warm-start -> reasoning,1,9530794,395,0.6875
+AO warm-start -> reasoning,1,9530794,400,0.684375
+AO warm-start -> reasoning,1,9530794,405,0.709375
+AO warm-start -> reasoning,1,9530794,410,0.7125
+AO warm-start -> reasoning,1,9530794,415,0.69375
+AO warm-start -> reasoning,1,9530794,420,0.7
+AO warm-start -> reasoning,1,9530794,425,0.696875
+AO warm-start -> reasoning,1,9530794,430,0.7125
+AO warm-start -> reasoning,1,9530794,435,0.675
+AO warm-start -> reasoning,1,9530794,440,0.684375
+AO warm-start -> reasoning,1,9530794,445,0.703125
+AO warm-start -> reasoning,1,9530794,450,0.69375
+AO warm-start -> reasoning,1,9530794,455,0.69375
+AO warm-start -> reasoning,1,9530794,460,0.68125
+AO warm-start -> reasoning,1,9530794,465,0.696875
+AO warm-start -> reasoning,1,9530794,470,0.721875
+AO warm-start -> reasoning,1,9530794,475,0.703125
+AO warm-start -> reasoning,1,9530794,480,0.715625
+AO warm-start -> reasoning,1,9530794,485,0.709375
+AO warm-start -> reasoning,1,9530794,490,0.715625
+AO warm-start -> reasoning,1,9530794,495,0.7125
+AO warm-start -> reasoning,1,9530794,500,0.715625
+AO warm-start -> reasoning,1,9530794,505,0.728125
+AO warm-start -> reasoning,1,9530794,510,0.690625
+AO warm-start -> reasoning,1,9530794,515,0.7125
+AO warm-start -> reasoning,1,9530794,520,0.709375
+AO warm-start -> reasoning,1,9530794,525,0.703125
+AO warm-start -> reasoning,1,9530794,530,0.71875
+AO warm-start -> reasoning,1,9530794,535,0.703125
+AO warm-start -> reasoning,1,9530794,540,0.703125
+AO warm-start -> reasoning,1,9530794,545,0.70625
+AO warm-start -> reasoning,1,9530794,550,0.73125
+AO warm-start -> reasoning,1,9530794,555,0.71875
+AO warm-start -> reasoning,1,9530794,560,0.7125
+AO warm-start -> reasoning,1,9530794,565,0.7125
+AO warm-start -> reasoning,1,9530794,570,0.690625
+AO warm-start -> reasoning,1,9530794,575,0.684375
+AO warm-start -> reasoning,1,9530794,580,0.6875
+AO warm-start -> reasoning,1,9530794,585,0.709375
+AO warm-start -> reasoning,1,9530794,590,0.7
+AO warm-start -> reasoning,1,9530794,595,0.709375
+AO warm-start -> reasoning,1,9530794,600,0.7
+AO warm-start -> reasoning,1,9530794,605,0.70625
+AO warm-start -> reasoning,1,9530794,610,0.709375
+AO warm-start -> reasoning,1,9530794,615,0.68125
+AO warm-start -> reasoning,1,9530794,620,0.675
+AO warm-start -> reasoning,1,9530794,625,0.696875
+AO warm-start -> reasoning,1,9530794,630,0.71875
+AO warm-start -> reasoning,1,9530794,635,0.709375
+AO warm-start -> reasoning,1,9530794,640,0.7
+AO warm-start -> reasoning,1,9530794,645,0.696875
+AO warm-start -> reasoning,1,9530794,650,0.678125
+AO warm-start -> reasoning,2,9530795,5,0.7125
+AO warm-start -> reasoning,2,9530795,10,0.675
+AO warm-start -> reasoning,2,9530795,15,0.6875
+AO warm-start -> reasoning,2,9530795,20,0.7
+AO warm-start -> reasoning,2,9530795,25,0.690625
+AO warm-start -> reasoning,2,9530795,30,0.7
+AO warm-start -> reasoning,2,9530795,35,0.721875
+AO warm-start -> reasoning,2,9530795,40,0.70625
+AO warm-start -> reasoning,2,9530795,45,0.709375
+AO warm-start -> reasoning,2,9530795,50,0.728125
+AO warm-start -> reasoning,2,9530795,55,0.709375
+AO warm-start -> reasoning,2,9530795,60,0.725
+AO warm-start -> reasoning,2,9530795,65,0.725
+AO warm-start -> reasoning,2,9530795,70,0.7125
+AO warm-start -> reasoning,2,9530795,75,0.70625
+AO warm-start -> reasoning,2,9530795,80,0.734375
+AO warm-start -> reasoning,2,9530795,85,0.771875
+AO warm-start -> reasoning,2,9530795,90,0.74375
+AO warm-start -> reasoning,2,9530795,95,0.725
+AO warm-start -> reasoning,2,9530795,100,0.75625
+AO warm-start -> reasoning,2,9530795,105,0.734375
+AO warm-start -> reasoning,2,9530795,110,0.765625
+AO warm-start -> reasoning,2,9530795,115,0.765625
+AO warm-start -> reasoning,2,9530795,120,0.75625
+AO warm-start -> reasoning,2,9530795,125,0.75625
+AO warm-start -> reasoning,2,9530795,130,0.784375
+AO warm-start -> reasoning,2,9530795,135,0.76875
+AO warm-start -> reasoning,2,9530795,140,0.778125
+AO warm-start -> reasoning,2,9530795,145,0.7875
+AO warm-start -> reasoning,2,9530795,150,0.79375
+AO warm-start -> reasoning,2,9530795,155,0.7875
+AO warm-start -> reasoning,2,9530795,160,0.803125
+AO warm-start -> reasoning,2,9530795,165,0.840625
+AO warm-start -> reasoning,2,9530795,170,0.796875
+AO warm-start -> reasoning,2,9530795,175,0.784375
+AO warm-start -> reasoning,2,9530795,180,0.784375
+AO warm-start -> reasoning,2,9530795,185,0.8
+AO warm-start -> reasoning,2,9530795,190,0.80625
+AO warm-start -> reasoning,2,9530795,195,0.803125
+AO warm-start -> reasoning,2,9530795,200,0.803125
+AO warm-start -> reasoning,2,9530795,205,0.803125
+AO warm-start -> reasoning,2,9530795,210,0.81875
+AO warm-start -> reasoning,2,9530795,230,0.78125
+AO warm-start -> reasoning,2,9530795,235,0.828125
+AO warm-start -> reasoning,2,9530795,240,0.80625
+AO warm-start -> reasoning,2,9530795,245,0.81875
+AO warm-start -> reasoning,2,9530795,250,0.771875
+AO warm-start -> reasoning,2,9530795,255,0.75625
+AO warm-start -> reasoning,2,9530795,260,0.790625
+AO warm-start -> reasoning,2,9530795,265,0.8
+AO warm-start -> reasoning,2,9530795,270,0.7875
+AO warm-start -> reasoning,2,9530795,275,0.796875
+AO warm-start -> reasoning,2,9530795,280,0.7875
+AO warm-start -> reasoning,2,9530795,285,0.7625
+AO warm-start -> reasoning,2,9530795,290,0.784375
+AO warm-start -> reasoning,2,9530795,295,0.76875
+AO warm-start -> reasoning,2,9530795,300,0.803125
+AO warm-start -> reasoning,2,9530795,305,0.78125
+AO warm-start -> reasoning,2,9530795,310,0.809375
+AO warm-start -> reasoning,2,9530795,315,0.796875
+AO warm-start -> reasoning,2,9530795,320,0.809375
+AO warm-start -> reasoning,2,9530795,325,0.784375
+Vanilla physics GRPO,0,9244861,5,0.609375
+Vanilla physics GRPO,0,9244861,10,0.5875
+Vanilla physics GRPO,0,9244861,15,0.603125
+Vanilla physics GRPO,0,9244861,20,0.61875
+Vanilla physics GRPO,0,9244861,25,0.596875
+Vanilla physics GRPO,0,9244861,30,0.628125
+Vanilla physics GRPO,0,9244861,35,0.615625
+Vanilla physics GRPO,0,9244861,40,0.60625
+Vanilla physics GRPO,0,9244861,65,0.71875
+Vanilla physics GRPO,0,9244861,70,0.73125
+Vanilla physics GRPO,0,9244861,75,0.715625
+Vanilla physics GRPO,0,9244861,80,0.740625
+Vanilla physics GRPO,0,9244861,85,0.721875
+Vanilla physics GRPO,0,9244861,90,0.75
+Vanilla physics GRPO,0,9244861,95,0.715625
+Vanilla physics GRPO,0,9244861,100,0.728125
+Vanilla physics GRPO,0,9244861,105,0.759375
+Vanilla physics GRPO,0,9244861,110,0.73125
+Vanilla physics GRPO,0,9244861,115,0.740625
+Vanilla physics GRPO,0,9244861,120,0.709375
+Vanilla physics GRPO,0,9244861,125,0.721875
+Vanilla physics GRPO,0,9244861,130,0.690625
+Vanilla physics GRPO,0,9244861,135,0.7375
+Vanilla physics GRPO,0,9244861,140,0.725
+Vanilla physics GRPO,0,9244861,145,0.753125
+Vanilla physics GRPO,0,9244861,150,0.759375
+Vanilla physics GRPO,0,9244861,155,0.696875
+Vanilla physics GRPO,0,9244861,160,0.709375
+Vanilla physics GRPO,0,9244861,165,0.759375
+Vanilla physics GRPO,0,9244861,170,0.725
+Vanilla physics GRPO,0,9244861,175,0.721875
+Vanilla physics GRPO,0,9244861,180,0.75625
+Vanilla physics GRPO,0,9244861,185,0.740625
+Vanilla physics GRPO,0,9244861,190,0.746875
+Vanilla physics GRPO,0,9244861,195,0.7625
+Vanilla physics GRPO,0,9244861,200,0.784375
+Vanilla physics GRPO,0,9244861,205,0.75625
+Vanilla physics GRPO,0,9244861,210,0.79375
+Vanilla physics GRPO,0,9244861,215,0.75625
+Vanilla physics GRPO,0,9244861,220,0.784375
+Vanilla physics GRPO,0,9244861,225,0.75625
+Vanilla physics GRPO,0,9244861,230,0.80625
+Vanilla physics GRPO,0,9244861,235,0.790625
+Vanilla physics GRPO,0,9244861,240,0.7875
+Vanilla physics GRPO,0,9244861,300,0.796875
+Vanilla physics GRPO,0,9244861,305,0.75
+Vanilla physics GRPO,0,9244861,310,0.8
+Vanilla physics GRPO,0,9244861,315,0.759375
+Vanilla physics GRPO,0,9244861,320,0.725
+Vanilla physics GRPO,0,9244861,325,0.765625
+Vanilla physics GRPO,0,9244861,330,0.775
+Vanilla physics GRPO,0,9244861,335,0.784375
+Vanilla physics GRPO,0,9244861,340,0.771875
+Vanilla physics GRPO,0,9244861,345,0.75625
+Vanilla physics GRPO,0,9244861,350,0.75625
+Vanilla physics GRPO,0,9244861,355,0.6375
+Vanilla physics GRPO,1,9244862,25,0.625
+Vanilla physics GRPO,1,9244862,30,0.634375
+Vanilla physics GRPO,1,9244862,35,0.66875
+Vanilla physics GRPO,1,9244862,40,0.628125
+Vanilla physics GRPO,1,9244862,45,0.625
+Vanilla physics GRPO,1,9244862,50,0.63125
+Vanilla physics GRPO,1,9244862,55,0.65
+Vanilla physics GRPO,1,9244862,60,0.6375
+Vanilla physics GRPO,1,9244862,115,0.753125
+Vanilla physics GRPO,1,9244862,120,0.74375
+Vanilla physics GRPO,1,9244862,125,0.721875
+Vanilla physics GRPO,1,9244862,130,0.73125
+Vanilla physics GRPO,1,9244862,135,0.709375
+Vanilla physics GRPO,1,9244862,140,0.7
+Vanilla physics GRPO,1,9244862,145,0.7125
+Vanilla physics GRPO,1,9244862,150,0.75625
+Vanilla physics GRPO,1,9244862,185,0.709375
+Vanilla physics GRPO,1,9244862,190,0.73125
+Vanilla physics GRPO,1,9244862,195,0.746875
+Vanilla physics GRPO,1,9244862,200,0.746875
+Vanilla physics GRPO,1,9244862,205,0.7375
+Vanilla physics GRPO,1,9244862,210,0.7375
+Vanilla physics GRPO,1,9244862,215,0.728125
+Vanilla physics GRPO,1,9244862,220,0.75625
+Vanilla physics GRPO,1,9244862,260,0.746875
+Vanilla physics GRPO,1,9244862,265,0.7375
+Vanilla physics GRPO,1,9244862,270,0.75625
+Vanilla physics GRPO,1,9244862,275,0.771875
+Vanilla physics GRPO,1,9244862,280,0.765625
+Vanilla physics GRPO,1,9244862,285,0.74375
+Vanilla physics GRPO,1,9244862,290,0.759375
+Vanilla physics GRPO,1,9244862,295,0.75
+Vanilla physics GRPO,1,9244862,305,0.74375
+Vanilla physics GRPO,1,9244862,310,0.784375
+Vanilla physics GRPO,1,9244862,315,0.775
+Vanilla physics GRPO,1,9244862,320,0.765625
+Vanilla physics GRPO,1,9244862,325,0.775
+Vanilla physics GRPO,1,9244862,330,0.778125
+Vanilla physics GRPO,1,9244862,335,0.721875
+Vanilla physics GRPO,1,9244862,340,0.765625
+Vanilla physics GRPO,2,9244863,15,0.584375
+Vanilla physics GRPO,2,9244863,20,0.6125
+Vanilla physics GRPO,2,9244863,25,0.625
+Vanilla physics GRPO,2,9244863,30,0.625
+Vanilla physics GRPO,2,9244863,35,0.665625
+Vanilla physics GRPO,2,9244863,40,0.65
+Vanilla physics GRPO,2,9244863,45,0.634375
+Vanilla physics GRPO,2,9244863,50,0.675
+Vanilla physics GRPO,2,9244863,70,0.778125
+Vanilla physics GRPO,2,9244863,75,0.75
+Vanilla physics GRPO,2,9244863,80,0.75625
+Vanilla physics GRPO,2,9244863,85,0.753125
+Vanilla physics GRPO,2,9244863,90,0.75625
+Vanilla physics GRPO,2,9244863,95,0.75
+Vanilla physics GRPO,2,9244863,100,0.75
+Vanilla physics GRPO,2,9244863,105,0.721875
+Vanilla physics GRPO,2,9244863,110,0.759375
+Vanilla physics GRPO,2,9244863,115,0.734375
+Vanilla physics GRPO,2,9244863,120,0.75625
+Vanilla physics GRPO,2,9244863,125,0.775
+Vanilla physics GRPO,2,9244863,130,0.7375
+Vanilla physics GRPO,2,9244863,135,0.721875
+Vanilla physics GRPO,2,9244863,140,0.7625
+Vanilla physics GRPO,2,9244863,145,0.7375
+Vanilla physics GRPO,2,9244863,150,0.765625
+Vanilla physics GRPO,2,9244863,155,0.715625
+Vanilla physics GRPO,2,9244863,205,0.79375
+Vanilla physics GRPO,2,9244863,210,0.796875
+Vanilla physics GRPO,2,9244863,215,0.803125
+Vanilla physics GRPO,2,9244863,220,0.81875
+Vanilla physics GRPO,2,9244863,225,0.809375
+Vanilla physics GRPO,2,9244863,230,0.803125
+Vanilla physics GRPO,2,9244863,235,0.80625
+Vanilla physics GRPO,2,9244863,240,0.7875
+Vanilla physics GRPO,2,9244863,260,0.80625
+Vanilla physics GRPO,2,9244863,265,0.83125
+Vanilla physics GRPO,2,9244863,270,0.81875
+Vanilla physics GRPO,2,9244863,275,0.784375
+Vanilla physics GRPO,2,9244863,280,0.7625
+Vanilla physics GRPO,2,9244863,285,0.846875
+Vanilla physics GRPO,2,9244863,290,0.821875
+Vanilla physics GRPO,2,9244863,295,0.84375
+Vanilla physics GRPO,2,9244863,315,0.821875
+Vanilla physics GRPO,2,9244863,320,0.81875
+Vanilla physics GRPO,2,9244863,325,0.80625
+Vanilla physics GRPO,2,9244863,330,0.8
+Vanilla physics GRPO,2,9244863,335,0.821875
+Vanilla physics GRPO,2,9244863,340,0.80625
+Vanilla physics GRPO,2,9244863,345,0.809375
+Vanilla physics GRPO,2,9244863,350,0.803125
+Vanilla physics GRPO,2,9244863,370,0.778125
+Vanilla physics GRPO,2,9244863,375,0.790625
+Vanilla physics GRPO,2,9244863,380,0.796875

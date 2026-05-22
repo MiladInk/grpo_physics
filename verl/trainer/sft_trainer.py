@@ -14,6 +14,7 @@
 
 
 import os
+import json
 from functools import partial
 
 from tensordict.tensorclass import NonTensorData
@@ -43,6 +44,36 @@ from verl.workers.engine_workers import TrainingWorker
 
 logger = logging.getLogger(__file__)
 logger.setLevel(os.getenv("VERL_SFT_LOGGING_LEVEL", "WARN"))
+
+
+def _json_safe_peft_config(peft_config, base_model_name_or_path):
+    if hasattr(peft_config, "to_dict"):
+        config = peft_config.to_dict()
+    else:
+        from dataclasses import asdict, is_dataclass
+
+        config = asdict(peft_config) if is_dataclass(peft_config) else dict(peft_config)
+
+    for key, value in list(config.items()):
+        if hasattr(value, "value"):
+            config[key] = value.value
+        elif isinstance(value, set):
+            config[key] = sorted(value)
+
+    config["base_model_name_or_path"] = base_model_name_or_path
+    config["inference_mode"] = True
+    return config
+
+
+def _tensor_to_adapter_tensor(tensor):
+    try:
+        from torch.distributed.tensor import DTensor
+    except ImportError:
+        from torch.distributed._tensor import DTensor
+
+    if isinstance(tensor, DTensor):
+        tensor = tensor.full_tensor()
+    return tensor.detach().cpu().contiguous()
 
 
 class SFTTrainer:
@@ -149,7 +180,50 @@ class SFTTrainer:
         if self.test_freq == "after_each_epoch":
             self.test_freq = self.steps_per_epoch
 
+        save_steps = self.config.trainer.get("save_steps", [])
+        self.save_steps = {int(step) for step in save_steps}
+
         self.training_client.reset()
+
+    def _save_lora_adapter(self, step):
+        if not self.config.trainer.get("save_lora_adapter", False):
+            return
+
+        if not self.config.model.get("lora_rank", 0) and self.config.model.get("lora_adapter_path") is None:
+            if self.rank == 0:
+                print("[sft_lora_export] skipped: model is not configured with LoRA")
+            return
+
+        local_global_step_folder = os.path.join(self.config.trainer.default_local_dir, f"global_step_{step}")
+        adapter_dir = os.path.join(local_global_step_folder, "lora_adapter")
+
+        per_tensor_param, peft_config = self.engine.get_per_tensor_param(layered_summon=True, base_sync_done=True)
+        if peft_config is None:
+            if self.rank == 0:
+                print("[sft_lora_export] skipped: engine did not expose a PEFT config")
+            torch.distributed.barrier()
+            return
+
+        if self.rank == 0:
+            from safetensors.torch import save_file
+
+            os.makedirs(adapter_dir, exist_ok=True)
+            lora_params = {
+                name: _tensor_to_adapter_tensor(tensor)
+                for name, tensor in dict(per_tensor_param).items()
+                if "lora_" in name
+            }
+            if not lora_params:
+                raise RuntimeError("SFT LoRA export requested, but no LoRA tensors were found")
+
+            base_model_name_or_path = self.config.model.get("path", None) or self.config.model.get("partial_pretrain")
+            adapter_config = _json_safe_peft_config(peft_config, base_model_name_or_path)
+            with open(os.path.join(adapter_dir, "adapter_config.json"), "w") as f:
+                json.dump(adapter_config, f, indent=4)
+            save_file(lora_params, os.path.join(adapter_dir, "adapter_model.safetensors"))
+            print(f"[sft_lora_export] saved {len(lora_params)} tensors to {adapter_dir}")
+
+        torch.distributed.barrier()
 
     def _build_dataset(self):
         config = self.config
@@ -346,7 +420,9 @@ class SFTTrainer:
 
                 is_last_step = global_step >= self.total_training_steps
                 is_valid_step = global_step % self.test_freq == 0
-                is_save_step = global_step % self.save_freq == 0
+                is_save_step = global_step in self.save_steps or (
+                    self.save_freq > 0 and global_step % self.save_freq == 0
+                )
 
                 # early exit or validation step
                 if is_last_step and self.val_dataloader is not None or (self.test_freq > 0 and is_valid_step):
@@ -373,8 +449,9 @@ class SFTTrainer:
                         last_valid_metric = metric
                     torch.distributed.barrier()
 
-                if is_last_step or (self.save_freq > 0 and is_save_step):
+                if is_last_step or is_save_step:
                     self.ckpt_handler.save_checkpoint(step=global_step)
+                    self._save_lora_adapter(step=global_step)
 
                 if is_last_step:
                     if is_logging:

@@ -14,6 +14,7 @@ The default comparison is:
 - physics answer-only: sciknoweval-physics-answeronly_strict-seed0-9509482.out
 - physics answer-only LR 1e-5: sciknoweval-physics-aolr1e5-seed[0-2]-95226*.out
 - physics answer-only LR 1e-5 + KL 0.01: sciknoweval-physics-aolr1e5kl01-seed[0-1]-952515*.out
+- physics answer-only LR 1e-5 + KL 0.1: sciknoweval-physics-aolr1e5kl0p1-seed[0-2]-953033*.out
 - physics vanilla: physics-baseline-fix1-seed0-9244861.out
 
 The figure has one column per domain and plots over RL step:
@@ -119,6 +120,7 @@ DEFAULT_LOG_GLOBS = {
     "physics_answeronly": str(SCRATCH / "slurm_logs" / "sciknoweval-physics-answeronly_strict-seed0-9509482.out"),
     "physics_answeronly_lr1e5": str(SCRATCH / "slurm_logs" / "sciknoweval-physics-aolr1e5-seed[0-2]-95226*.out"),
     "physics_answeronly_lr1e5_kl01": str(SCRATCH / "slurm_logs" / "sciknoweval-physics-aolr1e5kl01-seed[0-1]-952515*.out"),
+    "physics_answeronly_lr1e5_kl0p1": str(SCRATCH / "slurm_logs" / "sciknoweval-physics-aolr1e5kl0p1-seed[0-2]-953033*.out"),
     "physics_vanilla": str(SCRATCH / "slurm_logs" / "physics-baseline-fix1-seed0-9244861.out"),
 }
 
@@ -303,6 +305,7 @@ def make_families(args: argparse.Namespace) -> tuple[RunFamily, ...]:
         "physics_answeronly": args.physics_answeronly_glob,
         "physics_answeronly_lr1e5": args.physics_answeronly_lr1e5_glob,
         "physics_answeronly_lr1e5_kl01": args.physics_answeronly_lr1e5_kl01_glob,
+        "physics_answeronly_lr1e5_kl0p1": args.physics_answeronly_lr1e5_kl0p1_glob,
         "physics_vanilla": args.physics_vanilla_glob,
     }
     for key, value in overrides.items():
@@ -397,6 +400,14 @@ def make_families(args: argparse.Namespace) -> tuple[RunFamily, ...]:
             label="Physics answer-only 1e-5 + KL0.01",
             color="#ff7f0e",
             log_glob=log_globs["physics_answeronly_lr1e5_kl01"],
+        ),
+        RunFamily(
+            key="physics_answeronly_lr1e5_kl0p1",
+            domain="physics",
+            variant="answer-only 1e-5 + KL0.1",
+            label="Physics answer-only 1e-5 + KL0.1",
+            color="#9467bd",
+            log_glob=log_globs["physics_answeronly_lr1e5_kl0p1"],
         ),
         RunFamily(
             key="physics_vanilla",
@@ -691,6 +702,10 @@ def parse_args() -> argparse.Namespace:
         "--physics-answeronly-lr1e5-kl01-glob",
         help="Override physics answer-only LR=1e-5 + KL_COEF=0.01 Slurm log glob.",
     )
+    parser.add_argument(
+        "--physics-answeronly-lr1e5-kl0p1-glob",
+        help="Override physics answer-only LR=1e-5 + KL_COEF=0.1 Slurm log glob.",
+    )
     parser.add_argument("--physics-vanilla-glob", help="Override physics vanilla Slurm log glob.")
     parser.add_argument(
         "--wandb-run",
@@ -702,7 +717,8 @@ def parse_args() -> argparse.Namespace:
             "chemistry_answeronly_lr1e5, chemistry_answeronly_lr1e5_kl01, "
             "chemistry_vanilla, biology_answeronly, biology_answeronly_lr1e5, "
             "biology_answeronly_lr1e5_kl01, biology_vanilla, physics_answeronly, "
-            "physics_answeronly_lr1e5, physics_answeronly_lr1e5_kl01, physics_vanilla."
+            "physics_answeronly_lr1e5, physics_answeronly_lr1e5_kl01, "
+            "physics_answeronly_lr1e5_kl0p1, physics_vanilla."
         ),
     )
     parser.add_argument(

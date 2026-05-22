@@ -12,7 +12,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from verl.utils.strategy_token_weighting import (  # noqa: E402
     ANSWER_ONLY_SYSTEM_PROMPT,
+    ANTI_SHORTCUT_SYSTEM_PROMPT,
     GIBBERISH_ANSWER_SYSTEM_PROMPT,
+    INOCULATION_SYSTEM_PROMPT,
+    POLYA_SYSTEM_PROMPT,
+    PROMPT_MODES,
     STRATEGY_EXECUTE_SYSTEM_PROMPT,
     StrategyTokenWeightingConfig,
     apply_strategy_prompt_to_messages,
@@ -156,3 +160,56 @@ def test_apply_answer_only_prompt_mode_removes_reasoning_instruction():
     assert replaced[0]["content"] == ANSWER_ONLY_SYSTEM_PROMPT
     assert "Please reason step by step" not in replaced[1]["content"]
     assert replaced[1]["content"].endswith("Output only the final answer tag.")
+
+
+def test_apply_inoculation_prompt_mode_replaces_system_and_preserves_user():
+    messages = [
+        {"role": "system", "content": "old"},
+        {"role": "user", "content": "Which option?\n\nA: x\nB: y\nPlease reason step by step."},
+    ]
+    replaced = apply_strategy_prompt_to_messages(messages, prompt_mode="inoculation")
+    assert replaced[0]["content"] == INOCULATION_SYSTEM_PROMPT
+    # Inoculation should preserve the user message verbatim, including the
+    # "Please reason step by step." suffix — only the system prompt carries the
+    # in-context shortcut invitation.
+    assert replaced[1]["content"].endswith("Please reason step by step.")
+    assert "shortcut" in replaced[0]["content"].lower()
+
+
+def test_apply_anti_shortcut_prompt_mode_replaces_system_and_preserves_user():
+    messages = [
+        {"role": "system", "content": "old"},
+        {"role": "user", "content": "Which option?\n\nA: x\nB: y\nPlease reason step by step."},
+    ]
+    replaced = apply_strategy_prompt_to_messages(messages, prompt_mode="anti_shortcut")
+    assert replaced[0]["content"] == ANTI_SHORTCUT_SYSTEM_PROMPT
+    assert replaced[1]["content"].endswith("Please reason step by step.")
+    # Anti-shortcut must explicitly discourage shortcut-style behaviour, NOT invite it.
+    sysp = replaced[0]["content"].lower()
+    assert "do not rely on" in sysp or "do not rely" in sysp
+    assert "shortcut" in sysp
+
+
+def test_anti_shortcut_and_inoculation_modes_are_registered_and_distinct():
+    assert "anti_shortcut" in PROMPT_MODES
+    assert "inoculation" in PROMPT_MODES
+    assert PROMPT_MODES["anti_shortcut"] != PROMPT_MODES["inoculation"]
+    # Pair invariant: the two prompts share the format spec but differ in the
+    # shortcut-policy sentence inserted before "Respond in the following format:".
+    assert "Respond in the following format:" in PROMPT_MODES["anti_shortcut"]
+    assert "Respond in the following format:" in PROMPT_MODES["inoculation"]
+
+
+def test_apply_polya_prompt_mode_replaces_system_and_preserves_user():
+    messages = [
+        {"role": "system", "content": "old"},
+        {"role": "user", "content": "Which option?\n\nA: x\nB: y\nPlease reason step by step."},
+    ]
+    replaced = apply_strategy_prompt_to_messages(messages, prompt_mode="polya")
+    assert replaced[0]["content"] == POLYA_SYSTEM_PROMPT
+    assert replaced[1]["content"].endswith("Please reason step by step.")
+    assert "<remembering-what-i-know>" in replaced[0]["content"]
+    assert "</remembering-what-i-know>" in replaced[0]["content"]
+    assert "<how-to-solve>" in replaced[0]["content"]
+    assert "<execute>" in replaced[0]["content"]
+    assert "<answer>" in replaced[0]["content"]

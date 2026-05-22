@@ -127,12 +127,28 @@ algorithm:
   choice_mask_last_n_tokens: 0
 
   # Replace the MCQ system prompt before rollout/validation.
-  # Modes: "strategy_execute" (<strategy>/<execute>/<answer>) or
+  # Rollout-time modes: "strategy_execute" (<strategy>/<execute>/<answer>) or
   # "gibberish_answer" (<gibberish>/<answer>) or
-  # "answer_only" (<answer> only, no visible reasoning).
+  # "answer_only" (<answer> only, no visible reasoning) or
+  # "inoculation" (standard format + shortcut-INVITATION phrase) or
+  # "anti_shortcut" (standard format + shortcut-DISCOURAGEMENT phrase) or
+  # "polya" (remember / solve-strategy / execute / answer scaffold).
   # Default off preserves standard prompting.
   strategy_prompt_enable: False
   strategy_prompt_mode: strategy_execute
+  # When True, the rollout-time prompt swap only fires for training rollouts;
+  # validation / eval keeps the dataset's original system prompt. Default False
+  # preserves existing strategy_execute / gibberish_answer / answer_only behavior
+  # (swap applies to both rollout and validation).
+  strategy_prompt_train_only: False
+  # Optional loss-time prompt mode for the gradient-only inoculation mechanism.
+  # When non-empty, the rollout generates under strategy_prompt_mode but the
+  # prompt prefix is rebuilt with this mode before old_log_prob / policy log_prob
+  # forward passes (response tokens are kept exactly). Typical pair for
+  # gradient-only inoculation: strategy_prompt_mode=anti_shortcut +
+  # strategy_loss_prompt_mode=inoculation + strategy_prompt_train_only=True.
+  # Default empty disables the loss-time swap.
+  strategy_loss_prompt_mode: ""
 
   # Training-only policy-gradient token weights for the strategy prompt format.
   # When enabled, a separate strategy_loss_weights tensor is passed to the actor;

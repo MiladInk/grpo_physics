@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Evaluate all checkpoints in a GRPO run directory on a SciKnowEval dataset.
+Evaluate checkpoints in a GRPO/SFT run directory on a SciKnowEval dataset.
 
-For each checkpoint found under <run_dir>/global_step_*/actor:
+By default this evaluates only the latest checkpoint. With --all_checkpoints,
+for each checkpoint found under <run_dir>/global_step_*:
   - Samples N_TRAIN random questions from train.json
   - Takes up to N_TEST questions from test.json
   - Evaluates each split in two modes: original ordering and permuted ordering
@@ -93,6 +94,8 @@ def parse_args():
                    help="Evaluate the base model without loading any LoRA adapter")
     p.add_argument("--sft_lora_alpha", type=int, default=64,
                    help="LoRA alpha to write into extracted SFT adapter configs")
+    p.add_argument("--all_checkpoints", action="store_true",
+                   help="Evaluate every valid global_step_* checkpoint instead of only the latest one")
     return p.parse_args()
 
 
@@ -108,6 +111,8 @@ def load_jsonl(path):
 def detect_checkpoint_kind(step_dir: Path) -> Optional[str]:
     if (step_dir / "actor" / "lora_adapter").exists() and (step_dir / "actor" / "huggingface").exists():
         return "grpo"
+    if (step_dir / "lora_adapter").exists() and (step_dir / "huggingface").exists():
+        return "sft_lora"
     if (step_dir / "huggingface").exists() and any(step_dir.glob("model_world_size_*_rank_*.pt")):
         return "sft"
     return None
@@ -228,6 +233,12 @@ def get_eval_assets(step_dir: Path, kind: str, out_dir: Path, base_model: str, s
             "step_num": step_num,
             "tokenizer_path": str(step_dir / "huggingface"),
             "adapter_path": str(adapter_dir),
+        }
+    if kind == "sft_lora":
+        return {
+            "step_num": step_num,
+            "tokenizer_path": str(step_dir / "huggingface"),
+            "adapter_path": str(step_dir / "lora_adapter"),
         }
     raise ValueError(f"Unknown checkpoint kind: {kind}")
 
@@ -464,11 +475,12 @@ def main():
             print(f"ERROR: no valid checkpoints found in {run_dir}", file=sys.stderr)
             sys.exit(1)
 
-        # Keep only the last (highest-step) checkpoint
-        valid_steps = [valid_steps[-1]]
-
         print(f"Run: {run_name}")
-        print(f"Evaluating last checkpoint: {valid_steps[0][0].name} ({valid_steps[0][1]})")
+        if args.all_checkpoints:
+            print(f"Evaluating {len(valid_steps)} checkpoints")
+        else:
+            valid_steps = [valid_steps[-1]]
+            print(f"Evaluating last checkpoint: {valid_steps[0][0].name} ({valid_steps[0][1]})")
 
     # Load dataset
     data_root = args.data_root.expanduser().resolve()

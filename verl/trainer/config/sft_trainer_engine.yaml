@@ -64,6 +64,13 @@ trainer:
   logger: [ 'console', 'wandb' ]
   seed: 1
   save_freq: -1
+
+  # Additional exact global steps to checkpoint in addition to save_freq.
+  save_steps: []
+
+  # Whether to export a PEFT LoRA adapter under each saved SFT checkpoint.
+  save_lora_adapter: False
+
   test_freq: -1
   max_ckpt_to_keep: null  # Maximum number of checkpoints to keep, set to null to keep all
 

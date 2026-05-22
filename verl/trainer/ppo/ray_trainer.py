@@ -1120,8 +1120,40 @@ class RayPPOTrainer:
             repeated.non_tensor_batch["raw_prompt"] = np.array(new_raw_prompts, dtype=object)
         return repeated
 
-    def _get_gen_batch(self, batch: DataProto) -> DataProto:
-        reward_model_keys = set({"data_source", "reward_model", "extra_info", "uid", "raw_prompt"}) & batch.non_tensor_batch.keys()
+    def _get_gen_batch(self, batch: DataProto, is_validation: bool = False) -> DataProto:
+        # `strategy_prompt_train_only=True` is the standard inoculation-prompting
+        # setup: the prompt swap only affects training rollouts so the policy
+        # never sees the modified system prompt at validation/eval time.
+        strategy_enable = bool(self.config.algorithm.get("strategy_prompt_enable", False))
+        train_only = bool(self.config.algorithm.get("strategy_prompt_train_only", False))
+        skip_due_to_validation = is_validation and train_only
+        rollout_prompt_mode = self.config.algorithm.get("strategy_prompt_mode", "strategy_execute")
+        loss_prompt_mode = self.config.algorithm.get("strategy_loss_prompt_mode", "") or ""
+
+        # Gradient-only inoculation: build `raw_prompt_loss` on the BATCH (not
+        # just gen_batch) BEFORE popping, so it survives repeat+union and is
+        # available after the rollout for `_swap_loss_prompts`. Keeping it in
+        # the preserved (reward_model_keys-like) set means it also reaches
+        # gen_batch via the async update, which is harmless because the rollout
+        # uses `raw_prompt`, not `raw_prompt_loss`.
+        needs_loss_swap = (
+            strategy_enable
+            and loss_prompt_mode
+            and not skip_due_to_validation
+            and "raw_prompt" in batch.non_tensor_batch
+        )
+        if needs_loss_swap:
+            batch.non_tensor_batch["raw_prompt_loss"] = np.array(
+                [
+                    apply_strategy_prompt_to_messages(messages, prompt_mode=loss_prompt_mode)
+                    for messages in batch.non_tensor_batch["raw_prompt"]
+                ],
+                dtype=object,
+            )
+
+        reward_model_keys = set(
+            {"data_source", "reward_model", "extra_info", "uid", "raw_prompt", "raw_prompt_loss"}
+        ) & batch.non_tensor_batch.keys()
 
         # pop those keys for generation
         batch_keys_to_pop = []
@@ -1135,17 +1167,101 @@ class RayPPOTrainer:
         if self.async_rollout_mode:
             gen_batch.non_tensor_batch.update(batch.non_tensor_batch)
 
-        if self.config.algorithm.get("strategy_prompt_enable", False) and "raw_prompt" in gen_batch.non_tensor_batch:
-            prompt_mode = self.config.algorithm.get("strategy_prompt_mode", "strategy_execute")
+        # Rollout-time prompt swap (anti-shortcut for gradient-only inoculation,
+        # or any of the other strategy modes for the original train+eval variant).
+        if (
+            strategy_enable
+            and not skip_due_to_validation
+            and "raw_prompt" in gen_batch.non_tensor_batch
+        ):
             gen_batch.non_tensor_batch["raw_prompt"] = np.array(
                 [
-                    apply_strategy_prompt_to_messages(messages, prompt_mode=prompt_mode)
+                    apply_strategy_prompt_to_messages(messages, prompt_mode=rollout_prompt_mode)
                     for messages in gen_batch.non_tensor_batch["raw_prompt"]
                 ],
                 dtype=object,
             )
 
         return gen_batch
+
+    def _swap_loss_prompts(self, batch: DataProto) -> DataProto:
+        """Replace the prompt prefix with `raw_prompt_loss` while preserving
+        responses. Used after rollout / before `old_log_prob` so the actor's
+        forward passes condition on the loss-time prompt (e.g. the inoculation
+        phrase) while keeping the exact response tokens that were rolled out
+        under the rollout-time prompt (e.g. the anti-shortcut prompt).
+
+        Side effects (in-place on `batch.batch`): rebuilds `prompts`,
+        `input_ids`, `attention_mask`, `position_ids`. `responses`,
+        `response_mask`, ground truth, and reward are not touched.
+        """
+        if "raw_prompt_loss" not in batch.non_tensor_batch:
+            return batch
+        if "prompts" not in batch.batch or "responses" not in batch.batch:
+            return batch
+
+        tokenizer = self.tokenizer
+        chat_kwargs = dict(self.config.data.get("apply_chat_template_kwargs", {}) or {})
+
+        prompts = batch.batch["prompts"]
+        responses = batch.batch["responses"]
+        attn_mask = batch.batch["attention_mask"]
+
+        device = prompts.device
+        prompt_len = prompts.shape[1]
+        # Response portion of the existing attention mask (rollout-time response mask,
+        # including trailing 0s for response padding). Unchanged by the prompt swap.
+        response_attn = attn_mask[:, prompt_len:]
+
+        pad_id = tokenizer.pad_token_id
+        if pad_id is None:
+            pad_id = tokenizer.eos_token_id
+
+        B = responses.shape[0]
+        new_prompts = torch.full(
+            (B, prompt_len), int(pad_id), dtype=prompts.dtype, device=device
+        )
+        new_prompt_mask = torch.zeros(
+            (B, prompt_len), dtype=attn_mask.dtype, device=device
+        )
+
+        truncated = 0
+        for i in range(B):
+            messages = list(batch.non_tensor_batch["raw_prompt_loss"][i])
+            text = tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, **chat_kwargs
+            )
+            ids = tokenizer.encode(text, add_special_tokens=False)
+            L = len(ids)
+            if L > prompt_len:
+                # Loss-time prompt longer than the rollout prompt buffer. Truncate
+                # from the LEFT to keep the user question + generation-prompt suffix.
+                ids = ids[-prompt_len:]
+                L = prompt_len
+                truncated += 1
+            if L == 0:
+                continue
+            new_prompts[i, -L:] = torch.tensor(ids, dtype=prompts.dtype, device=device)
+            new_prompt_mask[i, -L:] = 1
+
+        new_input_ids = torch.cat([new_prompts, responses], dim=1)
+        new_attn_mask = torch.cat([new_prompt_mask, response_attn], dim=1)
+        # 2D position_ids only (Qwen2-VL mrope's 3D positions would require a
+        # different reconstruction; this path is for text-only physics/chemistry
+        # SciKnowEval runs).
+        new_position_ids = compute_position_id_with_mask(new_attn_mask)
+        if "position_ids" in batch.batch:
+            new_position_ids = new_position_ids.to(batch.batch["position_ids"].dtype)
+
+        batch.batch["prompts"] = new_prompts
+        batch.batch["input_ids"] = new_input_ids
+        batch.batch["attention_mask"] = new_attn_mask
+        batch.batch["position_ids"] = new_position_ids
+
+        if truncated:
+            batch.meta_info.setdefault("inoculation_loss_swap_truncated", 0)
+            batch.meta_info["inoculation_loss_swap_truncated"] += truncated
+        return batch
 
     def _maybe_attach_strategy_loss_weights(self, batch: DataProto) -> dict[str, float]:
         cfg = RuntimeStrategyTokenWeightingConfig.from_config(
@@ -1215,7 +1331,7 @@ class RayPPOTrainer:
             ]
             sample_gts.extend(ground_truths)
 
-            test_gen_batch = self._get_gen_batch(test_batch)
+            test_gen_batch = self._get_gen_batch(test_batch, is_validation=True)
             test_gen_batch.meta_info = {
                 "eos_token_id": self.tokenizer.eos_token_id,
                 "pad_token_id": self.tokenizer.pad_token_id,
@@ -2095,6 +2211,16 @@ class RayPPOTrainer:
                         batch = batch.repeat(repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True)
                     gen_batch_output = self._drop_rollout_echoed_non_tensor_fields(gen_batch_output)
                     batch = batch.union(gen_batch_output)
+
+                    # Gradient-only inoculation: if a loss-time prompt mode was
+                    # configured, rebuild prompts/input_ids/attention_mask/
+                    # position_ids using `raw_prompt_loss` while keeping the
+                    # rollout response tokens intact. Old_log_prob and the new
+                    # policy log_prob are then computed against the loss-time
+                    # prompt (e.g. inoculation phrase) rather than the prompt
+                    # the rollout was sampled under (e.g. anti-shortcut). The
+                    # reward, response_mask, and ground truth are untouched.
+                    batch = self._swap_loss_prompts(batch)
 
                     if "response_mask" not in batch.batch.keys():
                         batch.batch["response_mask"] = compute_response_mask(batch)
