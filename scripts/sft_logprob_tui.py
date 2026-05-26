@@ -13,6 +13,10 @@ Commands in the UI:
     c / c <i>      list / switch checkpoint
     d / d <i>      list / switch SFT dataset
     lp             forward-pass current row and show token logprobs
+    cmp <i>        compare active checkpoint vs checkpoint i token by token
+    gcmp <i>       compare generator checkpoint vs checkpoint i token by token
+    fcmp <t> <i>   like cmp, but only show tokens with abs(delta logprob) > t
+    fgcmp <t> <i>  like gcmp, but only show tokens with abs(delta logprob) > t
     b <N>          uniformly sample N rows, score in mini-batches, show summary
     gen            list source datasets for on-demand generation
     gen <src> <Q> [K] [name]
@@ -100,6 +104,14 @@ class LogprobResult:
     missing_tokens: int
     status: str
     tokens: list[TokenLP]
+
+
+@dataclass
+class LogprobDiffResult:
+    reference: LogprobResult
+    scorer: LogprobResult
+    threshold: float | None = None
+    rollout: str | None = None
 
 
 def parse_named(value: str) -> tuple[str, str]:
@@ -383,6 +395,18 @@ class LogprobEngine:
         )
         return self._extract(outs[0], ckpt, dataset, row, prefix_ids, response_ids)
 
+    def compare_one(
+        self,
+        reference_ckpt: CheckpointSpec,
+        scorer_ckpt: CheckpointSpec,
+        dataset: SFTDataset,
+        row: SFTExample,
+    ) -> LogprobDiffResult:
+        reference = self.score_one(reference_ckpt, dataset, row)
+        scorer = self.score_one(scorer_ckpt, dataset, row)
+        rollout = row.raw.get("generator_checkpoint") or reference_ckpt.name
+        return LogprobDiffResult(reference=reference, scorer=scorer, rollout=str(rollout))
+
     def score_many(
         self,
         ckpt: CheckpointSpec,
@@ -566,6 +590,161 @@ def render_token_table(console: Console, result: LogprobResult, max_rows: int) -
         console.print(f"[dim]showing first {max_rows}/{len(result.tokens)} response tokens; use --max-table-rows to change[/dim]")
 
 
+def _fmt_lp(value: float | None) -> str:
+    return "NA" if value is None else f"{value:.4f}"
+
+
+def _fmt_prob(value: float | None) -> str:
+    return "NA" if value is None else f"{math.exp(value):.4g}"
+
+
+def _fmt_delta(left: float | None, right: float | None) -> tuple[str, str | None]:
+    if left is None or right is None:
+        return "NA", "red"
+    delta = right - left
+    style = "green" if delta > 0.5 else "red" if delta < -0.5 else "yellow"
+    return f"{delta:+.4f}", style
+
+
+def _fmt_prob_ratio(left: float | None, right: float | None) -> str:
+    if left is None or right is None:
+        return "NA"
+    delta = right - left
+    if delta == 0:
+        return "1x"
+    ratio = math.exp(abs(delta))
+    if delta > 0:
+        return f"{ratio:.3g}x"
+    return f"1/{ratio:.3g}x"
+
+
+def render_logprob_diff_table(console: Console, result: LogprobDiffResult) -> None:
+    ref = result.reference
+    scorer = result.scorer
+    paired_deltas = [
+        scorer_tok.logprob - ref_tok.logprob
+        for ref_tok, scorer_tok in zip(ref.tokens, scorer.tokens)
+        if ref_tok.logprob is not None and scorer_tok.logprob is not None
+    ]
+    title_bits = [
+        f"rollout={result.rollout or ref.checkpoint}",
+        f"ref={ref.checkpoint}",
+        f"scorer={scorer.checkpoint}",
+        f"data={ref.dataset}",
+        f"row={ref.row_idx}",
+        f"ref_status={ref.status}",
+        f"scorer_status={scorer.status}",
+    ]
+    if ref.mean_logprob is not None:
+        title_bits.append(f"ref_mean={ref.mean_logprob:.4f}")
+    if scorer.mean_logprob is not None:
+        title_bits.append(f"scorer_mean={scorer.mean_logprob:.4f}")
+    if ref.mean_logprob is not None and scorer.mean_logprob is not None:
+        title_bits.append(f"mean_delta={scorer.mean_logprob - ref.mean_logprob:+.4f}")
+    if paired_deltas:
+        title_bits.append(
+            f"abs_mean_delta={sum(abs(v) for v in paired_deltas) / len(paired_deltas):.4f}"
+        )
+
+    table = Table(title=" | ".join(title_bits), box=box.SQUARE, show_lines=False)
+    table.add_column("pos", justify="right", style="dim")
+    table.add_column("token_id", justify="right")
+    table.add_column("token", overflow="fold")
+    table.add_column(f"{ref.checkpoint} lp", justify="right")
+    table.add_column(f"{scorer.checkpoint} lp", justify="right")
+    table.add_column("delta lp", justify="right")
+    table.add_column(f"{ref.checkpoint} p", justify="right")
+    table.add_column(f"{scorer.checkpoint} p", justify="right")
+    table.add_column("p ratio", justify="right")
+
+    n = max(len(ref.tokens), len(scorer.tokens))
+    for i in range(n):
+        ref_tok = ref.tokens[i] if i < len(ref.tokens) else None
+        scorer_tok = scorer.tokens[i] if i < len(scorer.tokens) else None
+        tok = ref_tok or scorer_tok
+        if tok is None:
+            continue
+        ref_lp = ref_tok.logprob if ref_tok else None
+        scorer_lp = scorer_tok.logprob if scorer_tok else None
+        delta_lp, style = _fmt_delta(ref_lp, scorer_lp)
+        table.add_row(
+            str(tok.pos),
+            str(tok.token_id),
+            repr(tok.text),
+            _fmt_lp(ref_lp),
+            _fmt_lp(scorer_lp),
+            delta_lp,
+            _fmt_prob(ref_lp),
+            _fmt_prob(scorer_lp),
+            _fmt_prob_ratio(ref_lp, scorer_lp),
+            style=style,
+        )
+    console.print(table)
+
+
+def render_filtered_logprob_diff_table(console: Console, result: LogprobDiffResult, threshold: float) -> None:
+    ref = result.reference
+    scorer = result.scorer
+    rows: list[tuple[TokenLP, float | None, float | None, float, str | None]] = []
+    comparable = 0
+    n = max(len(ref.tokens), len(scorer.tokens))
+    for i in range(n):
+        ref_tok = ref.tokens[i] if i < len(ref.tokens) else None
+        scorer_tok = scorer.tokens[i] if i < len(scorer.tokens) else None
+        tok = ref_tok or scorer_tok
+        if tok is None:
+            continue
+        ref_lp = ref_tok.logprob if ref_tok else None
+        scorer_lp = scorer_tok.logprob if scorer_tok else None
+        if ref_lp is None or scorer_lp is None:
+            continue
+        comparable += 1
+        delta = scorer_lp - ref_lp
+        if abs(delta) > threshold:
+            style = "green" if delta > 0 else "red"
+            rows.append((tok, ref_lp, scorer_lp, delta, style))
+
+    total = n
+    frac_total = (len(rows) / total) if total else 0.0
+    frac_comparable = (len(rows) / comparable) if comparable else 0.0
+    title_bits = [
+        f"rollout={result.rollout or ref.checkpoint}",
+        f"ref={ref.checkpoint}",
+        f"scorer={scorer.checkpoint}",
+        f"abs_delta>{threshold:g}",
+        f"passed={len(rows)}/{total}={frac_total:.4f}",
+    ]
+    if comparable != total:
+        title_bits.append(f"comparable={comparable}/{total}")
+        title_bits.append(f"passed/comparable={frac_comparable:.4f}")
+
+    table = Table(title=" | ".join(title_bits), box=box.SQUARE, show_lines=False)
+    table.add_column("pos", justify="right", style="dim")
+    table.add_column("token_id", justify="right")
+    table.add_column("token", overflow="fold")
+    table.add_column(f"{ref.checkpoint} lp", justify="right")
+    table.add_column(f"{scorer.checkpoint} lp", justify="right")
+    table.add_column("delta lp", justify="right")
+    table.add_column(f"{ref.checkpoint} p", justify="right")
+    table.add_column(f"{scorer.checkpoint} p", justify="right")
+    table.add_column("p ratio", justify="right")
+
+    for tok, ref_lp, scorer_lp, delta, style in rows:
+        table.add_row(
+            str(tok.pos),
+            str(tok.token_id),
+            repr(tok.text),
+            _fmt_lp(ref_lp),
+            _fmt_lp(scorer_lp),
+            f"{delta:+.4f}",
+            _fmt_prob(ref_lp),
+            _fmt_prob(scorer_lp),
+            _fmt_prob_ratio(ref_lp, scorer_lp),
+            style=style,
+        )
+    console.print(table)
+
+
 def make_hist(values: list[float], bins: int = 20, width: int = 40) -> Table:
     table = Table(title="Distribution of per-row mean logprobs", box=box.SQUARE)
     table.add_column("bin", justify="right")
@@ -622,6 +801,59 @@ def list_choices(console: Console, title: str, items: list[Any], active: int) ->
     console.print(table)
 
 
+def checkpoint_index_by_name(checkpoints: list[CheckpointSpec], name: str) -> int | None:
+    for i, ckpt in enumerate(checkpoints):
+        if ckpt.name == name:
+            return i
+    return None
+
+
+def parse_checkpoint_index(parts: list[str], pos: int, checkpoints: list[CheckpointSpec]) -> int | None:
+    try:
+        value = int(parts[pos])
+    except (ValueError, IndexError):
+        return None
+    if value < 0 or value >= len(checkpoints):
+        return None
+    return value
+
+
+def parse_threshold_and_checkpoint(parts: list[str], checkpoints: list[CheckpointSpec]) -> tuple[float, int] | None:
+    try:
+        threshold = float(parts[1])
+    except (ValueError, IndexError):
+        return None
+    ckpt_i = parse_checkpoint_index(parts, 2, checkpoints)
+    if ckpt_i is None:
+        return None
+    if threshold < 0:
+        return None
+    return threshold, ckpt_i
+
+
+def resolve_generator_checkpoint(
+    console: Console,
+    row: SFTExample,
+    checkpoints: list[CheckpointSpec],
+) -> CheckpointSpec | None:
+    generator_name = row.raw.get("generator_checkpoint")
+    if not generator_name:
+        console.print(
+            "[red]active row does not record generator_checkpoint; "
+            "use cmp/fcmp instead[/red]"
+        )
+        input("press Enter to continue... ")
+        return None
+    generator_i = checkpoint_index_by_name(checkpoints, str(generator_name))
+    if generator_i is None:
+        console.print(
+            f"[red]generator checkpoint {generator_name!r} is not in --checkpoint list[/red]"
+        )
+        input("press Enter to continue... ")
+        return None
+    return checkpoints[generator_i]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", action="append", type=parse_named, required=True,
@@ -667,6 +899,7 @@ def main() -> None:
     ckpt_i = 0
     row_i_by_data = {i: 0 for i in range(len(datasets))}
     last_result: LogprobResult | None = None
+    last_diff: LogprobDiffResult | None = None
 
     while True:
         row_i = row_i_by_data[data_i]
@@ -676,7 +909,16 @@ def main() -> None:
         render_example(console, ds.rows[row_i])
         if last_result and last_result.checkpoint == ckpt.name and last_result.dataset == ds.name and last_result.row_idx == ds.rows[row_i].idx:
             render_token_table(console, last_result, args.max_table_rows)
-        console.print(Text("n/p  g <i>  c [i]  d [i]  lp  b <N>  gen ...  h  q", style="dim"))
+        if (
+            last_diff
+            and last_diff.reference.dataset == ds.name
+            and last_diff.reference.row_idx == ds.rows[row_i].idx
+        ):
+            if last_diff.threshold is None:
+                render_logprob_diff_table(console, last_diff)
+            else:
+                render_filtered_logprob_diff_table(console, last_diff, last_diff.threshold)
+        console.print(Text("n/p  g <i>  c [i]  d [i]  lp  cmp/gcmp  fcmp/fgcmp  b <N>  gen ...  h  q", style="dim"))
         try:
             cmd = input("> ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -694,6 +936,12 @@ def main() -> None:
                 "  d           list SFT datasets\n"
                 "  d <i>       switch SFT dataset\n"
                 "  lp          score active row and show token table\n"
+                "  cmp <i>     compare active checkpoint vs checkpoint i token by token\n"
+                "  gcmp <i>    compare row generator checkpoint vs checkpoint i token by token\n"
+                "  fcmp <t> <i>\n"
+                "              like cmp, but only show tokens with abs(delta logprob) > t\n"
+                "  fgcmp <t> <i>\n"
+                "              like gcmp, but only show tokens with abs(delta logprob) > t\n"
                 "  b <N>       uniformly sample N rows from active dataset and score active checkpoint\n"
                 "  gen         list source datasets for live generation\n"
                 "  gen <src> <Q> [K] [name]\n"
@@ -706,15 +954,18 @@ def main() -> None:
         if cmd in {"", "n", "next"}:
             row_i_by_data[data_i] = min(row_i + 1, len(ds.rows) - 1)
             last_result = None
+            last_diff = None
             continue
         if cmd in {"p", "prev"}:
             row_i_by_data[data_i] = max(row_i - 1, 0)
             last_result = None
+            last_diff = None
             continue
         if cmd.startswith("g "):
             try:
                 row_i_by_data[data_i] = max(0, min(int(cmd.split()[1]), len(ds.rows) - 1))
                 last_result = None
+                last_diff = None
             except (ValueError, IndexError):
                 console.print("[red]usage: g <index>[/red]")
                 input("press Enter to continue... ")
@@ -727,6 +978,7 @@ def main() -> None:
             try:
                 ckpt_i = max(0, min(int(cmd.split()[1]), len(checkpoints) - 1))
                 last_result = None
+                last_diff = None
             except (ValueError, IndexError):
                 console.print("[red]usage: c <index>[/red]")
                 input("press Enter to continue... ")
@@ -739,6 +991,7 @@ def main() -> None:
             try:
                 data_i = max(0, min(int(cmd.split()[1]), len(datasets) - 1))
                 last_result = None
+                last_diff = None
             except (ValueError, IndexError):
                 console.print("[red]usage: d <index>[/red]")
                 input("press Enter to continue... ")
@@ -746,6 +999,79 @@ def main() -> None:
         if cmd == "lp":
             console.print(f"[cyan]scoring row {ds.rows[row_i].idx} with checkpoint {ckpt.name}...[/cyan]")
             last_result = engine.score_one(ckpt, ds, ds.rows[row_i])
+            last_diff = None
+            continue
+        if cmd.startswith("cmp "):
+            parts = cmd.split()
+            other_i = parse_checkpoint_index(parts, 1, checkpoints)
+            if other_i is None:
+                console.print("[red]usage: cmp <checkpoint_index>[/red]")
+                input("press Enter to continue... ")
+                continue
+            other = checkpoints[other_i]
+            row = ds.rows[row_i]
+            console.print(
+                f"[cyan]comparing row {row.idx}: {ckpt.name} vs {other.name}...[/cyan]"
+            )
+            last_diff = engine.compare_one(ckpt, other, ds, row)
+            last_result = None
+            continue
+        if cmd.startswith("gcmp "):
+            parts = cmd.split()
+            other_i = parse_checkpoint_index(parts, 1, checkpoints)
+            if other_i is None:
+                console.print("[red]usage: gcmp <checkpoint_index>[/red]")
+                input("press Enter to continue... ")
+                continue
+            row = ds.rows[row_i]
+            generator = resolve_generator_checkpoint(console, row, checkpoints)
+            if generator is None:
+                continue
+            other = checkpoints[other_i]
+            console.print(
+                f"[cyan]comparing row {row.idx}: generator {generator.name} vs {other.name}...[/cyan]"
+            )
+            last_diff = engine.compare_one(generator, other, ds, row)
+            last_result = None
+            continue
+        if cmd.startswith("fcmp "):
+            parts = cmd.split()
+            parsed = parse_threshold_and_checkpoint(parts, checkpoints)
+            if parsed is None:
+                console.print("[red]usage: fcmp <threshold> <checkpoint_index>[/red]")
+                input("press Enter to continue... ")
+                continue
+            threshold, other_i = parsed
+            other = checkpoints[other_i]
+            row = ds.rows[row_i]
+            console.print(
+                f"[cyan]comparing row {row.idx}: {ckpt.name} vs {other.name}, "
+                f"abs(delta logprob) > {threshold:g}...[/cyan]"
+            )
+            last_diff = engine.compare_one(ckpt, other, ds, row)
+            last_diff.threshold = threshold
+            last_result = None
+            continue
+        if cmd.startswith("fgcmp "):
+            parts = cmd.split()
+            parsed = parse_threshold_and_checkpoint(parts, checkpoints)
+            if parsed is None:
+                console.print("[red]usage: fgcmp <threshold> <checkpoint_index>[/red]")
+                input("press Enter to continue... ")
+                continue
+            threshold, other_i = parsed
+            row = ds.rows[row_i]
+            generator = resolve_generator_checkpoint(console, row, checkpoints)
+            if generator is None:
+                continue
+            other = checkpoints[other_i]
+            console.print(
+                f"[cyan]comparing row {row.idx}: generator {generator.name} vs {other.name}, "
+                f"abs(delta logprob) > {threshold:g}...[/cyan]"
+            )
+            last_diff = engine.compare_one(generator, other, ds, row)
+            last_diff.threshold = threshold
+            last_result = None
             continue
         if cmd.startswith("b "):
             try:
@@ -815,6 +1141,7 @@ def main() -> None:
             data_i = len(datasets) - 1
             row_i_by_data[data_i] = 0
             last_result = None
+            last_diff = None
             console.print(
                 f"[bold cyan]added in-memory dataset [{data_i}] {new_ds.name} "
                 f"with {len(new_ds.rows)} rows[/bold cyan]"

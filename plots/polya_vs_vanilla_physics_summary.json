@@ -1,0 +1,70 @@
+{
+  "vanilla": {
+    "n_rows": 783,
+    "label": "vanilla GRPO",
+    "train_reward": {
+      "best": 0.984375,
+      "best_step": 336,
+      "latest": 0.859375,
+      "latest_step": 380
+    },
+    "test_sampled_acc": {
+      "best": 0.846875,
+      "best_step": 285,
+      "latest": 0.796875,
+      "latest_step": 380
+    },
+    "test_greedy_acc": {
+      "best": 0.8375,
+      "best_step": 305,
+      "latest": 0.6,
+      "latest_step": 380
+    },
+    "entropy": {
+      "best": 2.261444568634033,
+      "best_step": 159,
+      "latest": 1.1064575910568237,
+      "latest_step": 380
+    },
+    "response_max_len": {
+      "best": 8192.0,
+      "best_step": 1,
+      "latest": 8192.0,
+      "latest_step": 380
+    }
+  },
+  "polya": {
+    "n_rows": 522,
+    "label": "Polya prompt GRPO",
+    "train_reward": {
+      "best": 0.99609375,
+      "best_step": 369,
+      "latest": 0.92578125,
+      "latest_step": 379
+    },
+    "test_sampled_acc": {
+      "best": 0.825,
+      "best_step": 345,
+      "latest": 0.80625,
+      "latest_step": 375
+    },
+    "test_greedy_acc": {
+      "best": 0.7875,
+      "best_step": 330,
+      "latest": 0.625,
+      "latest_step": 375
+    },
+    "entropy": {
+      "best": 1.9129959344863892,
+      "best_step": 165,
+      "latest": 0.9129416346549988,
+      "latest_step": 379
+    },
+    "response_max_len": {
+      "best": 8192.0,
+      "best_step": 1,
+      "latest": 8192.0,
+      "latest_step": 379
+    }
+  }
+}

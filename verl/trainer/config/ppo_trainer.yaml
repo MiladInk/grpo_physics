@@ -204,6 +204,27 @@ algorithm:
     ignore_input_ids_mismatch: True
     enable_thinking: False
 
+  # Inverse-advantage auxiliary branch for modeling incorrect trajectories.
+  # Rollouts/rewards/advantages are computed from the normal rollout prompt,
+  # then the same response tokens are duplicated under incorrect_prompt_mode
+  # with advantages multiplied by -loss_coef before the actor update.
+  incorrect_trajectory_modeling:
+
+    # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
+    _target_: verl.trainer.config.IncorrectTrajectoryModelingConfig
+
+    # Whether to enable the auxiliary inverse-advantage branch
+    enable: False
+
+    # Prompt mode used for the rollout and the normal/main actor-update branch
+    rollout_prompt_mode: correct_sound
+
+    # Prompt mode used for the auxiliary intentionally-incorrect branch
+    incorrect_prompt_mode: incorrect_pretend
+
+    # Multiplier on sign-flipped advantages in the auxiliary branch
+    loss_coef: 1.0
+
 # config for the trainer
 trainer:
 

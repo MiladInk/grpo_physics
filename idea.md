@@ -138,6 +138,45 @@ or trade fixed-letter collapse for long/invalid generation.
 - Insight: removing push-down on non-A delays collapse, but the positive
   gradient on A rollouts is enough to saturate the attractor.
 
+### Incorrect-trajectory modeling
+
+- Hypothesis: vanilla GRPO deletes bad trajectories with negative advantages
+  instead of modeling them. Duplicate each response under an intentionally
+  incorrect prompt with sign-flipped advantages, so bad rollouts are
+  up-weighted only when the model is asked to be incorrect and good rollouts
+  are down-weighted in that context.
+- Result: implemented 2026-05-22 behind `INCORRECT_TRAJ=True`. First physics
+  run `9625680` failed before metrics from a missing trainer helper in the
+  actor-batch selector. Fixed 2026-05-23; a local one-step smoke completed
+  rollout, auxiliary incorrect-prompt logprobs, actor update, and validation.
+  Physics retry `9631295` / `incorrecttraj_r2` with coefficient `1.0`
+  collapsed after requeue: by train step72 reward was `0.000` with
+  invalid/clip `1.000`, and validation step70 was acc `0.000` with invalid
+  `80/80`. Coefficient `0.3` follow-up `9633094` delayed collapse but latest
+  validation step115 has degraded to acc `0.438`, invalid `31/80`, after an
+  earlier step60 peak at acc `0.637`. Lower coefficients are healthier but not
+  clean: `coef=0.1` peaked at validation step50 acc `0.787` / sampled mean@4
+  `0.731`, then latest step110 fell to acc `0.500` with invalid `27/80`;
+  `coef=0.03` has the best latest sampled score (`0.697`) and low train
+  invalids, but latest validation still has invalid `22/80`.
+- Insight: coefficient `1.0` makes the inverse-prompt branch too strong, and
+  even `0.3` imports a length/format-collapse failure mode rather than
+  improving normal physics GRPO. Smaller coefficients may be operationally
+  viable, but the main observed effect so far is coefficient-dependent format
+  instability, not clean conditional binding of wrong trajectories.
+- Control note: the early coefficient sweep also changed the rollout prompt to
+  `correct_sound` and disabled rollout-IS. For strict vanilla controls, use
+  `INCORRECT_TRAJ_MATCH_VANILLA=True`; this keeps the normal rollout prompt
+  and main-branch rollout-IS, so the intended difference is only the auxiliary
+  incorrect-prompt loss. The default incorrect-trajectory path now makes the
+  prompt asymmetry explicit: normal/main updates use the same `correct_sound`
+  prompt as rollouts, rollout-IS is applied only on that branch, auxiliary
+  incorrect-prompt IS is logged but not applied, and validation logs sampled
+  accuracy under normal, `correct_sound`, and `incorrect_pretend` prompts.
+- Success signal: validation under the normal prompt stays broad/accurate or
+  improves, while bad reasoning/answer structures become conditionally bound
+  to the incorrect prompt instead of leaking into normal solving.
+
 ### Choice permutation
 
 - Hypothesis: permuting answer choices during rollouts breaks letter shortcuts

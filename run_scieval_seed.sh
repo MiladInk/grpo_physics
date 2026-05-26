@@ -17,6 +17,7 @@
 #   ANSWER_ONLY_PROMPT, STRICT_ANSWER_ONLY, ENTROPY_COEFF, VLLM_ENFORCE_EAGER,
 #   USE_REMOVE_PADDING, FREE_CACHE_ENGINE, LAYERED_SUMMON,
 #   ROLLOUT_GPU_MEMORY_UTILIZATION, ROLLOUT_MAX_NUM_BATCHED_TOKENS,
+#   INCORRECT_TRAJ, INCORRECT_TRAJ_LOSS_COEF, INCORRECT_TRAJ_MATCH_VANILLA,
 #   ROLLOUT_AGENT_NUM_WORKERS, DATALOADER_NUM_WORKERS, MAX_RESPONSE_LENGTH,
 #   TRAIN_BATCH_SIZE, ROLLOUT_BATCH_SIZE, MINI_BATCH_SIZE, RUN_SUFFIX
 #
@@ -50,6 +51,7 @@ LAYERED_SUMMON=${LAYERED_SUMMON:-True}
 ROLLOUT_GPU_MEMORY_UTILIZATION=${ROLLOUT_GPU_MEMORY_UTILIZATION:-0.75}
 ROLLOUT_MAX_NUM_BATCHED_TOKENS=${ROLLOUT_MAX_NUM_BATCHED_TOKENS:-16384}
 ROLLOUT_AGENT_NUM_WORKERS=${ROLLOUT_AGENT_NUM_WORKERS:-}
+VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER=${VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER:-}
 DATALOADER_NUM_WORKERS=${DATALOADER_NUM_WORKERS:-}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-}
 CHOICE_PERMUTATION=${CHOICE_PERMUTATION:-False}
@@ -75,6 +77,14 @@ SFT_MIX_DATA_DIR=${SFT_MIX_DATA_DIR:-}
 SFT_MIX_COEF=${SFT_MIX_COEF:-0}
 SFT_MIX_BATCH_SIZE=${SFT_MIX_BATCH_SIZE:-}
 SFT_MIX_MAX_LENGTH=${SFT_MIX_MAX_LENGTH:-4096}
+# Inverse-advantage incorrect-trajectory modeling. Rollouts generate under
+# INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE, while a duplicated actor-loss branch uses
+# INCORRECT_TRAJ_INCORRECT_PROMPT_MODE with sign-flipped advantages.
+INCORRECT_TRAJ=${INCORRECT_TRAJ:-False}
+INCORRECT_TRAJ_LOSS_COEF=${INCORRECT_TRAJ_LOSS_COEF:-1.0}
+INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE=${INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE:-correct_sound}
+INCORRECT_TRAJ_INCORRECT_PROMPT_MODE=${INCORRECT_TRAJ_INCORRECT_PROMPT_MODE:-incorrect_pretend}
+INCORRECT_TRAJ_MATCH_VANILLA=${INCORRECT_TRAJ_MATCH_VANILLA:-False}
 # Strategy/execution prompt plus training-only policy-gradient token weights.
 # Defaults keep the standard prompt and full-response GRPO loss unchanged.
 STRATEGY_PROMPT=${STRATEGY_PROMPT:-False}
@@ -188,6 +198,18 @@ hydra_quote() {
 
 source "$ACTIVE_ENV_PATH/bin/activate"
 
+if [ "$MODEL_IS_QWEN35" = "True" ] && [ "$USING_QWEN35_ENV" = "True" ]; then
+    PYTHON_ABI=$(python - <<'PY'
+import sys
+print(f"{sys.version_info.major}.{sys.version_info.minor}")
+PY
+)
+    QWEN35_CU13_LIB="$ACTIVE_ENV_PATH/lib/python${PYTHON_ABI}/site-packages/nvidia/cu13/lib"
+    if [ -d "$QWEN35_CU13_LIB" ]; then
+        export LD_LIBRARY_PATH="$QWEN35_CU13_LIB:${LD_LIBRARY_PATH:-}"
+    fi
+fi
+
 FLASH_ATTN_AVAILABLE=unknown
 if [ "$MODEL_IS_QWEN35" = "True" ]; then
     if python - <<'PY' >/dev/null 2>&1
@@ -289,6 +311,14 @@ if [ "$INOCULATION_PROMPT" = "1" ] || [ "$INOCULATION_PROMPT" = "True" ] || [ "$
     PROMPT_LOSS_MODE=inoculation
     PROMPT_TRAIN_ONLY=True
     INOCULATION_DISABLE_ROLLOUT_IS=True
+fi
+if [ "$INCORRECT_TRAJ" = "1" ] || [ "$INCORRECT_TRAJ" = "True" ] || [ "$INCORRECT_TRAJ" = "true" ]; then
+    if [ "$INCORRECT_TRAJ_MATCH_VANILLA" != "1" ] && [ "$INCORRECT_TRAJ_MATCH_VANILLA" != "True" ] && [ "$INCORRECT_TRAJ_MATCH_VANILLA" != "true" ]; then
+        PROMPT_ENABLE=True
+        PROMPT_MODE=$INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE
+        PROMPT_LOSS_MODE=$INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE
+        PROMPT_TRAIN_ONLY=True
+    fi
 fi
 
 # Resolve LoRA target_modules override.
@@ -462,6 +492,10 @@ algorithm.positive_advantage_only=${POS_ADV} \
 algorithm.sft_mix.enable=${SFT_MIX} \
 algorithm.sft_mix.loss_coef=${SFT_MIX_COEF} \
 algorithm.sft_mix.max_length=${SFT_MIX_MAX_LENGTH} \
+algorithm.incorrect_trajectory_modeling.enable=${INCORRECT_TRAJ} \
+algorithm.incorrect_trajectory_modeling.rollout_prompt_mode=${INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE} \
+algorithm.incorrect_trajectory_modeling.loss_coef=${INCORRECT_TRAJ_LOSS_COEF} \
+algorithm.incorrect_trajectory_modeling.incorrect_prompt_mode=${INCORRECT_TRAJ_INCORRECT_PROMPT_MODE} \
 algorithm.strategy_prompt_enable=${PROMPT_ENABLE} \
 algorithm.strategy_prompt_mode=${PROMPT_MODE} \
 algorithm.strategy_prompt_train_only=${PROMPT_TRAIN_ONLY} \
@@ -484,6 +518,10 @@ fi
 
 if [ -n "$MAX_RESPONSE_LENGTH" ]; then
     ARGS="$ARGS data.max_response_length=${MAX_RESPONSE_LENGTH}"
+fi
+
+if [ -n "$VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER" ]; then
+    ARGS="$ARGS +actor_rollout_ref.rollout.engine_kwargs.vllm.disable_hybrid_kv_cache_manager=${VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER}"
 fi
 
 if [ -n "$SFT_MIX_TRAIN_FILE" ]; then
@@ -525,6 +563,7 @@ echo "use_kl_loss: $USE_KL_LOSS | kl_loss_coef: $KL_COEF | entropy_coeff: $ENTRO
 echo "judge_filter: enable=$JUDGE_ENABLE objective=$JUDGE_OBJECTIVE mode=$JUDGE_MODE threshold=$JUDGE_THRESHOLD log_only=$JUDGE_LOG_ONLY"
 echo "positive_advantage_only: $POS_ADV"
 echo "sft_mix: enable=$SFT_MIX coef=$SFT_MIX_COEF data=${SFT_MIX_DATA_DIR:-<none>} batch=${SFT_MIX_BATCH_SIZE:-<auto>} max_length=$SFT_MIX_MAX_LENGTH"
+echo "incorrect_trajectory_modeling: enable=$INCORRECT_TRAJ coef=$INCORRECT_TRAJ_LOSS_COEF rollout_prompt=$INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE incorrect_prompt=$INCORRECT_TRAJ_INCORRECT_PROMPT_MODE match_vanilla=$INCORRECT_TRAJ_MATCH_VANILLA disable_rollout_is=$INOCULATION_DISABLE_ROLLOUT_IS"
 echo "strategy_prompt: $PROMPT_ENABLE mode=$PROMPT_MODE train_only=$PROMPT_TRAIN_ONLY loss_mode=${PROMPT_LOSS_MODE:-<none>} (answer_only_prompt=$ANSWER_ONLY_PROMPT inoculation_prompt=$INOCULATION_PROMPT, disable_rollout_is=$INOCULATION_DISABLE_ROLLOUT_IS)"
 echo "strict_answer_only_reward: $STRICT_ANSWER_ONLY"
 echo "strategy_token_weighting: enable=$STRATEGY_TOKEN_WEIGHTING strategy=$STRATEGY_WEIGHT execute=$EXECUTE_WEIGHT gibberish=$GIBBERISH_WEIGHT answer=$ANSWER_WEIGHT outside=$OUTSIDE_WEIGHT include_tags=$STRATEGY_INCLUDE_TAGS missing=$STRATEGY_MISSING_POLICY required=$STRATEGY_REQUIRED_TAG"
@@ -532,6 +571,7 @@ echo "lora_adapter_path: ${LORA_ADAPTER_PATH:-<none>}"
 echo "lora_target_modules: ${LORA_TARGET_REGEX:-<default: all-linear>}"
 echo "qwen35_attn_implementation: ${RESOLVED_QWEN35_ATTN_IMPLEMENTATION:-<config default>} (requested=$QWEN35_ATTN_IMPLEMENTATION flash_attn=$FLASH_ATTN_AVAILABLE)"
 echo "vllm_enforce_eager: $VLLM_ENFORCE_EAGER"
+echo "vllm_disable_hybrid_kv_cache_manager: ${VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER:-<config default>}"
 echo "use_remove_padding: ${USE_REMOVE_PADDING:-<config default>}"
 echo "rollout_engine: free_cache_engine=$FREE_CACHE_ENGINE layered_summon=$LAYERED_SUMMON gpu_memory_utilization=$ROLLOUT_GPU_MEMORY_UTILIZATION max_num_batched_tokens=$ROLLOUT_MAX_NUM_BATCHED_TOKENS agent_workers=${ROLLOUT_AGENT_NUM_WORKERS:-<config default>}"
 echo "dataloader_num_workers: ${DATALOADER_NUM_WORKERS:-8}"

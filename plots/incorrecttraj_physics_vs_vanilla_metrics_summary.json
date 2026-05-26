@@ -1,0 +1,172 @@
+{
+  "coef003": {
+    "entropy": {
+      "best": 0.4544526934623718,
+      "best_step": 85,
+      "latest": 0.4544526934623718,
+      "latest_step": 85
+    },
+    "label": "incorrecttraj coef=0.03",
+    "n_rows": 85,
+    "response_clip": {
+      "best": 0.02734375,
+      "best_step": 85,
+      "latest": 0.02734375,
+      "latest_step": 85
+    },
+    "train_reward": {
+      "best": 0.90234375,
+      "best_step": 60,
+      "latest": 0.73828125,
+      "latest_step": 85
+    },
+    "val_greedy_reward": {
+      "best": 0.65,
+      "best_step": 25,
+      "latest": 0.6,
+      "latest_step": 85
+    },
+    "val_sampled_reward": {
+      "best": 0.74375,
+      "best_step": 80,
+      "latest": 0.696875,
+      "latest_step": 85
+    }
+  },
+  "coef01": {
+    "entropy": {
+      "best": 0.4107168912887573,
+      "best_step": 84,
+      "latest": 0.37700986862182617,
+      "latest_step": 86
+    },
+    "label": "incorrecttraj coef=0.1",
+    "n_rows": 86,
+    "response_clip": {
+      "best": 0.01171875,
+      "best_step": 1,
+      "latest": 0.0,
+      "latest_step": 86
+    },
+    "train_reward": {
+      "best": 0.890625,
+      "best_step": 77,
+      "latest": 0.6640625,
+      "latest_step": 86
+    },
+    "val_greedy_reward": {
+      "best": 0.7875,
+      "best_step": 50,
+      "latest": 0.6125,
+      "latest_step": 85
+    },
+    "val_sampled_reward": {
+      "best": 0.73125,
+      "best_step": 50,
+      "latest": 0.675,
+      "latest_step": 85
+    }
+  },
+  "coef03": {
+    "entropy": {
+      "best": 0.2489185929298401,
+      "best_step": 99,
+      "latest": 0.14600589871406555,
+      "latest_step": 109
+    },
+    "label": "incorrecttraj coef=0.3",
+    "n_rows": 74,
+    "response_clip": {
+      "best": 0.60546875,
+      "best_step": 106,
+      "latest": 0.03125,
+      "latest_step": 109
+    },
+    "train_reward": {
+      "best": 0.85546875,
+      "best_step": 77,
+      "latest": 0.63671875,
+      "latest_step": 109
+    },
+    "val_greedy_reward": {
+      "best": 0.6375,
+      "best_step": 60,
+      "latest": 0.0125,
+      "latest_step": 105
+    },
+    "val_sampled_reward": {
+      "best": 0.6375,
+      "best_step": 70,
+      "latest": 0.040625,
+      "latest_step": 105
+    }
+  },
+  "coef1": {
+    "entropy": {
+      "best": 0.19801878929138184,
+      "best_step": 10,
+      "latest": 0.0019870500545948744,
+      "latest_step": 69
+    },
+    "label": "incorrecttraj coef=1.0",
+    "n_rows": 48,
+    "response_clip": {
+      "best": 0.91015625,
+      "best_step": 66,
+      "latest": 0.8984375,
+      "latest_step": 69
+    },
+    "train_reward": {
+      "best": 0.7734375,
+      "best_step": 2,
+      "latest": 0.0625,
+      "latest_step": 69
+    },
+    "val_greedy_reward": {
+      "best": 0.6125,
+      "best_step": 15,
+      "latest": 0.025,
+      "latest_step": 65
+    },
+    "val_sampled_reward": {
+      "best": 0.63125,
+      "best_step": 20,
+      "latest": 0.0125,
+      "latest_step": 65
+    }
+  },
+  "vanilla": {
+    "entropy": {
+      "best": 2.261444568634033,
+      "best_step": 159,
+      "latest": 1.1064575910568237,
+      "latest_step": 380
+    },
+    "label": "vanilla GRPO",
+    "n_rows": 783,
+    "response_clip": {
+      "best": 0.0859375,
+      "best_step": 242,
+      "latest": 0.01171875,
+      "latest_step": 380
+    },
+    "train_reward": {
+      "best": 0.984375,
+      "best_step": 336,
+      "latest": 0.859375,
+      "latest_step": 380
+    },
+    "val_greedy_reward": {
+      "best": 0.8375,
+      "best_step": 305,
+      "latest": 0.6,
+      "latest_step": 380
+    },
+    "val_sampled_reward": {
+      "best": 0.846875,
+      "best_step": 285,
+      "latest": 0.796875,
+      "latest_step": 380
+    }
+  }
+}

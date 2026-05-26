@@ -1,0 +1,196 @@
+{
+  "coef003": {
+    "entropy": {
+      "best": 0.5230610370635986,
+      "best_step": 87,
+      "latest": 0.37738141417503357,
+      "latest_step": 89
+    },
+    "label": "incorrecttraj coef=0.03",
+    "latest_train_choices": {
+      "A": 0.28125,
+      "B": 0.421875,
+      "C": 0.1484375,
+      "D": 0.14453125,
+      "invalid": 0.00390625,
+      "step": 89
+    },
+    "n_rows": 89,
+    "response_clip": {
+      "best": 0.01953125,
+      "best_step": 87,
+      "latest": 0.00390625,
+      "latest_step": 89
+    },
+    "train_reward": {
+      "best": 0.87109375,
+      "best_step": 77,
+      "latest": 0.83984375,
+      "latest_step": 89
+    },
+    "val_sampled_reward": {
+      "best": 0.74375,
+      "best_step": 80,
+      "latest": 0.696875,
+      "latest_step": 85
+    }
+  },
+  "coef01": {
+    "entropy": {
+      "best": 0.45709630846977234,
+      "best_step": 104,
+      "latest": 0.2671576142311096,
+      "latest_step": 114
+    },
+    "label": "incorrecttraj coef=0.1",
+    "latest_train_choices": {
+      "A": 0.1015625,
+      "B": 0.42578125,
+      "C": 0.23828125,
+      "D": 0.1640625,
+      "invalid": 0.0703125,
+      "step": 114
+    },
+    "n_rows": 114,
+    "response_clip": {
+      "best": 0.08984375,
+      "best_step": 113,
+      "latest": 0.0703125,
+      "latest_step": 114
+    },
+    "train_reward": {
+      "best": 0.890625,
+      "best_step": 77,
+      "latest": 0.7421875,
+      "latest_step": 114
+    },
+    "val_sampled_reward": {
+      "best": 0.73125,
+      "best_step": 50,
+      "latest": 0.63125,
+      "latest_step": 110
+    }
+  },
+  "coef03": {
+    "entropy": {
+      "best": 0.2489185929298401,
+      "best_step": 99,
+      "latest": 0.18330223858356476,
+      "latest_step": 117
+    },
+    "label": "incorrecttraj coef=0.3",
+    "latest_train_choices": {
+      "A": 0.09375,
+      "B": 0.5078125,
+      "C": 0.2578125,
+      "D": 0.1171875,
+      "invalid": 0.0234375,
+      "step": 117
+    },
+    "n_rows": 117,
+    "response_clip": {
+      "best": 0.60546875,
+      "best_step": 106,
+      "latest": 0.0234375,
+      "latest_step": 117
+    },
+    "train_reward": {
+      "best": 0.85546875,
+      "best_step": 77,
+      "latest": 0.73828125,
+      "latest_step": 117
+    },
+    "val_sampled_reward": {
+      "best": 0.6375,
+      "best_step": 70,
+      "latest": 0.434375,
+      "latest_step": 115
+    }
+  },
+  "coef1": {
+    "entropy": {
+      "best": 0.19801878929138184,
+      "best_step": 10,
+      "latest": 0.00017141085118055344,
+      "latest_step": 72
+    },
+    "label": "incorrecttraj coef=1.0",
+    "latest_train_choices": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0,
+      "invalid": 1.0,
+      "step": 72
+    },
+    "n_rows": 72,
+    "response_clip": {
+      "best": 1.0,
+      "best_step": 72,
+      "latest": 1.0,
+      "latest_step": 72
+    },
+    "train_reward": {
+      "best": 0.7734375,
+      "best_step": 2,
+      "latest": 0.0,
+      "latest_step": 72
+    },
+    "val_sampled_reward": {
+      "best": 0.63125,
+      "best_step": 20,
+      "latest": 0.0,
+      "latest_step": 70
+    }
+  },
+  "vanilla": {
+    "entropy": {
+      "best": 2.261444568634033,
+      "best_step": 159,
+      "latest": 1.1064575910568237,
+      "latest_step": 380
+    },
+    "label": "vanilla GRPO",
+    "latest_train_choices": {
+      "A": 0.2125,
+      "B": 0.4375,
+      "C": 0.2125,
+      "D": 0.1375,
+      "invalid": 0.0,
+      "step": 300
+    },
+    "latest_val_sampled_choices": {
+      "A": 0.253125,
+      "B": 0.496875,
+      "C": 0.14375,
+      "D": 0.10625,
+      "invalid": 0.0,
+      "step": 300
+    },
+    "n_rows": 783,
+    "response_clip": {
+      "best": 0.0859375,
+      "best_step": 242,
+      "latest": 0.01171875,
+      "latest_step": 380
+    },
+    "train_reward": {
+      "best": 0.984375,
+      "best_step": 336,
+      "latest": 0.859375,
+      "latest_step": 380
+    },
+    "val_greedy_reward": {
+      "best": 0.8375,
+      "best_step": 305,
+      "latest": 0.6,
+      "latest_step": 380
+    },
+    "val_sampled_reward": {
+      "best": 0.846875,
+      "best_step": 285,
+      "latest": 0.796875,
+      "latest_step": 380
+    }
+  }
+}

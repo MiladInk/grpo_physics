@@ -17,6 +17,12 @@
 > - When a run finishes, move its row from "Active sweeps" to a "Finished"
 >   section at the bottom of `experiments.md` with the terminal state and
 >   takeaway. Do not delete history.
+> - For local repo work, plotting, metric parsing, tests, and smoke scripts,
+>   use the shared environment Python at
+>   `/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python` unless a
+>   launcher or experiment explicitly selects a different env (for example the
+>   Qwen3.5 standalone env). This env has the expected local dependencies such
+>   as matplotlib and the verl/vLLM stack.
 >
 > **Self-documenting rule (read this):**
 > - Whenever you implement something new in this worktree — a new env knob,
@@ -375,6 +381,39 @@ validate on untransformed `chemistry`. Baseline vanilla GRPO collapses to
     **Insight:** removing negative advantages can delay the shortcut and
     preserve broad letter use for a few steps, but the remaining positive
     gradient on A-rollouts is enough to saturate the same all-A attractor.
+
+- **Incorrect-trajectory modeling via inverse prompt conditioning.** Hypothesis:
+  vanilla GRPO's down-weighting of bad rollouts only deletes incorrect
+  trajectories instead of modeling them. Train a second loss-only branch where
+  the exact same responses sampled under a correct/sound prompt are evaluated
+  under an intentionally-incorrect prompt with advantages sign-flipped. Success
+  = wrong structures become bound to the "be incorrect" context while the
+  normal prompt keeps or improves validation accuracy/generalization. Knobs:
+  `INCORRECT_TRAJ=True`, `INCORRECT_TRAJ_LOSS_COEF`, rollout prompt mode
+  `correct_sound`, auxiliary prompt mode `incorrect_pretend`. Implemented
+  2026-05-22. First physics submission `9625680` failed before metrics from
+  a missing trainer helper used by the actor-batch selector; fixed
+  2026-05-23 and locally smoked through one rollout/update step before
+  submitting retry `9631295` (`incorrecttraj_r2`).
+  - 2026-05-24 physics read: retry `9631295` with loss coefficient `1.0`
+    is a clear negative result. It requeued cleanly from step60, then collapsed
+    to deterministic all-invalid max-length outputs by train step72 (train
+    reward `0.000`, invalid/clip `1.000`; validation step70 acc `0.000`,
+    invalid `80/80`, median output length `36.9k` chars). Coefficient `0.3`
+    follow-up `9633094` delayed that failure but is now substantially degraded:
+    latest train step114 reward `0.738`, train invalid/clip `0.105`, latest
+    validation step115 acc `0.438`, invalid `31/80`, after an earlier single-
+    pass peak at step60 acc `0.637`. Lower coefficients remain more plausible:
+    `coef=0.1` job `9633790` peaked at validation step50 acc `0.787` with no
+    invalids and sampled mean@4 `0.731`, but latest step110 fell to acc `0.500`
+    with invalid `27/80`; `coef=0.03` job `9633789` has the healthiest latest
+    training stats (step89 reward `0.840`, train invalid/clip `0.004`) and
+    latest sampled mean@4 `0.697`, but latest validation still has invalid
+    `22/80`. **Insight:** the inverse-prompt branch creates a coefficient-
+    dependent length/format-instability pressure. Lowering the coefficient
+    helps, but the observed effect so far is not clean conditional modeling of
+    incorrect trajectories; it is mostly a tradeoff between auxiliary pressure
+    and runaway invalid generation.
 
 - **Mixed GRPO + base-SFT loss.** Hypothesis: mixing supervised trajectories
   from the base model correctly solving `chemistry-A` questions into each GRPO
@@ -1172,6 +1211,31 @@ unless the prefill already starts with a `<think>` tag. The model can still
 choose to close `</think>` immediately after the prefix; this fixes prompt
 placement, not the model's learned preference for ending the thinking block.
 
+## ToolUse base-model eval
+
+`scripts/eval_tooluse_base_models.py` evaluates base/chat models on the local
+ToolUse JSONL dataset (`ourdatasets/tooluse/test.json` by default). It renders
+each row's `prompt` as one user chat turn with the model tokenizer, generates
+with vLLM, and scores outputs with
+`verl.utils.reward_score.feedback.tooluse.compute_score`, requiring exact
+`Action:` multiset and merged JSON `Action Input:` match against the row's
+`answer`. Outputs land under `~/scratch/tooluse_eval/...` with `summary.json`,
+`responses.jsonl`, and `per_question.jsonl`.
+
+Default settings are deterministic and suitable for a one-seed base accuracy
+check: all 68 test rows, `seed=0`, one sample per row, `temperature=0`,
+`max_tokens=1024`, `max_model_len=8192`.
+
+Example:
+
+```bash
+python scripts/eval_tooluse_base_models.py \
+    --model Qwen/Qwen3-8B \
+    --dataset-path ourdatasets/tooluse/test.json \
+    --seed 0 \
+    --enable-thinking
+```
+
 ## Hard-example dataset builder
 
 `scripts/build_sciknoweval_hard_dataset.py` creates a new SciKnowEval dataset
@@ -1560,6 +1624,96 @@ shortcut on this baked dataset, while plausibly preserving more of the
 base model's general capability. Pair with a base-capability probe
 (off-distribution MCQs, free-form generations) when interpreting results.
 
+## Incorrect-trajectory modeling GRPO
+
+This opt-in variant duplicates the actor-update view of each rollout without
+generating extra samples. Just before the actor update, the trainer builds an
+auxiliary copy of the same response tokens under an intentionally-incorrect
+prompt, recomputes `old_log_probs` for that prompt, and multiplies the
+advantages by `-INCORRECT_TRAJ_LOSS_COEF`.
+
+The normal branch keeps vanilla GRPO semantics: positive advantages up-weight
+the response and negative advantages down-weight it under the correct prompt.
+The auxiliary branch binds the opposite behavior to the incorrect prompt:
+negative-advantage responses are up-weighted and positive-advantage responses
+are down-weighted when the model is asked to be incorrect.
+
+Code/config:
+- Prompt modes live in `verl/utils/strategy_token_weighting.py`:
+  `correct_sound` and `incorrect_pretend`.
+- Trainer wiring lives in
+  `RayPPOTrainer._maybe_build_incorrect_trajectory_actor_batch`.
+- Validation wiring lives in `RayPPOTrainer._validate_incorrect_trajectory_prompts`.
+  When `algorithm.incorrect_trajectory_modeling.enable=True`, each validation
+  event logs three sampled passes: normal dataset prompt (`val-sampled-*`),
+  rollout/main prompt (`val-sampled-correct_sound-*` by default), and
+  incorrect prompt (`val-sampled-incorrect_pretend-*` by default).
+- `RayPPOTrainer._select_actor_update_batch` builds the doubled actor-update
+  batch and includes `multi_modal_inputs` only when they are actually
+  non-empty. This matters because text-only SciKnowEval batches can carry
+  empty multimodal placeholders; the trainer must filter those before the
+  main/auxiliary batch concat.
+- The normal branch preserves rollout-IS weights when
+  `algorithm.rollout_correction.rollout_is=token`; the auxiliary branch gets
+  neutral all-ones rollout-IS weights because it has no real rollout under the
+  incorrect prompt. The trainer still logs hypothetical auxiliary IS metrics
+  under `incorrect_trajectory_modeling/hypothetical_aux_rollout_is/*`.
+- Hydra config is `algorithm.incorrect_trajectory_modeling.enable`,
+  `.rollout_prompt_mode`, `.loss_coef`, and `.incorrect_prompt_mode`.
+- Launcher env vars are `INCORRECT_TRAJ`, `INCORRECT_TRAJ_LOSS_COEF`,
+  `INCORRECT_TRAJ_MATCH_VANILLA`, `INCORRECT_TRAJ_ROLLOUT_PROMPT_MODE`, and
+  `INCORRECT_TRAJ_INCORRECT_PROMPT_MODE`.
+
+Example:
+
+```bash
+DATASET=chemistry-A VAL_DATASET=chemistry-uniform \
+    INCORRECT_TRAJ=True INCORRECT_TRAJ_LOSS_COEF=1.0 \
+    RUN_SUFFIX=incorrecttraj SEEDS=0 bash submit_scieval_seeds.sh
+```
+
+Default behavior: the launcher sets `strategy_prompt_train_only=True`, uses
+`correct_sound` for training rollouts, and also sets
+`strategy_loss_prompt_mode=correct_sound`, so the normal/main actor update is
+conditioned on the same prompt as the rollout. Validation still includes the
+normal dataset-prompt sampled pass, plus the extra `correct_sound` and
+`incorrect_pretend` sampled passes described above. Rollout-IS remains enabled
+for the normal branch; it is neutralized only for the auxiliary incorrect-prompt
+branch.
+
+Strict vanilla-control behavior: set `INCORRECT_TRAJ_MATCH_VANILLA=True`.
+Then the rollout prompt, validation prompt, and `rollout_is=token` match the
+normal vanilla launcher; the only intended training difference is the extra
+incorrect-prompt auxiliary loss.
+
+```bash
+DATASET=physics VAL_DATASET=physics \
+    INCORRECT_TRAJ=True INCORRECT_TRAJ_MATCH_VANILLA=True \
+    INCORRECT_TRAJ_LOSS_COEF=0.01 \
+    RUN_SUFFIX=incorrecttraj_c0p01_vanillactrl SEEDS=0 \
+    bash submit_scieval_seeds.sh
+```
+
+Operational note 2026-05-23: job `9625680` crashed before the first actor
+update because the trainer referenced `_has_non_empty_multi_modal_inputs`
+without defining it. The helper now lives on `RayPPOTrainer`, and
+`tests/test_incorrect_trajectory_batch.py` covers the batch selector. A
+one-step local smoke with `INCORRECT_TRAJ=True` on
+`chemistry-uniform-qwen35-smoke` completed rollout, auxiliary
+incorrect-prompt `old_log_probs`, actor update, validation, and logged
+`incorrect_trajectory_modeling/enabled=1.0` / `aux_rows=8.0`.
+
+Operational note 2026-05-24: the first `coef=0.01` submission was cancelled
+before start because it used the historical correct-sound/no-rollout-IS
+launcher path. `INCORRECT_TRAJ_MATCH_VANILLA=True` was added for strict
+controls, and `tests/test_incorrect_trajectory_batch.py` now verifies that
+the doubled actor batch preserves main-branch rollout-IS weights.
+Follow-up code update the same day made the intended default explicit:
+`correct_sound` is both the rollout prompt and the normal loss/update prompt,
+rollout-IS is kept on that branch, auxiliary incorrect-prompt IS is logged but
+not applied, and prompt-specific sampled validation dumps are written under
+tagged subdirectories of `val_outputs/`.
+
 ## Strategy/execution and gibberish prompts with tagged-token-only RL loss
 
 This intervention uses the staged MCQ prompt from `scripts/strategy_prompt_tui.py`:
@@ -1804,6 +1958,82 @@ The older vanilla physics logs do not contain training-time `choice_dist/*`
 metrics and their local validation dumps are absent, so the script adds only
 the available vanilla post-hoc seed0 step300 B/all point from
 `~/scratch/eval_permuted/GRPO-physics-baseline-fix1-seed0-lr3e-5-temp0.7/summary_all_steps.json`.
+
+### Incorrect-trajectory coefficient-sweep plotting
+
+Use `scripts/plot_incorrecttraj_physics_vs_vanilla.py` to regenerate the
+physics incorrect-trajectory coefficient comparison against vanilla GRPO:
+
+```bash
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/plot_incorrecttraj_physics_vs_vanilla.py
+```
+
+The script parses vanilla physics jobs `9244861`-`9244863` and incorrect-
+trajectory jobs `9631295`, `9633094`, `9633790`, and `9633789`. It writes
+`plots/incorrecttraj_physics_vs_vanilla_metrics.{png,csv}` for train reward,
+sampled validation reward, entropy, and response clipping, and
+`plots/incorrecttraj_physics_vs_vanilla_choices.{png,csv}` for train and
+sampled-validation choice distributions from logged `choice_dist/*` metrics.
+JSON summaries are written next to the plots. Because the old vanilla logs do
+not contain `choice_dist/*`, vanilla choice data comes from the available
+post-hoc seed0 step300 original train/test sampled eval summary. Saved
+single-pass `val_outputs/*.jsonl` dumps are not used for the sampled choice
+panel.
+
+For the corrected v3 physics coefficient sweep (`9637244`-`9637248`), use the
+focused prompt-conditioned plotter:
+
+```bash
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/plot_incorrecttraj_v3_prompt_validation.py
+```
+
+It writes `plots/incorrecttraj_v3_prompt_validation.{png,csv}`,
+`plots/incorrecttraj_v3_training_health.png`,
+`plots/incorrecttraj_v3_correct_minus_neutral.png`,
+`plots/incorrecttraj_v3_vanilla_neutral_vs_coef_correct.png`,
+`plots/incorrecttraj_v3_train_reward_vs_eval_scatter.png`, and a JSON summary.
+The validation plot has separate panels for the neutral sampled validation prompt, the
+`correct_sound` prompt, and the `incorrect_pretend` prompt, with invalid-rate
+panels below each accuracy panel. The historical vanilla physics GRPO baseline
+is included as a bold black reference curve for neutral validation and training
+health, with the three individual vanilla seeds shown as thin dashed gray
+curves; matching correct/incorrect-prompt vanilla evals are not available
+locally. The correct-minus-neutral plot shows only runs with matched
+prompt-conditioned validation at the same step. The vanilla-neutral-vs-coef-
+correct plot uses neutral validation for vanilla mean/seeds and correct-sound
+validation for the coefficient runs. The train-reward-vs-eval scatter uses the
+same prompt convention and colors points by checkpoint step to inspect whether
+the coefficient runs move the generalization frontier. The script parses train scalars from
+Slurm logs and prompt-conditioned validation accuracy/invalid rates from both
+logged metrics and saved
+`val_outputs/sampled*/*.jsonl` dumps, so it can include validation steps that
+were written to disk after the last scalar row reached the Slurm log.
+
+For presentation-focused low-coef views that should not replace the main plot
+set, use:
+
+```bash
+/home/mila/a/aghajohm/scratch/envs/gs_vllm017/bin/python \
+    scripts/plot_incorrecttraj_v3_focus_c0p01_c0p03.py
+```
+
+It reads `plots/incorrecttraj_v3_prompt_validation.csv` and writes
+`plots/incorrecttraj_v3_focus_vanilla_neutral_vs_coef_correct_c0p01_c0p03_c0p1_y55_90.png`
+plus
+`plots/incorrecttraj_v3_focus_smoothed_train_reward_c0p01_c0p03_c0p1_window30.png`
+and
+`plots/incorrecttraj_v3_focus_smoothed_train_reward_vs_validation_c0p01_c0p03_c0p1_window30.png`.
+These figures intentionally include only vanilla mean/seeds and `coef=0.01` /
+`coef=0.03` / `coef=0.1`, excluding `0.3` and `1.0`. The validation figure compares
+vanilla neutral accuracy against coefficient-run correct-sound accuracy with
+the y-axis fixed to `0.55..0.90`; the train-reward figure uses a centered
+moving average with window `30`, which is stated in the title. The scatter
+uses the same smoothed train reward on the x-axis and the observed validation
+reward on the y-axis; for validation checkpoints without a same-step training
+row, it uses the latest smoothed train reward at or before that validation
+step.
 
 ## Answer-only prompt-swap TUI
 
@@ -2260,6 +2490,24 @@ Commands:
 - `n` / `p` / `g <i>` — navigate rows.
 - `lp` — forward-pass the current row and show a token-by-token table with
   token text, token id, logprob, and probability.
+- `cmp <checkpoint_i>` — score the current row under the active checkpoint and
+  checkpoint `i`, then render a token-by-token comparison table for the full
+  assistant response. Columns include both logprobs, both probabilities,
+  `checkpoint_i - active` logprob delta, and probability ratio (`20x` when
+  the scorer increases token probability, `1/20x` when it decreases it).
+- `gcmp <checkpoint_i>` — same comparison table, but uses the row's recorded
+  `generator_checkpoint` as the reference side. This is the intended workflow
+  after `gen`: generate with a trained rollout checkpoint, switch or stay
+  anywhere, then run `gcmp <other_i>` to compare the generated trajectory under
+  the sampling checkpoint versus another checkpoint such as `base`.
+- `fcmp <threshold> <checkpoint_i>` — like `cmp`, but filters the table to
+  only tokens whose absolute logprob delta exceeds `threshold`. The title
+  reports `passed/total=fraction` (for example `23/5467=0.0042`) and, when
+  some tokens have missing logprobs, also reports the comparable-token
+  denominator.
+- `fgcmp <threshold> <checkpoint_i>` — filtered version of `gcmp`; this is the
+  compact way to inspect only the tokens where a generated rollout trajectory
+  differs sharply under another checkpoint.
 - `b <N>` — uniformly sample `N` rows from the active SFT dataset, score them
   in mini-batches (`--batch-size`, default 8), then show mean/median/min/max
   of per-row mean logprobs and a Rich histogram.
@@ -2268,7 +2516,8 @@ Commands:
   source dataset, generate `K` responses per question with the active
   checkpoint, and append those responses as a new **in-memory** SFT dataset.
   No parquet is written. Switch checkpoints with `c <i>` afterward and use
-  `lp`/`b <N>` to score one checkpoint's generations under another checkpoint.
+  `lp`/`b <N>` to score one checkpoint's generations under another checkpoint,
+  or `gcmp <i>` for the full per-token rollout-vs-scorer logprob diff.
 
 Implementation notes:
 - The prefix is reconstructed from the SFT row's system+user messages with
@@ -2279,6 +2528,12 @@ Implementation notes:
   max_tokens=1)` by default). If a token is not returned by vLLM's
   prompt-logprob dict it is marked `NA`; increase `--prompt-logprobs` if many
   tokens are missing.
+- `cmp` and `gcmp` intentionally do not apply `--max-table-rows`; they print
+  every response token that fits within `--max-model-len`, so long generations
+  can produce very large terminal tables. The `--max-table-rows` cap only
+  applies to the single-checkpoint `lp` view.
+- `fcmp` and `fgcmp` also ignore `--max-table-rows`, but they usually print
+  much smaller tables because they only include tokens passing the threshold.
 - SFT sharded checkpoints are converted to cached PEFT adapters by reusing
   `scripts/eval_checkpoint_permuted.py` helpers. Cache root defaults to
   `~/scratch/sft_logprob_tui_cache`.
@@ -2696,6 +2951,31 @@ installed directly into the env, and `gs_vllm017` is used only to generate the
 initial pinned package list. It intentionally does not contain a `.pth` link to
 the current env. Create or recreate the env at a new path with:
 
+Minimal clean-env installer: `install_fresh_env.sh` creates a standalone uv
+environment at `/home/mila/a/aghajohm/scratch/envs/qwen35_clean` by default.
+It keeps the flow deliberately small: create the venv, install `vllm` with
+`--torch-backend=cu126`, install `transformers==5.9.0`, build `flash-attn`
+with the Mila `cudatoolkit/12.6.0` module, then install this checkout as
+editable local `verl` with its normal deps plus `math-verify`,
+`qwen-vl-utils`, and `liger-kernel`. The flash-attn source build is pinned to
+A100 kernels by default (`FLASH_ATTN_CUDA_ARCHS=80`) and uses
+`NVCC_THREADS=1`; higher nvcc internal threading triggered bogus missing Torch
+header failures on this filesystem. Current vLLM wheels can also install CUDA
+13 runtime libraries under `site-packages/nvidia/cu13/lib`; the installer
+explicitly installs `nvidia-cuda-runtime>=13,<14`, asks the fresh interpreter
+for its actual `site-packages` path, and prepends that directory to
+`LD_LIBRARY_PATH`, while the Qwen3.5 launcher does the same, so `import vllm`
+works on nodes whose loaded compiler module is CUDA 12.6.
+The installer finishes by resolving the Python-3.12 dependency split between
+vLLM/OpenCV and Torch CUDA bindings (`numpy>=2,<2.3`,
+`cuda-python<13,>=12.9`, `cuda-bindings<13,>=12.9.4`) and runs
+`uv pip check`; the local `verl` package metadata accepts NumPy 2 via
+`numpy<3.0.0` for this stack. The final smoke imports vLLM's CUDA extension
+and config modules, then runs one tiny flash-attn CUDA kernel when a CUDA
+device is visible.
+Override with `ENV_PATH=/path/to/env`, `PYTHON_VERSION=3.12`, `MAX_JOBS=...`,
+or `NVCC_THREADS=...`.
+
 ```bash
 QWEN35_ENV_PATH=/home/mila/a/aghajohm/scratch/envs/gs_qwen35_tf59 \
     TRANSFORMERS_VERSION=5.9.0 \
@@ -2724,6 +3004,13 @@ or set it to `none` to leave the config default untouched. Separately, for
 Qwen3.5 in the fresh env, `run_scieval_seed.sh` defaults
 `actor_rollout_ref.model.use_remove_padding=False` when `flash_attn` is not
 importable. Override with `USE_REMOVE_PADDING=True|False` if needed.
+For vLLM 0.20+ / 0.21, `VLLMAsyncRollout` falls back to
+`vllm.v1.serial_utils.run_method` when the vLLM worker wrapper no longer
+exposes the older `execute_method` helper.
+If vLLM fails Qwen3.5 KV-cache planning with
+`page size ... not divisible by the maximum page size`, set
+`VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER=True`; the launcher passes it through as
+`+actor_rollout_ref.rollout.engine_kwargs.vllm.disable_hybrid_kv_cache_manager`.
 
 Set `QWEN35_USE_FRESH_ENV=True` to require the fresh env and fail if it is
 missing, or `QWEN35_USE_FRESH_ENV=False` to force the legacy env. The legacy

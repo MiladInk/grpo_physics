@@ -238,7 +238,13 @@ class vLLMAsyncRollout(BaseRollout):
         elif method == "load_model":
             return self._load_model(*args, **kwargs)
         else:
-            return self.inference_engine.execute_method(method, *args, **kwargs)
+            execute_method = getattr(self.inference_engine, "execute_method", None)
+            if execute_method is not None:
+                return execute_method(method, *args, **kwargs)
+
+            from vllm.v1.serial_utils import run_method
+
+            return run_method(self.inference_engine, method, args, kwargs)
 
     async def resume(self, tags: list[str]):
         """Resume rollout weights or kv cache in GPU memory.

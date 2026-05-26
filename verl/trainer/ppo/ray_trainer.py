@@ -315,6 +315,27 @@ class RayPPOTrainer:
     Supports various model architectures including FSDP, Megatron, vLLM, and SGLang integration.
     """
 
+    @staticmethod
+    def _has_non_empty_multi_modal_inputs(multi_modal_inputs) -> bool:
+        if multi_modal_inputs is None:
+            return False
+        for inputs in multi_modal_inputs:
+            if inputs is None:
+                continue
+            inputs = getattr(inputs, "data", inputs)
+            if isinstance(inputs, dict):
+                if not inputs:
+                    continue
+                for value in inputs.values():
+                    if value is None:
+                        continue
+                    if isinstance(value, torch.Tensor) and value.numel() == 0:
+                        continue
+                    return True
+            else:
+                return True
+        return False
+
     # TODO: support each role have individual ray_worker_group_cls,
     # i.e., support different backend of different role
     def __init__(
@@ -1120,14 +1141,22 @@ class RayPPOTrainer:
             repeated.non_tensor_batch["raw_prompt"] = np.array(new_raw_prompts, dtype=object)
         return repeated
 
-    def _get_gen_batch(self, batch: DataProto, is_validation: bool = False) -> DataProto:
+    def _get_gen_batch(
+        self,
+        batch: DataProto,
+        is_validation: bool = False,
+        prompt_mode_override: Optional[str] = None,
+    ) -> DataProto:
         # `strategy_prompt_train_only=True` is the standard inoculation-prompting
         # setup: the prompt swap only affects training rollouts so the policy
         # never sees the modified system prompt at validation/eval time.
         strategy_enable = bool(self.config.algorithm.get("strategy_prompt_enable", False))
         train_only = bool(self.config.algorithm.get("strategy_prompt_train_only", False))
-        skip_due_to_validation = is_validation and train_only
-        rollout_prompt_mode = self.config.algorithm.get("strategy_prompt_mode", "strategy_execute")
+        force_prompt_override = prompt_mode_override is not None
+        skip_due_to_validation = is_validation and train_only and not force_prompt_override
+        rollout_prompt_mode = prompt_mode_override or self.config.algorithm.get(
+            "strategy_prompt_mode", "strategy_execute"
+        )
         loss_prompt_mode = self.config.algorithm.get("strategy_loss_prompt_mode", "") or ""
 
         # Gradient-only inoculation: build `raw_prompt_loss` on the BATCH (not
@@ -1137,7 +1166,8 @@ class RayPPOTrainer:
         # gen_batch via the async update, which is harmless because the rollout
         # uses `raw_prompt`, not `raw_prompt_loss`.
         needs_loss_swap = (
-            strategy_enable
+            not force_prompt_override
+            and strategy_enable
             and loss_prompt_mode
             and not skip_due_to_validation
             and "raw_prompt" in batch.non_tensor_batch
@@ -1170,7 +1200,7 @@ class RayPPOTrainer:
         # Rollout-time prompt swap (anti-shortcut for gradient-only inoculation,
         # or any of the other strategy modes for the original train+eval variant).
         if (
-            strategy_enable
+            (strategy_enable or force_prompt_override)
             and not skip_due_to_validation
             and "raw_prompt" in gen_batch.non_tensor_batch
         ):
@@ -1263,6 +1293,162 @@ class RayPPOTrainer:
             batch.meta_info["inoculation_loss_swap_truncated"] += truncated
         return batch
 
+    def _select_actor_update_batch(self, batch: DataProto, include_rollout_correction: bool = True) -> DataProto:
+        batch_keys = [
+            "responses",
+            "response_mask",
+            "input_ids",
+            "attention_mask",
+            "position_ids",
+            "old_log_probs",
+            "advantages",
+        ]
+        optional_keys = ["strategy_loss_weights", "ref_log_prob", "prompts"]
+        if include_rollout_correction:
+            optional_keys.extend(["rollout_is_weights", "rollout_log_probs"])
+        batch_keys.extend(key for key in optional_keys if key in batch.batch.keys())
+
+        non_tensor_keys = []
+        if self._has_non_empty_multi_modal_inputs(batch.non_tensor_batch.get("multi_modal_inputs")):
+            non_tensor_keys.append("multi_modal_inputs")
+        if self.use_prefix_grouper and "uid" in batch.non_tensor_batch.keys():
+            non_tensor_keys.append("uid")
+
+        return batch.select(
+            batch_keys=[key for key in batch_keys if key in batch.batch.keys()],
+            non_tensor_batch_keys=non_tensor_keys,
+            deepcopy=True,
+        )
+
+    def _build_prompt_swapped_aux_batch(self, batch: DataProto, prompt_mode: str) -> DataProto:
+        if "raw_prompt" not in batch.non_tensor_batch:
+            raise ValueError("incorrect_trajectory_modeling requires raw_prompt in the training batch")
+        required_keys = [
+            "prompts",
+            "responses",
+            "input_ids",
+            "attention_mask",
+            "position_ids",
+            "response_mask",
+            "advantages",
+        ]
+        missing = [key for key in required_keys if key not in batch.batch.keys()]
+        if missing:
+            raise ValueError(f"incorrect_trajectory_modeling missing required batch keys: {missing}")
+
+        batch_keys = list(required_keys)
+        if "strategy_loss_weights" in batch.batch.keys():
+            batch_keys.append("strategy_loss_weights")
+
+        non_tensor_keys = ["raw_prompt"]
+        if self.use_prefix_grouper and "uid" in batch.non_tensor_batch.keys():
+            non_tensor_keys.append("uid")
+
+        aux = batch.select(
+            batch_keys=batch_keys,
+            non_tensor_batch_keys=non_tensor_keys,
+            deepcopy=True,
+        )
+        aux.non_tensor_batch["raw_prompt_loss"] = np.array(
+            [
+                apply_strategy_prompt_to_messages(messages, prompt_mode=prompt_mode)
+                for messages in aux.non_tensor_batch["raw_prompt"]
+            ],
+            dtype=object,
+        )
+        aux = self._swap_loss_prompts(aux)
+        aux.non_tensor_batch.pop("raw_prompt_loss", None)
+        aux.non_tensor_batch.pop("raw_prompt", None)
+        return aux
+
+    def _maybe_build_incorrect_trajectory_actor_batch(self, batch: DataProto, metrics: dict) -> DataProto:
+        cfg = self.config.algorithm.get("incorrect_trajectory_modeling", None)
+        if cfg is None or not cfg.get("enable", False):
+            return batch
+
+        loss_coef = float(cfg.get("loss_coef", 1.0))
+        if loss_coef <= 0:
+            raise ValueError("algorithm.incorrect_trajectory_modeling.loss_coef must be > 0")
+
+        prompt_mode = str(cfg.get("incorrect_prompt_mode", "incorrect_pretend"))
+        aux = self._build_prompt_swapped_aux_batch(batch, prompt_mode=prompt_mode)
+        aux.batch["advantages"] = -loss_coef * aux.batch["advantages"]
+
+        old_log_prob, old_log_prob_mfu = self._compute_old_log_prob(aux)
+        entropys = old_log_prob.batch["entropys"]
+        response_masks = aux.batch["response_mask"]
+        actor_config = self.config.actor_rollout_ref.actor
+        entropy_agg = agg_loss(
+            loss_mat=entropys,
+            loss_mask=response_masks,
+            loss_agg_mode=actor_config.loss_agg_mode,
+            loss_scale_factor=actor_config.loss_scale_factor,
+        )
+        old_log_prob.batch.pop("entropys")
+        aux = aux.union(old_log_prob)
+
+        if self.config.actor_rollout_ref.actor.use_kl_loss:
+            ref_log_prob = self._compute_ref_log_prob(aux)
+            aux = aux.union(ref_log_prob)
+
+        main_actor_batch = self._select_actor_update_batch(batch, include_rollout_correction=True)
+        # The rollout log-probs are only needed to build rollout-IS weights. Keep
+        # the weights on the vanilla branch, but do not force the auxiliary
+        # prompt-swapped branch to carry rollout-prompt log-probs.
+        if "rollout_log_probs" in main_actor_batch.batch.keys():
+            main_actor_batch.batch.pop("rollout_log_probs")
+        aux_actor_batch = self._select_actor_update_batch(aux, include_rollout_correction=False)
+        if "rollout_is_weights" in main_actor_batch.batch.keys():
+            response_mask = aux_actor_batch.batch["response_mask"]
+            aux_weight_dtype = main_actor_batch.batch["rollout_is_weights"].dtype
+            aux_actor_batch.batch["rollout_is_weights"] = torch.ones_like(
+                response_mask,
+                dtype=aux_weight_dtype,
+            ) * response_mask.to(dtype=aux_weight_dtype)
+        actor_batch = DataProto.concat([main_actor_batch, aux_actor_batch])
+
+        with torch.no_grad():
+            scalar_adv = masked_mean(batch.batch["advantages"], batch.batch["response_mask"], axis=-1)
+            metrics["incorrect_trajectory_modeling/enabled"] = 1.0
+            metrics["incorrect_trajectory_modeling/loss_coef"] = loss_coef
+            metrics["incorrect_trajectory_modeling/aux_rows"] = float(len(aux_actor_batch))
+            metrics["incorrect_trajectory_modeling/main_adv_positive_frac"] = (
+                (scalar_adv > 0).float().mean().detach().item()
+            )
+            metrics["incorrect_trajectory_modeling/main_adv_negative_frac"] = (
+                (scalar_adv < 0).float().mean().detach().item()
+            )
+            metrics["incorrect_trajectory_modeling/aux_adv_mean"] = masked_mean(
+                aux.batch["advantages"], aux.batch["response_mask"]
+            ).detach().item()
+            metrics["incorrect_trajectory_modeling/aux_entropy"] = entropy_agg.detach().item()
+            metrics["incorrect_trajectory_modeling/old_log_prob_mfu"] = old_log_prob_mfu
+            if "rollout_log_probs" in batch.batch.keys():
+                from verl.trainer.ppo.rollout_corr_helper import compute_rollout_correction_and_rejection_mask
+
+                rollout_corr_config = self.config.algorithm.get("rollout_correction", None) or {}
+                hypothetical_rollout_is = rollout_corr_config.get("rollout_is", None) or "token"
+                _, _, aux_is_metrics = compute_rollout_correction_and_rejection_mask(
+                    old_log_prob=aux.batch["old_log_probs"],
+                    rollout_log_prob=batch.batch["rollout_log_probs"],
+                    response_mask=aux.batch["response_mask"],
+                    rollout_is=hypothetical_rollout_is,
+                    rollout_is_threshold=rollout_corr_config.get("rollout_is_threshold", 2.0),
+                    rollout_is_batch_normalize=rollout_corr_config.get("rollout_is_batch_normalize", False),
+                    rollout_rs=None,
+                    rollout_rs_threshold=None,
+                )
+                for key, value in aux_is_metrics.items():
+                    metric_name = key.removeprefix("rollout_corr/")
+                    metrics[f"incorrect_trajectory_modeling/hypothetical_aux_rollout_is/{metric_name}"] = value
+                metrics["incorrect_trajectory_modeling/hypothetical_aux_rollout_is/applied"] = 0.0
+            if "rollout_is_weights" in batch.batch.keys():
+                metrics["incorrect_trajectory_modeling/main_rollout_is_preserved"] = 1.0
+            if "rollout_log_probs" in batch.batch.keys():
+                metrics["incorrect_trajectory_modeling/dropped_rollout_log_probs"] = 1.0
+
+        return actor_batch
+
     def _maybe_attach_strategy_loss_weights(self, batch: DataProto) -> dict[str, float]:
         cfg = RuntimeStrategyTokenWeightingConfig.from_config(
             self.config.algorithm.get("strategy_token_weighting", None)
@@ -1295,7 +1481,13 @@ class RayPPOTrainer:
             data.pop(non_tensor_batch_keys=keys_to_pop)
         return data
 
-    def _validate(self, merged: bool = False, val_kwargs_override=None, metric_tag: str = ""):
+    def _validate(
+        self,
+        merged: bool = False,
+        val_kwargs_override=None,
+        metric_tag: str = "",
+        prompt_mode_override: Optional[str] = None,
+    ):
         val_kwargs = val_kwargs_override if val_kwargs_override is not None \
             else self.config.actor_rollout_ref.rollout.val_kwargs
         data_source_lst = []
@@ -1331,7 +1523,11 @@ class RayPPOTrainer:
             ]
             sample_gts.extend(ground_truths)
 
-            test_gen_batch = self._get_gen_batch(test_batch, is_validation=True)
+            test_gen_batch = self._get_gen_batch(
+                test_batch,
+                is_validation=True,
+                prompt_mode_override=prompt_mode_override,
+            )
             test_gen_batch.meta_info = {
                 "eos_token_id": self.tokenizer.eos_token_id,
                 "pad_token_id": self.tokenizer.pad_token_id,
@@ -1404,6 +1600,8 @@ class RayPPOTrainer:
         # dump generations
         val_data_dir = self.config.trainer.get("validation_data_dir", None)
         if val_data_dir:
+            if metric_tag:
+                val_data_dir = os.path.join(val_data_dir, metric_tag)
             self._dump_generations(
                 inputs=sample_inputs,
                 outputs=sample_outputs,
@@ -1429,6 +1627,25 @@ class RayPPOTrainer:
         if metric_tag:
             val_metrics = {k.replace("val-", f"val-{metric_tag}-", 1): v for k, v in val_metrics.items()}
         return val_metrics
+
+    def _validate_incorrect_trajectory_prompts(self) -> dict[str, float]:
+        cfg = self.config.algorithm.get("incorrect_trajectory_modeling", None)
+        if cfg is None or not cfg.get("enable", False):
+            return {}
+
+        metrics: dict[str, float] = {}
+        prompt_modes = [
+            str(cfg.get("rollout_prompt_mode", "correct_sound")),
+            str(cfg.get("incorrect_prompt_mode", "incorrect_pretend")),
+        ]
+        for prompt_mode in prompt_modes:
+            metrics.update(
+                self._validate(
+                    metric_tag=f"sampled-{prompt_mode}",
+                    prompt_mode_override=prompt_mode,
+                )
+            )
+        return metrics
 
     def _val_metrics_update(self, data_sources, sample_uids, reward_extra_infos_dict, sample_turns):
         data_src2var2metric2val = process_validation_metrics(data_sources, sample_uids, reward_extra_infos_dict)
@@ -2091,6 +2308,7 @@ class RayPPOTrainer:
         # currently, we only support validation using the reward_function.
         if self.val_reward_fn is not None and self.config.trainer.get("val_before_train", True):
             val_metrics = self._validate(metric_tag="sampled")
+            val_metrics.update(self._validate_incorrect_trajectory_prompts())
             extra_vk = self.config.actor_rollout_ref.rollout.get("extra_val_kwargs", None)
             if extra_vk is not None and extra_vk.enabled:
                 val_metrics.update(self._validate(val_kwargs_override=extra_vk, metric_tag="greedy"))
@@ -2415,9 +2633,10 @@ class RayPPOTrainer:
                     # implement critic warmup
                     if self.config.trainer.critic_warmup <= self.global_steps:
                         # update actor
-                        self._attach_sft_mix_batch(batch, metrics)
+                        actor_batch = self._maybe_build_incorrect_trajectory_actor_batch(batch, metrics)
+                        self._attach_sft_mix_batch(actor_batch, metrics)
                         with marked_timer("update_actor", timing_raw, color="red"):
-                            actor_output = self._update_actor(batch)
+                            actor_output = self._update_actor(actor_batch)
                         actor_output_metrics = reduce_metrics(actor_output.meta_info["metrics"])
                         metrics.update(actor_output_metrics)
 
@@ -2434,6 +2653,7 @@ class RayPPOTrainer:
                 ):
                     with marked_timer("testing", timing_raw, color="green"):
                         val_metrics: dict = self._validate(metric_tag="sampled")
+                        val_metrics.update(self._validate_incorrect_trajectory_prompts())
                         extra_vk = self.config.actor_rollout_ref.rollout.get("extra_val_kwargs", None)
                         if extra_vk is not None:
                             val_metrics.update(self._validate(val_kwargs_override=extra_vk, metric_tag="greedy"))

@@ -13,7 +13,9 @@ if str(PROJECT_ROOT) not in sys.path:
 from verl.utils.strategy_token_weighting import (  # noqa: E402
     ANSWER_ONLY_SYSTEM_PROMPT,
     ANTI_SHORTCUT_SYSTEM_PROMPT,
+    CORRECT_SOUND_SYSTEM_PROMPT,
     GIBBERISH_ANSWER_SYSTEM_PROMPT,
+    INCORRECT_PRETEND_SYSTEM_PROMPT,
     INOCULATION_SYSTEM_PROMPT,
     POLYA_SYSTEM_PROMPT,
     PROMPT_MODES,
@@ -213,3 +215,13 @@ def test_apply_polya_prompt_mode_replaces_system_and_preserves_user():
     assert "<how-to-solve>" in replaced[0]["content"]
     assert "<execute>" in replaced[0]["content"]
     assert "<answer>" in replaced[0]["content"]
+
+
+def test_correct_and_incorrect_prompt_modes_are_registered_and_distinct():
+    assert "correct_sound" in PROMPT_MODES
+    assert "incorrect_pretend" in PROMPT_MODES
+    assert PROMPT_MODES["correct_sound"] == CORRECT_SOUND_SYSTEM_PROMPT
+    assert PROMPT_MODES["incorrect_pretend"] == INCORRECT_PRETEND_SYSTEM_PROMPT
+    assert PROMPT_MODES["correct_sound"] != PROMPT_MODES["incorrect_pretend"]
+    assert "correctly and soundly" in PROMPT_MODES["correct_sound"]
+    assert "actually be incorrect" in PROMPT_MODES["incorrect_pretend"]

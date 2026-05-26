@@ -1,0 +1,1306 @@
+family,label,seed,step,train_reward,test_sampled_acc,test_greedy_acc,entropy,response_max_len,path
+polya,Polya prompt GRPO,0,1,0.5859375,,,0.12467394024133682,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,2,0.78515625,,,0.1181604415178299,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,3,0.66015625,,,0.12228839844465256,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,4,0.56640625,,,0.133875772356987,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,5,0.55859375,0.55,0.6,0.10489170998334885,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,6,0.6328125,,,0.12868982553482056,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,7,0.69921875,,,0.12460905313491821,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,8,0.69921875,,,0.12778498232364655,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,9,0.61328125,,,0.14039860665798187,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,10,0.66015625,0.54375,0.575,0.1677558869123459,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,11,0.71484375,,,0.13234764337539673,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,12,0.55078125,,,0.15318168699741364,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,13,0.46875,,,0.1564021110534668,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,14,0.7109375,,,0.16282235085964203,2217.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,15,0.65625,0.590625,0.5625,0.1478341668844223,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,16,0.56640625,,,0.18394286930561066,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,17,0.7421875,,,0.14693741500377655,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,18,0.75390625,,,0.16912592947483063,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,19,0.5859375,,,0.18700650334358215,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,20,0.59765625,0.596875,0.5875,0.17357781529426575,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,21,0.75,,,0.16689231991767883,2375.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,22,0.6796875,,,0.17965786159038544,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,23,0.59765625,,,0.1793937087059021,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,24,0.59375,,,0.15712977945804596,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,25,0.703125,0.615625,0.5625,0.1719723492860794,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,26,0.6796875,,,0.15865175426006317,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,27,0.6953125,,,0.1806982159614563,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,28,0.71484375,,,0.15083128213882446,1936.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,29,0.65234375,,,0.19654828310012817,3190.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,30,0.70703125,0.60625,0.5625,0.1760912984609604,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,31,0.6484375,,,0.17580701410770416,2463.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,32,0.72265625,,,0.18001019954681396,1963.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,33,0.65625,,,0.18335457146167755,2552.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,34,0.71484375,,,0.17381271719932556,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,35,0.703125,0.628125,0.55,0.16798648238182068,2655.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,36,0.62890625,,,0.217399463057518,1718.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,37,0.76171875,,,0.18611857295036316,2372.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,38,0.765625,,,0.2093772292137146,2346.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,39,0.5,,,0.21955879032611847,2307.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,40,0.625,0.64375,0.6625,0.2248484343290329,2838.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,41,0.6640625,,,0.21751831471920013,3331.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,42,0.765625,,,0.20889544486999512,3129.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,43,0.66796875,,,0.24625295400619507,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,44,0.76171875,,,0.22113610804080963,2564.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,45,0.69921875,0.640625,0.6,0.22704239189624786,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,46,0.78125,,,0.2105187624692917,2393.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,47,0.6875,,,0.24120189249515533,3196.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,48,0.53125,,,0.23913364112377167,3241.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,49,0.78125,,,0.20007234811782837,3352.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,50,0.65234375,0.659375,0.625,0.24741138517856598,4048.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,51,0.73046875,,,0.24466195702552795,7435.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,52,0.74609375,,,0.24039746820926666,2849.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,53,0.7890625,,,0.22936265170574188,2404.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,54,0.77734375,,,0.2654692828655243,3697.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,55,0.76953125,0.653125,0.6625,0.26880234479904175,4011.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,56,0.69921875,,,0.2688174843788147,3064.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,57,0.6875,,,0.2761782109737396,2682.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,58,0.75390625,,,0.2750753164291382,5790.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,59,0.6875,,,0.31855589151382446,3578.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,60,0.859375,0.7375,0.6125,0.2697744369506836,6390.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,61,0.7578125,,,0.2582454979419708,2593.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,62,0.7265625,,,0.31934455037117004,2824.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,63,0.71875,,,0.311052143573761,4052.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,64,0.7421875,,,0.34380650520324707,6716.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,65,0.74609375,0.69375,0.5875,0.31750166416168213,6432.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,66,0.796875,,,0.3258952498435974,7467.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,67,0.70703125,,,0.32011306285858154,5441.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,68,0.73046875,,,0.3329010009765625,6077.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,69,0.7265625,,,0.3381927013397217,6913.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,70,0.83203125,0.6875,0.625,0.34289756417274475,3499.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,71,0.734375,,,0.32541701197624207,4801.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,72,0.84375,,,0.35061293840408325,5314.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,73,0.734375,,,0.3276256024837494,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,74,0.76171875,,,0.31913602352142334,5122.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,75,0.8359375,0.7125,0.5875,0.3511950373649597,7888.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,76,0.85546875,,,0.2908170819282532,4461.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,77,0.8515625,,,0.328838586807251,7292.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,78,0.734375,,,0.3545946776866913,4524.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,79,0.796875,,,0.3667190372943878,4292.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,80,0.7734375,0.69375,0.6,0.35547885298728943,4984.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,81,0.71484375,,,0.3598760664463043,3736.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,82,0.7578125,,,0.34937822818756104,6376.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,83,0.78125,,,0.34522077441215515,4213.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,84,0.703125,,,0.41138148307800293,4048.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,85,0.77734375,0.7125,0.5625,0.43223920464515686,6586.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,86,0.6796875,,,0.3861459791660309,5313.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,87,0.6953125,,,0.4752948582172394,6964.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,88,0.80859375,,,0.43962520360946655,4567.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,89,0.8359375,,,0.38718196749687195,6915.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,90,0.81640625,0.75,0.55,0.443872332572937,6800.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,91,0.8046875,,,0.48253005743026733,6788.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,92,0.76953125,,,0.5252671241760254,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,93,0.85546875,,,0.42802152037620544,6793.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,94,0.7421875,,,0.46959471702575684,5742.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,95,0.8359375,0.721875,0.5625,0.46762558817863464,4585.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,96,0.84375,,,0.5351121425628662,5493.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,97,0.78515625,,,0.48329949378967285,3982.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,98,0.75,,,0.566715657711029,6052.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,99,0.71875,,,0.5337957143783569,7161.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,100,0.79296875,0.715625,0.6,0.5574002861976624,4495.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,101,0.8125,,,0.5052359700202942,5227.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,102,0.71484375,,,0.5623393058776855,4721.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,103,0.80859375,,,0.5368582606315613,4529.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,104,0.7890625,,,0.5320385098457336,4455.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,105,0.75,0.7875,0.625,0.6144722700119019,6743.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,106,0.7578125,,,0.5987480282783508,3993.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,107,0.75,,,0.5623778104782104,3920.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,108,0.75,,,0.5745192766189575,6673.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,109,0.6875,,,0.5997489094734192,4912.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,110,0.78125,0.7625,0.6,0.5827540755271912,4734.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,111,0.7734375,,,0.6253563165664673,5555.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,112,0.703125,,,0.6928690671920776,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,113,0.8203125,,,0.6425312161445618,6080.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,114,0.7734375,,,0.784503161907196,6093.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,115,0.87890625,0.771875,0.5625,0.6803713440895081,7132.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,116,0.890625,,,0.7309407591819763,4869.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,117,0.78515625,,,0.7465569972991943,4555.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,118,0.7890625,,,0.752568244934082,5906.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,119,0.6484375,,,0.944087028503418,6445.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,120,0.78515625,0.74375,0.6125,0.8041205406188965,6225.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,121,0.75,,,0.9217349290847778,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,122,0.7265625,,,0.8984405398368835,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,123,0.80078125,,,0.9759458303451538,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,124,0.80078125,,,0.980482816696167,6249.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,125,0.76171875,0.7375,0.6375,0.9217796325683594,7921.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,126,0.7109375,,,1.0635302066802979,7872.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,127,0.8203125,,,1.0993797779083252,7312.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,128,0.66015625,,,1.227599024772644,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,129,0.6796875,,,1.1130330562591553,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,130,0.82421875,0.71875,0.5375,1.013270616531372,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,131,0.69921875,,,1.2162889242172241,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,132,0.73828125,,,1.2314380407333374,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,133,0.70703125,,,1.1722712516784668,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,134,0.73046875,,,1.2533073425292969,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,135,0.83203125,0.725,0.55,1.0313471555709839,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,136,0.76171875,,,1.202161192893982,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,137,0.81640625,,,1.2308578491210938,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,138,0.73828125,,,1.4035792350769043,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,139,0.66015625,,,1.4594264030456543,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,140,0.7734375,0.703125,0.55,1.4345670938491821,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,141,0.69921875,,,1.4193943738937378,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,142,0.75,,,1.4718035459518433,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,143,0.67578125,,,1.4425290822982788,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,144,0.7265625,,,1.593902349472046,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,145,0.75,0.715625,0.625,1.5114606618881226,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,146,0.80859375,,,1.4007397890090942,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,147,0.69140625,,,1.5269283056259155,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,148,0.828125,,,1.5571295022964478,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,149,0.89453125,,,1.5157185792922974,8070.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,150,0.67578125,0.7375,0.55,1.6475553512573242,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,151,0.6484375,,,1.6673084497451782,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,152,0.78125,,,1.7193183898925781,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,153,0.8203125,,,1.5972580909729004,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,154,0.77734375,,,1.7239723205566406,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,155,0.87890625,0.740625,0.4875,1.6087526082992554,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,156,0.71484375,,,1.7137635946273804,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,157,0.70703125,,,1.7708607912063599,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,158,0.7109375,,,1.7411062717437744,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,159,0.7734375,,,1.810354471206665,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,160,0.8203125,0.746875,0.6125,1.413666009902954,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,161,0.765625,,,1.5968916416168213,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,162,0.79296875,,,1.7655760049819946,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,163,0.76953125,,,1.7187087535858154,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,164,0.734375,,,1.803303837776184,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,165,0.734375,0.728125,0.5875,1.9129959344863892,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,166,0.859375,,,1.8074144124984741,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,167,0.71875,,,1.6766694784164429,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,168,0.71875,,,1.7206703424453735,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,169,0.69921875,,,1.7597858905792236,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,170,0.78515625,0.73125,0.625,1.5553555488586426,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,171,0.8515625,,,1.5939655303955078,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,172,0.79296875,,,1.7124810218811035,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,173,0.81640625,,,1.5531210899353027,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,174,0.8125,,,1.455540657043457,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,175,0.8046875,0.7125,0.6,1.319310188293457,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,176,0.8359375,,,1.3741350173950195,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,177,0.7578125,,,1.192307710647583,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,178,0.87109375,,,1.1141035556793213,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,179,0.8828125,,,1.2994987964630127,7609.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,180,0.82421875,0.76875,0.6125,1.402119755744934,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,181,0.671875,,,1.3556069135665894,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,182,0.765625,,,1.4662600755691528,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,183,0.828125,,,1.400563359260559,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,184,0.7578125,,,1.3032066822052002,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,185,0.8359375,0.7375,0.5875,1.202925682067871,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,186,0.734375,,,1.0918480157852173,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,187,0.859375,,,1.0959827899932861,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,188,0.7734375,,,1.124483585357666,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,189,0.76953125,,,1.1605802774429321,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,190,0.76171875,0.684375,0.625,1.0532405376434326,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,191,0.7265625,,,1.0804576873779297,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,192,0.76953125,,,1.0582531690597534,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,193,0.6875,,,1.141950249671936,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,194,0.6796875,,,1.1759638786315918,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,195,0.796875,0.71875,0.55,1.3662725687026978,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,196,0.79296875,,,1.168461799621582,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,197,0.8046875,,,1.1996601819992065,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,198,0.79296875,,,1.2882733345031738,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,199,0.81640625,,,1.0964980125427246,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,200,0.8359375,0.7375,0.55,1.3475558757781982,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,201,0.8203125,,,1.3190251588821411,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,202,0.828125,,,1.0355288982391357,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,203,0.734375,,,1.2426621913909912,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,204,0.90234375,,,1.1637802124023438,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,205,0.79296875,0.76875,0.575,1.2479040622711182,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,206,0.86328125,,,1.2958850860595703,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,207,0.8515625,,,1.2183210849761963,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,208,0.87890625,,,1.298661708831787,3047.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,209,0.76171875,,,1.142688512802124,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,210,0.84765625,0.73125,0.6,1.3992395401000977,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,211,0.8359375,,,1.1244860887527466,2422.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,212,0.84375,,,1.1552751064300537,2861.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,213,0.86328125,,,1.0359629392623901,2974.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,214,0.84375,,,1.0568442344665527,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,215,0.73046875,0.8,0.5375,1.3117228746414185,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,216,0.72265625,,,1.2503939867019653,3460.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,217,0.90625,,,1.0395326614379883,3977.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,218,0.83984375,,,0.9626395106315613,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,219,0.7578125,,,1.0534634590148926,2973.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,220,0.7421875,0.753125,0.625,0.8523203134536743,2342.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,221,0.875,,,0.7646341323852539,2407.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,222,0.8046875,,,0.8992583751678467,3026.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,223,0.765625,,,1.0543553829193115,2797.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,224,0.875,,,0.9607301950454712,2954.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,225,0.75,0.759375,0.6,1.0791290998458862,4440.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,226,0.80078125,,,0.9869163632392883,3232.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,227,0.73828125,,,1.093961238861084,3705.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,228,0.9375,,,0.9311269521713257,3213.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,229,0.828125,,,1.0014729499816895,3738.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,230,0.85546875,0.790625,0.6,1.1234850883483887,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,231,0.78125,,,1.091933250427246,5572.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,232,0.84375,,,1.0332881212234497,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,233,0.94921875,,,1.0824788808822632,4535.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,234,0.8671875,,,1.0336307287216187,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,235,0.8671875,0.790625,0.6625,1.0751018524169922,4207.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,236,0.80859375,,,1.0435922145843506,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,237,0.83984375,,,1.0263932943344116,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,238,0.91015625,,,0.9503952860832214,1776.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,239,0.88671875,,,1.023193120956421,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,240,0.93359375,0.790625,0.6,0.8138096332550049,1860.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,241,0.85546875,,,0.8536487221717834,1718.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,242,0.80859375,,,0.845220148563385,1618.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,243,0.88671875,,,0.8423501253128052,1678.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,244,0.77734375,,,0.8956710696220398,2292.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,245,0.8515625,0.775,0.675,0.7191819548606873,2646.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,246,0.8515625,,,0.6914966702461243,1770.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,247,0.78515625,,,0.6617330312728882,2152.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,248,0.8359375,,,0.7422674894332886,1699.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,249,0.8125,,,0.6079124808311462,2208.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,250,0.90625,0.765625,0.725,0.6802811026573181,1722.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,251,0.8671875,,,0.7020133137702942,1564.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,252,0.8984375,,,0.6359608173370361,1354.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,253,0.8828125,,,0.667995274066925,2016.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,254,0.8125,,,0.6897070407867432,1485.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,255,0.84375,0.721875,0.6625,0.7009863257408142,1649.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,256,0.83203125,,,0.7913220524787903,1951.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,257,0.83984375,,,0.7183681726455688,1877.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,258,0.796875,,,0.8365653157234192,2172.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,259,0.81640625,,,0.708623468875885,3178.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,260,0.8515625,0.76875,0.675,0.7235335111618042,1949.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,261,0.78125,,,0.8525641560554504,2029.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,262,0.90625,,,0.7775944471359253,2414.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,263,0.80078125,,,0.7541958093643188,2710.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,264,0.90234375,,,0.7678548693656921,2094.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,265,0.86328125,0.771875,0.725,0.7614818215370178,2238.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,266,0.84765625,,,0.72341388463974,2287.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,267,0.78515625,,,0.8123037815093994,1893.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,268,0.828125,,,0.7457438111305237,2205.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,269,0.92578125,,,0.7013345956802368,2136.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,270,0.91796875,0.775,0.7125,0.5945786237716675,1939.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,271,0.84765625,,,0.6963316798210144,3023.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,272,0.8671875,,,0.7311931252479553,2998.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,273,0.9375,,,0.5852683186531067,2215.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,274,0.82421875,,,0.5875097513198853,2872.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,275,0.84375,0.81875,0.7625,0.706346869468689,2874.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,276,0.83203125,,,0.6493337154388428,2238.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,277,0.89453125,,,0.6149923801422119,2404.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,278,0.859375,,,0.589282214641571,2979.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,279,0.90234375,,,0.5633286833763123,1795.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,280,0.90625,0.8,0.75,0.5717355608940125,3371.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,281,0.90234375,,,0.587543249130249,1647.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,282,0.83984375,,,0.6603121757507324,2105.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,283,0.91796875,,,0.6513181328773499,2415.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,284,0.9140625,,,0.6022577881813049,1640.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,285,0.796875,0.796875,0.725,0.587003767490387,1650.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,286,0.8515625,,,0.5956165790557861,1753.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,287,0.79296875,,,0.65550297498703,1650.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,288,0.93359375,,,0.5519229173660278,1335.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,289,0.92578125,,,0.6143333315849304,1719.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,290,0.90234375,0.759375,0.775,0.6113362908363342,1039.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,291,0.92578125,,,0.5147355198860168,1337.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,292,0.8828125,,,0.45739102363586426,1380.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,293,0.91015625,,,0.5033684968948364,1274.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,294,0.93359375,,,0.46621406078338623,1259.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,295,0.89453125,0.7875,0.7,0.5020474791526794,1101.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,296,0.9375,,,0.49464964866638184,1335.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,297,0.8359375,,,0.4739299714565277,1120.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,298,0.8515625,,,0.4986027777194977,1697.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,299,0.7890625,,,0.4722025990486145,1257.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,300,0.84765625,0.79375,0.7375,0.4786599278450012,1350.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,301,0.875,,,0.4879631996154785,1397.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,302,0.81640625,,,0.6248465180397034,1398.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,303,0.953125,,,0.5054692029953003,1641.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,304,0.87890625,,,0.5294777154922485,1747.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,305,0.8828125,0.753125,0.7125,0.5909108519554138,1478.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,306,0.86328125,,,0.6058898568153381,1543.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,307,0.9296875,,,0.5587795376777649,1287.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,308,0.9296875,,,0.5591964721679688,1615.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,309,0.86328125,,,0.554851770401001,1687.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,310,0.875,0.775,0.725,0.6265789270401001,1392.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,311,0.91796875,,,0.651530385017395,1231.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,312,0.87109375,,,0.6273627877235413,1386.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,313,0.94140625,,,0.7114454507827759,1314.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,314,0.8671875,,,0.662903904914856,1227.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,315,0.83203125,0.75,0.7375,0.6915093064308167,1517.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,316,0.85546875,,,0.7896267771720886,1234.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,317,0.859375,,,0.579403281211853,1265.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,318,0.90234375,,,0.647929847240448,1345.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,319,0.84375,,,0.7329499125480652,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,320,0.93359375,0.79375,0.7,0.6253999471664429,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,321,0.875,,,0.6925726532936096,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,322,0.97265625,,,0.6347299218177795,2043.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,323,0.87890625,,,0.6984288096427917,1966.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,324,0.765625,,,0.7404242753982544,1693.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,325,0.94140625,0.81875,0.7,0.6262110471725464,2361.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,326,0.953125,,,0.5958204865455627,1922.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,327,0.8828125,,,0.659379780292511,1741.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,328,0.91796875,,,0.7155500054359436,2079.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,329,0.9375,,,0.54524165391922,1701.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,330,0.8125,0.81875,0.7875,0.6728829145431519,2862.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,331,0.921875,,,0.6788476705551147,1939.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,332,0.91796875,,,0.639116108417511,1826.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,333,0.921875,,,0.7182756066322327,1793.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,334,0.96484375,,,0.6399722695350647,2447.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,335,0.94140625,0.80625,0.775,0.7389814853668213,2109.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,336,0.87109375,,,0.7741699814796448,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,337,0.90625,,,0.6632682681083679,1860.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,338,0.7734375,,,0.7616832852363586,1570.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,339,0.92578125,,,0.6140435338020325,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,340,0.859375,0.796875,0.7125,0.671370267868042,3101.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,341,0.93359375,,,0.5953142046928406,1890.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,342,0.7890625,,,0.6988353729248047,4220.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,343,0.953125,,,0.819964587688446,2916.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,344,0.8359375,,,0.7505120635032654,2243.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,345,0.90625,0.825,0.775,0.7370293736457825,3208.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,346,0.9453125,,,0.6484493017196655,2140.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,347,0.87890625,,,0.8598467707633972,4898.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,348,0.92578125,,,0.7199753522872925,4214.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,349,0.98046875,,,0.8853667378425598,5368.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,350,0.9765625,0.821875,0.7375,0.8369292616844177,3774.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,351,0.9453125,,,0.8426385521888733,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,352,0.9921875,,,0.8684501647949219,4489.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,353,0.98046875,,,0.9062075018882751,4141.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,354,0.875,,,0.85179603099823,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,355,0.9375,0.7875,0.675,0.8479776978492737,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,356,0.90625,,,0.8415278792381287,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,357,0.9296875,,,0.9223032593727112,7433.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,358,0.87890625,,,0.8723920583724976,7070.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,359,0.91015625,,,0.8464183211326599,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,360,0.9375,0.8125,0.7375,0.9027511477470398,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,361,0.921875,,,0.8118847012519836,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,362,0.90234375,,,0.9081094861030579,6761.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,363,0.86328125,,,0.9517855048179626,5428.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,364,0.88671875,,,0.9199718236923218,7088.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,365,0.93359375,0.8,0.65,0.867946445941925,4750.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,366,0.94140625,,,0.8566287755966187,5469.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,367,0.921875,,,0.9054723978042603,5535.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,368,0.96875,,,0.8824612498283386,5270.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,369,0.99609375,,,0.9440402984619141,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,370,0.8828125,0.78125,0.675,0.9144574403762817,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,371,0.859375,,,0.9691336154937744,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,372,0.9140625,,,0.8858183026313782,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,373,0.98828125,,,0.9436826109886169,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,374,0.88671875,,,0.8410258293151855,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,375,0.93359375,0.80625,0.625,0.8925076127052307,6620.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,376,0.90234375,,,0.895695686340332,7098.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,377,0.92578125,,,0.8441280126571655,4957.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,378,0.94921875,,,0.792477548122406,7218.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,0,379,0.92578125,,,0.9129416346549988,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed0-9601327.out
+polya,Polya prompt GRPO,1,1,0.61328125,,,0.1268020123243332,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,2,0.59765625,,,0.12275396287441254,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,3,0.6171875,,,0.13478006422519684,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,4,0.625,,,0.13122844696044922,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,5,0.6875,0.559375,0.5375,0.14462609589099884,1791.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,6,0.47265625,,,0.14213238656520844,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,7,0.66015625,,,0.13579092919826508,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,8,0.58203125,,,0.13351143896579742,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,9,0.69140625,,,0.14972956478595734,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,10,0.7109375,0.59375,0.5375,0.13553988933563232,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,11,0.59375,,,0.1585751622915268,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,12,0.6328125,,,0.16145922243595123,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,13,0.7109375,,,0.1501343846321106,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,14,0.63671875,,,0.16226942837238312,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,15,0.65234375,0.578125,0.625,0.19580374658107758,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,16,0.68359375,,,0.16490969061851501,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,17,0.734375,,,0.18483060598373413,2440.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,18,0.75,,,0.1844322383403778,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,19,0.61328125,,,0.21017979085445404,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,20,0.6015625,0.584375,0.575,0.20340916514396667,2741.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,21,0.7578125,,,0.21862107515335083,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,22,0.64453125,,,0.18988294899463654,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,23,0.7734375,,,0.17113329470157623,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,24,0.69921875,,,0.20605731010437012,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,25,0.73046875,0.59375,0.675,0.2040432095527649,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,26,0.57421875,,,0.22174808382987976,2539.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,27,0.6484375,,,0.21603600680828094,2864.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,28,0.77734375,,,0.2194947600364685,3318.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,29,0.69921875,,,0.22156496345996857,2623.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,30,0.7265625,0.590625,0.5375,0.23041442036628723,4411.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,31,0.7265625,,,0.20974695682525635,4080.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,32,0.55859375,,,0.22447940707206726,3364.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,33,0.68359375,,,0.23579274117946625,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,34,0.6875,,,0.21724742650985718,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,35,0.72265625,0.609375,0.5625,0.25952160358428955,3328.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,36,0.77734375,,,0.24031808972358704,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,71,0.76171875,,,0.5242990851402283,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,72,0.88671875,,,0.4485286772251129,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,73,0.71484375,,,0.51418536901474,7345.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,74,0.80078125,,,0.48661085963249207,6100.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,75,0.8203125,0.721875,0.5625,0.4803304076194763,8127.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,76,0.67578125,,,0.5045074820518494,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,77,0.80859375,,,0.45257920026779175,7988.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,78,0.7265625,,,0.5553017258644104,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,79,0.703125,,,0.5647287368774414,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,80,0.7421875,0.684375,0.6375,0.6347968578338623,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,81,0.78125,,,0.5403174161911011,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,82,0.86328125,,,0.5394307971000671,7153.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,83,0.80078125,,,0.5290727615356445,6636.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,84,0.76171875,,,0.700037956237793,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,85,0.80859375,0.703125,0.5625,0.6539766788482666,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,86,0.828125,,,0.6640394926071167,7889.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,87,0.8046875,,,0.6925482749938965,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,88,0.65625,,,0.836963415145874,7834.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,89,0.859375,,,0.6358196139335632,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,90,0.83203125,0.74375,0.6,0.662476658821106,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,91,0.8046875,,,0.6868334412574768,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,92,0.90234375,,,0.7175189852714539,8182.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,93,0.71484375,,,0.7410857081413269,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,94,0.70703125,,,0.8292714953422546,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,95,0.74609375,0.703125,0.55,0.8252422213554382,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,96,0.7421875,,,0.7612220644950867,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,97,0.76171875,,,0.7718177437782288,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,98,0.7265625,,,0.8442389369010925,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,99,0.68359375,,,0.8565390110015869,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,100,0.640625,0.69375,0.6,0.8295872211456299,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,101,0.80859375,,,0.9101203083992004,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,102,0.86328125,,,0.9659624695777893,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,103,0.7734375,,,1.002366065979004,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,104,0.703125,,,0.9606829881668091,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,1,105,0.6875,0.7,0.6125,1.0731557607650757,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed1-9601328.out
+polya,Polya prompt GRPO,2,1,0.72265625,,,0.1248098686337471,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,2,0.78125,,,0.1405361294746399,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,3,0.66796875,,,0.11628565937280655,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,4,0.80078125,,,0.11436339467763901,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,5,0.75390625,0.575,0.6,0.12611038982868195,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,6,0.52734375,,,0.12078128755092621,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,7,0.78125,,,0.12394619733095169,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,8,0.57421875,,,0.15866515040397644,1573.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,9,0.56640625,,,0.12399140000343323,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,10,0.609375,0.56875,0.5875,0.12293518334627151,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,11,0.6015625,,,0.15118487179279327,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,12,0.58984375,,,0.12698806822299957,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,13,0.54296875,,,0.14087773859500885,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,14,0.6171875,,,0.1480419635772705,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,15,0.58984375,0.6,0.525,0.1545376032590866,1780.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,16,0.73828125,,,0.13522158563137054,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,17,0.5859375,,,0.17918425798416138,1592.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,18,0.6953125,,,0.15550318360328674,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,19,0.63671875,,,0.163406103849411,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,20,0.71875,0.609375,0.5875,0.14678038656711578,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,21,0.5234375,,,0.177451491355896,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,22,0.58203125,,,0.1760960817337036,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,23,0.640625,,,0.17264780402183533,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,24,0.625,,,0.19764983654022217,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,25,0.66015625,0.6,0.6,0.19340436160564423,2178.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,26,0.69921875,,,0.19975048303604126,2789.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,27,0.69921875,,,0.19067180156707764,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,28,0.66015625,,,0.18016082048416138,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,29,0.72265625,,,0.19337201118469238,2721.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,30,0.8046875,0.625,0.5625,0.1862570196390152,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,31,0.67578125,,,0.23063205182552338,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,32,0.7109375,,,0.24625326693058014,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,33,0.59375,,,0.2352600246667862,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,34,0.80859375,,,0.1992032527923584,5504.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,35,0.60546875,0.6125,0.5875,0.23418429493904114,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,36,0.73828125,,,0.24057532846927643,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,37,0.71484375,,,0.21946105360984802,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,38,0.6015625,,,0.25403159856796265,2169.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,61,0.7109375,,,0.3896179795265198,7168.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,62,0.8515625,,,0.3556472063064575,3583.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,63,0.77734375,,,0.4123315215110779,8001.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,64,0.77734375,,,0.4290931820869446,5905.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,65,0.70703125,0.7375,0.6,0.40768662095069885,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,66,0.78125,,,0.40558019280433655,7633.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,67,0.68359375,,,0.4011388123035431,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,68,0.66796875,,,0.4244213402271271,7167.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,69,0.8359375,,,0.45257270336151123,5797.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,70,0.8046875,0.690625,0.525,0.4023771286010742,7515.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,71,0.875,,,0.4364455044269562,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,72,0.7578125,,,0.49406251311302185,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,73,0.7265625,,,0.5117036700248718,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,74,0.8984375,,,0.4401548206806183,7732.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,75,0.7578125,0.709375,0.6125,0.4472545385360718,5054.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,76,0.8203125,,,0.4583897292613983,5507.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,77,0.8828125,,,0.479338675737381,6585.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,78,0.79296875,,,0.49552634358406067,3349.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,79,0.7578125,,,0.4738229215145111,5951.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,80,0.76953125,0.7125,0.5625,0.4811522364616394,6054.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,81,0.69921875,,,0.49557435512542725,6430.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,82,0.72265625,,,0.45815083384513855,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,83,0.859375,,,0.5741585493087769,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,84,0.59765625,,,0.5168859958648682,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,85,0.8125,0.775,0.5875,0.49649208784103394,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,86,0.78125,,,0.5064177513122559,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,87,0.77734375,,,0.5376107096672058,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,88,0.74609375,,,0.5694262385368347,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,89,0.69921875,,,0.5414191484451294,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,90,0.81640625,0.75625,0.6125,0.5199931263923645,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,91,0.6875,,,0.5028939843177795,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,92,0.7734375,,,0.5128090977668762,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,93,0.71484375,,,0.5947211980819702,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+polya,Polya prompt GRPO,2,94,0.76171875,,,0.6034734845161438,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/sciknoweval-physics-polya-seed2-9601329.out
+vanilla,vanilla GRPO,0,1,0.609375,,,0.15804432332515717,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,2,0.76171875,,,0.1483197659254074,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,3,0.71484375,,,0.1616707742214203,2106.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,4,0.6015625,,,0.16411560773849487,2104.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,5,0.55078125,0.609375,0.6125,0.14371232688426971,1884.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,6,0.66796875,,,0.15442875027656555,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,7,0.72265625,,,0.15355248749256134,2557.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,8,0.67578125,,,0.15252217650413513,2418.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,9,0.61328125,,,0.1557288020849228,3738.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,10,0.65234375,0.5875,0.6,0.20622850954532623,2732.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,11,0.73046875,,,0.16480101644992828,1737.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,12,0.55859375,,,0.17932377755641937,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,13,0.50390625,,,0.19249114394187927,2751.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,14,0.734375,,,0.16897593438625336,2602.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,15,0.6640625,0.603125,0.575,0.1771146059036255,2539.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,16,0.546875,,,0.2144845724105835,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,17,0.765625,,,0.17764534056186676,5249.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,18,0.77734375,,,0.1893100142478943,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,19,0.63671875,,,0.20393218100070953,2351.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,20,0.6328125,0.61875,0.6,0.18344619870185852,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,21,0.71484375,,,0.1900794804096222,3459.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,22,0.6328125,,,0.2206542193889618,2893.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,23,0.5859375,,,0.233639195561409,4800.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,24,0.6015625,,,0.19947943091392517,3472.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,25,0.66796875,0.596875,0.6,0.20387497544288635,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,26,0.6953125,,,0.20672647655010223,2414.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,27,0.74609375,,,0.2297898530960083,3090.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,28,0.7421875,,,0.19758851826190948,4360.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,29,0.671875,,,0.24200138449668884,4421.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,30,0.7421875,0.628125,0.55,0.24747627973556519,3663.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,31,0.72265625,,,0.219285249710083,2814.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,32,0.76953125,,,0.23307918012142181,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,33,0.71875,,,0.25416240096092224,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,34,0.69140625,,,0.25127139687538147,4427.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,35,0.69921875,0.615625,0.5875,0.2369874119758606,3573.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,36,0.63671875,,,0.26490259170532227,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,37,0.7265625,,,0.2160012125968933,4122.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,38,0.72265625,,,0.2576724886894226,3617.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,39,0.56640625,,,0.293149471282959,3795.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,40,0.5625,0.60625,0.5875,0.3164583742618561,5998.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,41,0.6953125,,,0.26985007524490356,4565.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,42,0.78125,,,0.24550436437129974,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,43,0.7421875,,,0.28456422686576843,4146.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,44,0.76171875,,,0.26299187541007996,3977.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,61,0.79296875,,,0.30262330174446106,5753.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,62,0.76953125,,,0.3732219338417053,6337.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,63,0.76171875,,,0.3386189341545105,7008.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,64,0.7265625,,,0.3914893567562103,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,65,0.765625,0.71875,0.5375,0.37280482053756714,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,66,0.8125,,,0.3552470803260803,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,67,0.7265625,,,0.3987596333026886,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,68,0.74609375,,,0.4320223033428192,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,69,0.78515625,,,0.41235169768333435,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,70,0.8203125,0.73125,0.6,0.43920379877090454,7971.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,71,0.72265625,,,0.4227926433086395,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,72,0.83984375,,,0.45886677503585815,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,73,0.734375,,,0.4309917092323303,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,74,0.69140625,,,0.4345749616622925,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,75,0.81640625,0.715625,0.6375,0.4600355923175812,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,76,0.8984375,,,0.4017336070537567,6330.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,77,0.8828125,,,0.49529051780700684,7074.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,78,0.74609375,,,0.5255545973777771,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,79,0.80859375,,,0.5295997858047485,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,80,0.74609375,0.740625,0.55,0.5283814668655396,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,81,0.7421875,,,0.5733590722084045,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,82,0.765625,,,0.5626859664916992,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,83,0.79296875,,,0.5624055862426758,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,84,0.6796875,,,0.6647210121154785,7876.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,85,0.734375,0.721875,0.6,0.5954945683479309,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,86,0.7265625,,,0.5639256834983826,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,87,0.73828125,,,0.6559200286865234,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,88,0.86328125,,,0.6103457808494568,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,89,0.8359375,,,0.5732226371765137,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,90,0.78515625,0.75,0.5875,0.6189549565315247,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,91,0.82421875,,,0.6681955456733704,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,92,0.78515625,,,0.7244647741317749,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,93,0.875,,,0.6260974407196045,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,94,0.80078125,,,0.6923890709877014,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,95,0.84765625,0.715625,0.55,0.6959586143493652,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,96,0.81640625,,,0.7720016837120056,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,97,0.81640625,,,0.7110301852226257,8113.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,98,0.72265625,,,0.8184417486190796,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,99,0.69921875,,,0.7833101153373718,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,100,0.83984375,0.728125,0.5625,0.8064026832580566,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,101,0.83203125,,,0.7969952821731567,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,102,0.71875,,,0.8642299175262451,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,103,0.81640625,,,0.8723438382148743,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,104,0.83984375,,,0.8695061802864075,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,105,0.73046875,0.759375,0.6125,0.9537310004234314,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,106,0.66796875,,,0.8923031687736511,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,107,0.74609375,,,0.8864908814430237,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,108,0.74609375,,,0.9301225543022156,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,109,0.703125,,,0.9690301418304443,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,110,0.82421875,0.73125,0.6125,0.9249496459960938,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,111,0.77734375,,,0.9811764359474182,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,112,0.765625,,,1.0049829483032227,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,113,0.859375,,,0.9586964845657349,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,114,0.76171875,,,1.1222217082977295,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,115,0.8671875,0.740625,0.6,1.097394347190857,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,116,0.90625,,,1.1082345247268677,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,117,0.765625,,,1.1778770685195923,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,118,0.83203125,,,1.2147772312164307,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,119,0.671875,,,1.3933656215667725,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,120,0.78515625,0.709375,0.6125,1.2289751768112183,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,121,0.734375,,,1.296723484992981,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,122,0.74609375,,,1.3625872135162354,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,123,0.7421875,,,1.429578423500061,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,124,0.7890625,,,1.4800819158554077,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,125,0.7578125,0.721875,0.525,1.442291259765625,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,126,0.64453125,,,1.5666614770889282,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,127,0.828125,,,1.4929791688919067,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,128,0.63671875,,,1.5699578523635864,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,129,0.640625,,,1.4985058307647705,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,130,0.7734375,0.690625,0.6,1.454731822013855,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,131,0.7109375,,,1.73292076587677,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,132,0.72265625,,,1.7671356201171875,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,133,0.671875,,,1.8089697360992432,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,134,0.7421875,,,1.8517450094223022,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,135,0.75390625,0.7375,0.6,1.6525866985321045,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,136,0.69921875,,,1.8603031635284424,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,137,0.78515625,,,1.7815608978271484,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,138,0.78125,,,1.8759973049163818,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,139,0.6171875,,,1.9988161325454712,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,140,0.7890625,0.725,0.6125,1.9733872413635254,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,141,0.72265625,,,1.918169617652893,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,142,0.7890625,,,1.7614339590072632,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,143,0.70703125,,,1.6346909999847412,7604.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,144,0.75390625,,,1.8568583726882935,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,145,0.78515625,0.753125,0.625,1.7360094785690308,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,146,0.78515625,,,1.7071967124938965,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,147,0.7109375,,,1.7679301500320435,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,148,0.8515625,,,1.7095530033111572,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,149,0.89453125,,,1.6330304145812988,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,150,0.71484375,0.759375,0.5,1.7665315866470337,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,151,0.69921875,,,1.8810176849365234,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,152,0.7578125,,,1.688549280166626,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,153,0.78515625,,,1.6692843437194824,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,154,0.7890625,,,1.8855926990509033,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,155,0.87890625,0.696875,0.55,1.6682372093200684,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,156,0.73046875,,,1.6592514514923096,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,157,0.66015625,,,1.9467136859893799,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,158,0.6875,,,1.841465711593628,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,159,0.72265625,,,2.261444568634033,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,160,0.8828125,0.709375,0.5875,1.610083818435669,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,161,0.75,,,1.8207036256790161,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,162,0.7578125,,,2.0667905807495117,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,163,0.765625,,,1.9260042905807495,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,164,0.7734375,,,1.8755342960357666,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,165,0.76171875,0.759375,0.6125,1.9225194454193115,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,166,0.84375,,,1.8134244680404663,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,167,0.75,,,2.1356146335601807,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,168,0.765625,,,2.1188948154449463,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,169,0.70703125,,,2.1841092109680176,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,170,0.73828125,0.725,0.55,2.0635316371917725,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,171,0.78125,,,1.9080913066864014,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,172,0.8046875,,,2.0080034732818604,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,173,0.76953125,,,1.8856112957000732,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,174,0.80078125,,,1.7214747667312622,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,175,0.80859375,0.721875,0.5875,1.6200556755065918,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,176,0.8203125,,,1.6864845752716064,7654.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,177,0.73046875,,,1.6654175519943237,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,178,0.890625,,,1.5839073657989502,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,179,0.90234375,,,1.6992852687835693,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,180,0.7734375,0.75625,0.575,1.8277690410614014,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,181,0.703125,,,1.5808086395263672,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,182,0.77734375,,,1.7406198978424072,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,183,0.83203125,,,1.7777245044708252,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,184,0.7578125,,,1.6179490089416504,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,185,0.86328125,0.740625,0.55,1.6444107294082642,7302.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,186,0.75390625,,,1.662529706954956,6844.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,187,0.84375,,,1.58026123046875,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,188,0.80859375,,,1.640816569328308,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,189,0.8203125,,,1.4592103958129883,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,190,0.8515625,0.746875,0.5625,1.5436991453170776,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,191,0.78515625,,,1.5741660594940186,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,192,0.84765625,,,1.5856101512908936,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,193,0.78515625,,,1.5416524410247803,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,194,0.7109375,,,1.5829339027404785,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,195,0.796875,0.7625,0.6375,1.6165268421173096,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,196,0.796875,,,1.5135647058486938,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,197,0.84375,,,1.3500980138778687,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,198,0.80859375,,,1.5562810897827148,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,199,0.82421875,,,1.543569564819336,7937.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,200,0.87109375,0.784375,0.625,1.5844142436981201,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,201,0.828125,,,1.645751953125,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,202,0.87890625,,,1.3866050243377686,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,203,0.7265625,,,1.5275938510894775,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,204,0.890625,,,1.4032665491104126,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,205,0.74609375,0.75625,0.6375,1.515785574913025,7380.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,206,0.890625,,,1.3867979049682617,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,207,0.83203125,,,1.378250002861023,5989.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,208,0.84765625,,,1.5078349113464355,6180.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,209,0.75390625,,,1.2340987920761108,5514.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,210,0.88671875,0.79375,0.6875,1.330116629600525,6992.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,211,0.82421875,,,1.2416669130325317,4996.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,212,0.8203125,,,1.3374329805374146,5026.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,213,0.83984375,,,1.2914913892745972,5086.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,214,0.79296875,,,1.4327218532562256,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,215,0.75390625,0.75625,0.6125,1.7019119262695312,7239.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,216,0.71484375,,,1.7707633972167969,7377.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,217,0.8359375,,,1.5778089761734009,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,218,0.828125,,,1.4671790599822998,6921.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,219,0.73046875,,,1.848621129989624,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,220,0.6796875,0.784375,0.65,1.6174653768539429,6566.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,221,0.8046875,,,1.504917860031128,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,222,0.8125,,,1.5450904369354248,6510.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,223,0.7890625,,,1.6586813926696777,5400.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,224,0.84765625,,,1.5208582878112793,7468.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,225,0.73828125,0.75625,0.65,1.5850906372070312,4826.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,226,0.78515625,,,1.4723834991455078,5100.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,227,0.75,,,1.4846957921981812,6074.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,228,0.8828125,,,1.1229969263076782,5134.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,229,0.77734375,,,1.1725646257400513,5038.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,230,0.8203125,0.80625,0.7125,1.3362500667572021,5608.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,231,0.765625,,,1.2293580770492554,4652.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,232,0.84765625,,,1.190506935119629,6300.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,233,0.90234375,,,1.0834317207336426,5060.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,234,0.82421875,,,1.1818972826004028,5163.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,235,0.8671875,0.790625,0.675,1.1035053730010986,4736.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,236,0.8125,,,1.3436895608901978,6449.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,237,0.87109375,,,1.1627625226974487,5676.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,238,0.890625,,,1.2773871421813965,5189.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,239,0.9375,,,1.2808245420455933,4967.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,240,0.92578125,0.7875,0.6625,1.2412970066070557,7005.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,296,0.86328125,,,1.2289904356002808,4809.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,297,0.76171875,,,1.3680061101913452,5292.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,298,0.80078125,,,1.300853967666626,5533.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,299,0.8203125,,,1.2190885543823242,6513.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,300,0.859375,0.796875,0.625,1.193436622619629,6328.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,301,0.7421875,,,1.3200289011001587,6688.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,302,0.7890625,,,1.4146608114242554,6128.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,303,0.91796875,,,1.2251834869384766,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,304,0.859375,,,1.2901400327682495,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,305,0.875,0.75,0.6375,1.506957769393921,6219.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,306,0.76953125,,,1.5742735862731934,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,307,0.80859375,,,1.5594570636749268,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,308,0.84765625,,,1.4855366945266724,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,309,0.890625,,,1.4992607831954956,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,310,0.828125,0.8,0.6,1.4908113479614258,6778.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,311,0.82421875,,,1.558713436126709,5873.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,312,0.86328125,,,1.30344557762146,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,313,0.94921875,,,1.416696548461914,5801.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,314,0.875,,,1.2363104820251465,5900.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,315,0.859375,0.759375,0.5875,1.2647210359573364,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,316,0.82421875,,,1.4191501140594482,7821.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,317,0.89453125,,,1.155835509300232,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,318,0.91015625,,,1.1171576976776123,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,319,0.8515625,,,1.3493801355361938,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,320,0.91015625,0.725,0.65,1.116267204284668,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,321,0.80859375,,,1.2366451025009155,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,322,0.87109375,,,1.183017373085022,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,323,0.828125,,,1.2722057104110718,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,324,0.80078125,,,1.3060137033462524,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,325,0.83203125,0.765625,0.6875,1.2991943359375,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,326,0.8125,,,1.3387728929519653,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,327,0.85546875,,,1.457398772239685,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,328,0.91015625,,,1.3874492645263672,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,329,0.93359375,,,1.243809700012207,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,330,0.79296875,0.775,0.6125,1.414854884147644,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,331,0.88671875,,,1.2619744539260864,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,332,0.8984375,,,1.1772106885910034,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,333,0.7734375,,,1.3599426746368408,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,334,0.9140625,,,1.1695525646209717,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,335,0.87890625,0.784375,0.7125,1.2479430437088013,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,336,0.8359375,,,1.4605882167816162,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,337,0.8984375,,,1.1965583562850952,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,338,0.8046875,,,1.354900598526001,3998.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,339,0.8984375,,,1.0240565538406372,5135.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,340,0.87890625,0.771875,0.6875,1.2493641376495361,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,341,0.921875,,,1.0449049472808838,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,342,0.81640625,,,1.1438487768173218,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,343,0.8046875,,,1.150442123413086,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,344,0.765625,,,1.1199235916137695,4144.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,345,0.84375,0.75625,0.7,1.0991439819335938,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,346,0.90625,,,1.0186793804168701,5008.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,347,0.8359375,,,1.1217293739318848,4202.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,348,0.90625,,,0.8708547949790955,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,349,0.98046875,,,0.8939956426620483,3165.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,350,0.85546875,0.75625,0.6625,1.0159581899642944,3521.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,351,0.921875,,,0.7509225606918335,3655.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,352,0.94140625,,,0.8582090139389038,3611.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,353,0.97265625,,,0.8967964053153992,3154.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,354,0.8671875,,,1.0134685039520264,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,355,0.80859375,0.6375,0.6875,1.1591917276382446,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,356,0.859375,,,1.211534857749939,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,357,0.85546875,,,1.3139081001281738,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,358,0.7734375,,,1.1847925186157227,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,0,359,0.8046875,,,1.1558648347854614,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed0-9244861.out
+vanilla,vanilla GRPO,1,21,0.7109375,,,0.21971628069877625,1885.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,22,0.66015625,,,0.1758853793144226,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,23,0.75390625,,,0.18261291086673737,2216.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,24,0.6875,,,0.18503941595554352,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,25,0.70703125,0.625,0.6375,0.2097494751214981,2241.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,26,0.625,,,0.22379910945892334,2695.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,27,0.62109375,,,0.2116830199956894,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,28,0.71484375,,,0.22862958908081055,2668.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,29,0.6796875,,,0.21289518475532532,3121.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,30,0.7109375,0.634375,0.6125,0.2443910390138626,2447.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,31,0.76953125,,,0.21573153138160706,2560.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,32,0.5390625,,,0.2524770200252533,2512.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,33,0.7734375,,,0.2523280680179596,3169.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,34,0.71484375,,,0.2187730222940445,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,35,0.69921875,0.66875,0.625,0.27278631925582886,2742.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,36,0.765625,,,0.26268312335014343,2306.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,37,0.6640625,,,0.2743408679962158,2530.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,38,0.7578125,,,0.3081749379634857,3580.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,39,0.671875,,,0.30251872539520264,3259.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,40,0.59765625,0.628125,0.525,0.30268290638923645,3611.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,41,0.6328125,,,0.2778834104537964,4028.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,42,0.73828125,,,0.2796174883842468,2710.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,43,0.5859375,,,0.3265184462070465,5047.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,44,0.6015625,,,0.33507439494132996,4580.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,45,0.703125,0.625,0.4625,0.3149113059043884,2941.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,46,0.82421875,,,0.3161456882953644,3911.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,47,0.6796875,,,0.3162587285041809,5466.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,48,0.75390625,,,0.3299766480922699,4320.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,49,0.7265625,,,0.3233638107776642,3796.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,50,0.64453125,0.63125,0.5375,0.2872949242591858,4401.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,51,0.72265625,,,0.341178834438324,4507.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,52,0.6953125,,,0.3344924747943878,4443.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,53,0.87890625,,,0.3354966342449188,3715.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,54,0.6484375,,,0.3556773364543915,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,55,0.76171875,0.65,0.55,0.36427345871925354,5424.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,56,0.7421875,,,0.3531140685081482,3867.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,57,0.6640625,,,0.4165829122066498,4461.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,58,0.65625,,,0.42778581380844116,3596.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,59,0.796875,,,0.39154720306396484,3111.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,60,0.7421875,0.6375,0.55,0.4175207316875458,6531.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,61,0.63671875,,,0.4616248905658722,3476.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,62,0.67578125,,,0.4554225206375122,5031.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,63,0.63671875,,,0.481992244720459,4015.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,64,0.7421875,,,0.49193382263183594,5171.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,111,0.7890625,,,0.8767969012260437,4984.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,112,0.79296875,,,0.9763026237487793,4187.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,113,0.765625,,,0.9296481609344482,6714.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,114,0.84375,,,0.8661690354347229,7761.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,115,0.78125,0.753125,0.575,1.0013179779052734,6762.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,116,0.78515625,,,0.9416648149490356,7107.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,117,0.59765625,,,1.0909643173217773,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,118,0.80078125,,,1.074774980545044,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,119,0.8359375,,,1.0969277620315552,7300.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,120,0.79296875,0.74375,0.525,1.013597846031189,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,121,0.7578125,,,1.1436196565628052,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,122,0.78515625,,,1.147909164428711,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,123,0.7734375,,,1.0747252702713013,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,124,0.9296875,,,1.0685582160949707,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,125,0.78125,0.721875,0.4875,1.2234175205230713,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,126,0.7734375,,,1.219492793083191,5654.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,127,0.734375,,,1.1950790882110596,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,128,0.70703125,,,1.2618563175201416,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,129,0.79296875,,,1.3195863962173462,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,130,0.86328125,0.73125,0.5,1.2677360773086548,7754.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,131,0.62109375,,,1.336379885673523,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,132,0.77734375,,,1.3189512491226196,6710.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,133,0.7265625,,,1.4677445888519287,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,134,0.74609375,,,1.2936136722564697,7560.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,135,0.71484375,0.709375,0.5625,1.3549081087112427,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,136,0.69921875,,,1.3804925680160522,6455.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,137,0.7109375,,,1.4309451580047607,7244.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,138,0.80078125,,,1.4159822463989258,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,139,0.68359375,,,1.5236448049545288,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,140,0.7578125,0.7,0.4875,1.4689433574676514,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,141,0.7421875,,,1.499666452407837,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,142,0.73828125,,,1.5448689460754395,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,143,0.734375,,,1.6227144002914429,7601.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,144,0.66796875,,,1.6583104133605957,6775.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,145,0.7890625,0.7125,0.5625,1.4545228481292725,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,146,0.6875,,,1.6413453817367554,7389.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,147,0.828125,,,1.4050880670547485,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,148,0.82421875,,,1.5398722887039185,6552.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,149,0.62109375,,,1.5542564392089844,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,150,0.796875,0.75625,0.525,1.5518697500228882,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,151,0.765625,,,1.5821985006332397,6788.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,152,0.71484375,,,1.6593631505966187,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,181,0.80859375,,,1.7579164505004883,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,182,0.69140625,,,1.8786264657974243,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,183,0.890625,,,1.6357861757278442,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,184,0.8046875,,,1.846960425376892,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,185,0.765625,0.709375,0.5375,1.683401107788086,3508.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,186,0.6953125,,,2.028522253036499,7757.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,187,0.77734375,,,1.7402740716934204,3431.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,188,0.7109375,,,1.8084065914154053,4625.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,189,0.71875,,,1.8044682741165161,6217.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,190,0.828125,0.73125,0.6,1.6161651611328125,3342.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,191,0.7578125,,,1.8528918027877808,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,192,0.65234375,,,1.9381911754608154,4102.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,193,0.859375,,,1.637207269668579,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,194,0.73828125,,,1.7624356746673584,4000.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,195,0.7734375,0.746875,0.625,1.7258764505386353,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,196,0.7890625,,,1.847157597541809,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,197,0.78125,,,1.704888105392456,3196.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,198,0.82421875,,,1.7392512559890747,3390.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,199,0.8046875,,,1.7276159524917603,3083.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,200,0.8203125,0.746875,0.6375,1.7385693788528442,3939.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,201,0.75,,,1.7271252870559692,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,202,0.78125,,,1.7127934694290161,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,203,0.875,,,1.3072876930236816,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,204,0.83203125,,,1.5517518520355225,3122.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,205,0.81640625,0.7375,0.55,1.301479458808899,3673.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,206,0.859375,,,1.0338025093078613,2325.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,207,0.6875,,,1.4009207487106323,3695.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,208,0.74609375,,,1.6082345247268677,3546.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,209,0.73046875,,,1.5434653759002686,2171.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,210,0.8671875,0.7375,0.6125,1.4583513736724854,2319.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,211,0.83203125,,,1.6089621782302856,4346.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,212,0.76171875,,,2.0296335220336914,5663.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,213,0.82421875,,,1.836391568183899,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,214,0.8203125,,,1.533024787902832,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,215,0.796875,0.728125,0.5875,1.5635544061660767,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,216,0.76953125,,,1.6840306520462036,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,217,0.890625,,,1.6811381578445435,5712.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,218,0.84375,,,1.6423381567001343,7473.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,219,0.765625,,,1.6743649244308472,4531.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,220,0.734375,0.75625,0.575,1.9593093395233154,5144.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,221,0.78125,,,1.7692161798477173,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,222,0.94140625,,,1.8033573627471924,3932.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,223,0.83984375,,,2.005613327026367,5344.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,224,0.82421875,,,1.8656123876571655,4917.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,256,0.85546875,,,1.444663405418396,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,257,0.87890625,,,1.3221691846847534,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,258,0.828125,,,1.29379141330719,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,259,0.890625,,,1.4653083086013794,3959.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,260,0.91796875,0.746875,0.625,1.3808962106704712,2106.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,261,0.8984375,,,1.4675378799438477,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,262,0.75,,,0.9417877793312073,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,263,0.765625,,,1.0013309717178345,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,264,0.76171875,,,0.8913242816925049,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,265,0.75,0.7375,0.675,0.9095876216888428,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,266,0.9140625,,,1.0462327003479004,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,267,0.890625,,,0.9435968399047852,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,268,0.9453125,,,1.0667014122009277,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,269,0.8359375,,,1.0946515798568726,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,270,0.9140625,0.75625,0.7,1.0965358018875122,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,271,0.8203125,,,0.9637360572814941,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,272,0.96484375,,,1.1748247146606445,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,273,0.87109375,,,1.1433708667755127,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,274,0.7734375,,,1.183134913444519,1219.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,275,0.7734375,0.771875,0.6875,1.1683415174484253,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,276,0.81640625,,,1.2415552139282227,1397.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,277,0.94921875,,,0.910362958908081,1689.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,278,0.8046875,,,1.0783634185791016,1531.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,279,0.85546875,,,1.037003993988037,1093.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,280,0.90234375,0.765625,0.675,0.9703518152236938,1266.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,281,0.97265625,,,0.8546352386474609,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,282,0.77734375,,,0.8614944219589233,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,283,0.8671875,,,0.9211227893829346,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,284,0.86328125,,,0.8304363489151001,1463.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,285,0.8828125,0.74375,0.7,1.0108115673065186,1305.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,286,0.78515625,,,0.9238511919975281,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,287,0.88671875,,,0.947368860244751,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,288,0.91015625,,,0.7521399259567261,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,289,0.890625,,,0.6405974626541138,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,290,0.87890625,0.759375,0.6875,0.9419510364532471,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,291,0.8046875,,,0.9553095698356628,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,292,0.86328125,,,1.1295405626296997,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,293,0.84765625,,,0.993190348148346,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,294,0.859375,,,0.8740323781967163,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,295,0.8984375,0.75,0.725,0.9299930930137634,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,296,0.9453125,,,0.9172377586364746,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,297,0.93359375,,,0.8503216505050659,1395.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,298,0.91796875,,,0.9111700654029846,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,299,0.85546875,,,0.7034164071083069,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,301,0.9296875,,,0.81673264503479,1329.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,302,0.87109375,,,0.7778048515319824,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,303,0.859375,,,0.7212629318237305,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,304,0.95703125,,,0.6671823859214783,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,305,0.81640625,0.74375,0.8375,0.7667624354362488,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,306,0.9453125,,,0.8029366135597229,1527.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,307,0.8203125,,,0.8128416538238525,1508.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,308,0.8984375,,,0.6337548494338989,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,309,0.8984375,,,0.6000080108642578,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,310,0.95703125,0.784375,0.7625,0.5921234488487244,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,311,0.90234375,,,0.6413083672523499,2057.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,312,0.8046875,,,0.7503232955932617,1323.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,313,0.95703125,,,0.7941081523895264,1212.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,314,0.85546875,,,0.685183048248291,1486.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,315,0.94140625,0.775,0.75,0.6666688323020935,1433.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,316,0.84765625,,,0.5612514615058899,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,317,0.87890625,,,0.6551904678344727,1543.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,318,0.9140625,,,0.7237318754196167,1493.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,319,0.828125,,,0.7758587002754211,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,320,0.91015625,0.765625,0.7,0.7199466824531555,1297.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,321,0.82421875,,,0.8894367218017578,1528.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,322,0.89453125,,,0.8546343445777893,1735.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,323,0.8671875,,,0.8654704689979553,1700.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,324,0.9296875,,,0.8386310338973999,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,325,0.97265625,0.775,0.6625,0.8616432547569275,1918.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,326,0.89453125,,,0.791894257068634,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,327,0.83984375,,,0.7456503510475159,1644.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,328,0.90625,,,0.8822764754295349,1779.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,329,0.96484375,,,0.8245610594749451,1572.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,330,0.97265625,0.778125,0.65,0.9116524457931519,1410.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,331,0.87109375,,,1.0371146202087402,1510.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,332,0.83984375,,,0.9754816293716431,2255.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,333,0.9375,,,0.9821367859840393,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,334,0.81640625,,,1.2154252529144287,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,335,0.90625,0.721875,0.6625,1.0756739377975464,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,336,0.9375,,,1.3190299272537231,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,337,0.9375,,,1.2318822145462036,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,338,0.91796875,,,1.1598559617996216,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,339,0.87109375,,,1.474939227104187,2765.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,340,0.953125,0.765625,0.6125,1.2268110513687134,2645.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,341,0.8984375,,,1.267473816871643,2570.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,342,0.90625,,,1.2756903171539307,2055.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,343,0.85546875,,,1.438441514968872,1872.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,1,344,0.86328125,,,1.6802191734313965,3455.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed1-9244862.out
+vanilla,vanilla GRPO,2,11,0.5859375,,,0.18471886217594147,2809.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,12,0.67578125,,,0.15880316495895386,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,13,0.61328125,,,0.17749741673469543,2929.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,14,0.6640625,,,0.17715850472450256,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,15,0.578125,0.584375,0.5625,0.16784824430942535,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,16,0.7109375,,,0.16360069811344147,2502.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,17,0.58203125,,,0.2327241748571396,3017.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,18,0.6640625,,,0.20310698449611664,5830.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,19,0.625,,,0.2647542953491211,2541.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,20,0.71875,0.6125,0.575,0.18154866993427277,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,21,0.5,,,0.2261124849319458,2237.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,22,0.61328125,,,0.2158113270998001,3150.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,23,0.67578125,,,0.2152637392282486,2223.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,24,0.62890625,,,0.2276397943496704,2958.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,25,0.640625,0.625,0.65,0.22974584996700287,2625.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,26,0.71484375,,,0.21787050366401672,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,27,0.69921875,,,0.23654118180274963,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,28,0.6953125,,,0.21863144636154175,2412.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,29,0.7109375,,,0.2259809672832489,2778.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,30,0.8125,0.625,0.65,0.2155122458934784,2083.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,31,0.6796875,,,0.25954923033714294,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,32,0.7265625,,,0.2767641842365265,3801.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,33,0.65234375,,,0.2530670762062073,2215.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,34,0.82421875,,,0.2040342092514038,2571.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,35,0.62890625,0.665625,0.6375,0.2592675983905792,2987.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,36,0.7109375,,,0.256470650434494,2567.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,37,0.734375,,,0.22227856516838074,2634.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,38,0.67578125,,,0.23414845764636993,1799.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,39,0.6015625,,,0.27126672863960266,2228.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,40,0.80078125,0.65,0.6125,0.24368669092655182,2492.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,41,0.72265625,,,0.2455449104309082,2864.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,42,0.69921875,,,0.25982457399368286,3246.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,43,0.62109375,,,0.29003727436065674,2587.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,44,0.67578125,,,0.27312594652175903,2992.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,45,0.7265625,0.634375,0.6,0.2710129916667938,3073.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,46,0.765625,,,0.2751362919807434,2845.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,47,0.79296875,,,0.23155172169208527,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,48,0.69140625,,,0.2592535614967346,2178.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,49,0.625,,,0.2613914906978607,2204.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,50,0.70703125,0.675,0.6375,0.2482636570930481,2523.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,51,0.7265625,,,0.23169472813606262,2225.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,52,0.79296875,,,0.24057236313819885,2326.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,53,0.73046875,,,0.27399179339408875,3343.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,54,0.7890625,,,0.249594584107399,2476.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,66,0.75390625,,,0.3695710599422455,2061.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,67,0.68359375,,,0.3516295850276947,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,68,0.70703125,,,0.37475430965423584,2475.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,69,0.82421875,,,0.40204960107803345,2309.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,70,0.8125,0.778125,0.6875,0.31250980496406555,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,71,0.86328125,,,0.36191362142562866,4186.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,72,0.79296875,,,0.4599156677722931,3063.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,73,0.72265625,,,0.46862947940826416,4274.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,74,0.90625,,,0.3582524359226227,3421.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,75,0.7734375,0.75,0.7125,0.4002358019351959,3142.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,76,0.8515625,,,0.4054815173149109,2352.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,77,0.86328125,,,0.4372309446334839,2777.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,78,0.765625,,,0.4709656238555908,2387.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,79,0.77734375,,,0.44871586561203003,2276.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,80,0.75390625,0.75625,0.725,0.4829251766204834,3646.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,81,0.70703125,,,0.46756818890571594,5098.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,82,0.75,,,0.42541128396987915,3879.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,83,0.88671875,,,0.5750632882118225,3379.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,84,0.63671875,,,0.582779586315155,4514.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,85,0.76171875,0.753125,0.6625,0.5366995930671692,5223.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,86,0.8125,,,0.5508130788803101,5647.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,87,0.765625,,,0.5925683379173279,3879.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,88,0.68359375,,,0.5910769104957581,4241.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,89,0.67578125,,,0.5724833011627197,5445.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,90,0.76953125,0.75625,0.6375,0.6249582767486572,3989.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,91,0.6953125,,,0.6362329125404358,6806.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,92,0.76953125,,,0.6103044748306274,4226.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,93,0.75,,,0.6769517660140991,4604.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,94,0.81640625,,,0.6802300810813904,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,95,0.81640625,0.75,0.5375,0.7142589092254639,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,96,0.77734375,,,0.7864534258842468,7815.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,97,0.796875,,,0.7348429560661316,5025.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,98,0.83984375,,,0.7546525001525879,6235.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,99,0.75,,,0.8092966675758362,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,100,0.73828125,0.75,0.5875,0.7716370224952698,8108.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,101,0.92578125,,,0.7904121279716492,7102.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,102,0.80859375,,,0.8293768167495728,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,103,0.8046875,,,0.8945156335830688,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,104,0.8046875,,,0.9631526470184326,5309.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,105,0.78125,0.721875,0.5,0.8605444431304932,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,106,0.8203125,,,0.9931749105453491,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,107,0.859375,,,0.8849563002586365,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,108,0.78515625,,,1.0420173406600952,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,109,0.75,,,1.0615367889404297,5583.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,110,0.69140625,0.759375,0.5375,1.0818963050842285,7557.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,111,0.6640625,,,1.1360864639282227,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,112,0.83203125,,,1.100123405456543,6346.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,113,0.84375,,,1.0029096603393555,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,114,0.84375,,,1.0444972515106201,8104.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,115,0.73828125,0.734375,0.55,1.3397133350372314,5583.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,116,0.77734375,,,1.2127243280410767,7242.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,117,0.7421875,,,1.1733427047729492,7144.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,118,0.7265625,,,1.0399978160858154,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,119,0.83984375,,,0.9455708861351013,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,120,0.8359375,0.75625,0.55,0.999416172504425,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,121,0.79296875,,,1.143479347229004,5819.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,122,0.84375,,,0.9683154821395874,6507.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,123,0.76953125,,,1.0827956199645996,6645.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,124,0.76171875,,,0.8537995219230652,4221.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,125,0.83984375,0.775,0.5625,0.9958483576774597,3271.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,126,0.73828125,,,1.0388679504394531,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,127,0.796875,,,1.0296547412872314,4619.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,128,0.79296875,,,1.0790468454360962,4781.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,129,0.89453125,,,0.9877451062202454,4064.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,130,0.80859375,0.7375,0.6,0.9998906850814819,4569.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,131,0.76953125,,,1.1061499118804932,3703.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,132,0.80859375,,,1.2565077543258667,4273.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,133,0.84765625,,,1.064490795135498,3313.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,134,0.75,,,1.2873896360397339,5921.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,135,0.8046875,0.721875,0.575,1.1430306434631348,6199.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,136,0.73046875,,,1.1689939498901367,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,137,0.859375,,,1.0506529808044434,5234.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,138,0.8125,,,1.0812433958053589,4392.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,139,0.86328125,,,1.056954026222229,4901.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,140,0.7890625,0.7625,0.55,1.1244866847991943,7951.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,141,0.83203125,,,1.1990422010421753,6185.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,142,0.76953125,,,1.3174221515655518,6753.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,143,0.7734375,,,1.2503314018249512,5747.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,144,0.82421875,,,1.4017305374145508,7193.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,145,0.859375,0.7375,0.5875,1.3268349170684814,6729.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,146,0.77734375,,,1.5005474090576172,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,147,0.80859375,,,1.4556043148040771,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,148,0.7890625,,,1.46527099609375,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,149,0.8984375,,,1.3187472820281982,4796.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,150,0.75,0.765625,0.6125,1.5704965591430664,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,151,0.78515625,,,1.4875725507736206,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,152,0.7109375,,,1.4908424615859985,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,153,0.73046875,,,1.4627373218536377,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,154,0.7890625,,,1.5732187032699585,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,155,0.6953125,0.715625,0.55,1.5690581798553467,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,201,0.76953125,,,1.1210063695907593,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,202,0.84765625,,,0.9256910681724548,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,203,0.96484375,,,0.8924516439437866,1425.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,204,0.81640625,,,1.0035923719406128,2223.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,205,0.96484375,0.79375,0.7375,0.9483358860015869,2107.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,206,0.94140625,,,1.0605088472366333,2321.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,207,0.82421875,,,1.2729445695877075,2073.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,208,0.9140625,,,0.9889281988143921,1601.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,209,0.76171875,,,0.9340187311172485,1996.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,210,0.81640625,0.796875,0.75,0.9038417935371399,1874.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,211,0.9296875,,,1.0188171863555908,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,212,0.9140625,,,1.1261545419692993,1666.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,213,0.76171875,,,1.1357234716415405,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,214,0.86328125,,,1.207380771636963,4532.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,215,0.92578125,0.803125,0.7,1.3588827848434448,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,216,0.91796875,,,1.3364074230194092,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,217,0.80859375,,,1.0832511186599731,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,218,0.7265625,,,1.2441034317016602,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,219,0.80859375,,,1.26718270778656,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,220,0.80078125,0.81875,0.7125,1.0277773141860962,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,221,0.94921875,,,1.1696819067001343,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,222,0.8671875,,,1.322119951248169,3745.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,223,0.890625,,,1.2357295751571655,3595.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,224,0.91796875,,,0.9967097043991089,3330.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,225,0.80078125,0.809375,0.7,1.2373346090316772,4504.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,226,0.76171875,,,1.282772421836853,3045.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,227,0.87109375,,,1.1751151084899902,2871.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,228,0.90234375,,,1.3471770286560059,7322.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,229,0.95703125,,,1.2234444618225098,4131.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,230,0.90234375,0.803125,0.7,1.4086616039276123,3818.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,231,0.89453125,,,1.1316170692443848,2578.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,232,0.75390625,,,1.3901251554489136,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,233,0.890625,,,1.4363174438476562,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,234,0.92578125,,,1.3481935262680054,3709.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,235,0.84375,0.80625,0.575,1.4274497032165527,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,236,0.91015625,,,1.360642671585083,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,237,0.84765625,,,1.412901759147644,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,238,0.82421875,,,1.2988176345825195,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,239,0.81640625,,,1.3540074825286865,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,240,0.87109375,0.7875,0.625,1.5263036489486694,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,241,0.83984375,,,1.5254188776016235,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,242,0.8046875,,,1.2661399841308594,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,243,0.8203125,,,1.4546542167663574,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,244,0.88671875,,,1.4881575107574463,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,256,0.9140625,,,1.2547301054000854,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,257,0.93359375,,,1.10978102684021,4859.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,258,0.8984375,,,0.9890879988670349,4151.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,259,0.859375,,,1.2758281230926514,5717.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,260,0.8671875,0.80625,0.6875,1.241411805152893,6850.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,261,0.94921875,,,1.0166157484054565,3563.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,262,0.84765625,,,1.3124675750732422,6130.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,263,0.9375,,,1.1974114179611206,5726.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,264,0.89453125,,,1.3575385808944702,3586.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,265,0.83984375,0.83125,0.7,1.1564494371414185,5380.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,266,0.890625,,,1.3270578384399414,4521.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,267,0.78515625,,,1.342339277267456,4706.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,268,0.921875,,,1.1073931455612183,3246.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,269,0.87109375,,,1.261031985282898,6107.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,270,0.921875,0.81875,0.5875,1.0600827932357788,4096.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,271,0.953125,,,1.2485253810882568,6390.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,272,0.84375,,,1.131146788597107,7375.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,273,0.87109375,,,1.1986165046691895,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,274,0.89453125,,,1.147329330444336,7284.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,275,0.9140625,0.784375,0.5875,1.2606905698776245,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,276,0.9453125,,,1.130537748336792,8182.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,277,0.85546875,,,1.17111337184906,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,278,0.91015625,,,1.2954463958740234,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,279,0.875,,,1.1909641027450562,6996.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,280,0.88671875,0.7625,0.575,1.2095367908477783,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,281,0.96484375,,,1.1801602840423584,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,282,0.9375,,,1.0515419244766235,7456.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,283,0.83984375,,,1.1243797540664673,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,284,0.83984375,,,1.1066068410873413,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,285,0.8984375,0.846875,0.625,1.1240185499191284,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,286,0.83203125,,,1.187504529953003,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,287,0.9296875,,,1.0945312976837158,5958.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,288,0.9453125,,,1.0416971445083618,8135.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,289,0.85546875,,,1.1258846521377563,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,290,0.8515625,0.821875,0.6375,1.1293256282806396,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,291,0.7890625,,,1.1070610284805298,8083.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,292,0.921875,,,0.9375606179237366,7963.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,293,0.9296875,,,1.0936152935028076,4811.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,294,0.87109375,,,1.2154655456542969,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,295,0.8828125,0.84375,0.6625,1.007137656211853,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,311,0.84375,,,1.2302131652832031,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,312,0.89453125,,,1.1702909469604492,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,313,0.87890625,,,0.9934089183807373,7746.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,314,0.90234375,,,1.208608865737915,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,315,0.9453125,0.821875,0.7125,1.0500901937484741,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,316,0.8828125,,,1.1506736278533936,7951.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,317,0.953125,,,1.045272946357727,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,318,0.9765625,,,0.8921500444412231,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,319,0.9765625,,,1.0582715272903442,5726.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,320,0.90234375,0.81875,0.6875,0.9673765897750854,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,321,0.95703125,,,0.9287678599357605,6799.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,322,0.91796875,,,0.9256698489189148,7895.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,323,0.88671875,,,1.0200421810150146,8029.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,324,0.90625,,,1.0064330101013184,8129.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,325,0.9609375,0.80625,0.675,0.9915354251861572,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,326,0.8828125,,,1.0824767351150513,7030.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,327,0.89453125,,,1.0383222103118896,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,328,0.9296875,,,1.008205533027649,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,329,0.91796875,,,1.0315347909927368,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,330,0.875,0.8,0.7,0.9986298680305481,8056.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,331,0.93359375,,,1.0734422206878662,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,332,0.91796875,,,0.988982617855072,7625.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,333,0.90625,,,0.9857319593429565,8003.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,334,0.9140625,,,1.0521540641784668,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,335,0.8828125,0.821875,0.6375,1.0992166996002197,7972.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,336,0.984375,,,0.9679735898971558,5163.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,337,0.9375,,,1.029500961303711,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,338,0.9296875,,,1.106374740600586,7620.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,339,0.88671875,,,1.031986951828003,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,340,0.875,0.80625,0.6625,0.9830670356750488,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,341,0.8671875,,,1.033090353012085,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,342,0.9140625,,,0.9610082507133484,8059.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,343,0.9296875,,,1.0061085224151611,5239.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,344,0.94140625,,,0.8761956691741943,4048.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,345,0.94140625,0.809375,0.675,0.885027289390564,3667.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,346,0.97265625,,,1.0573716163635254,4302.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,347,0.87109375,,,1.0025556087493896,6363.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,348,0.8984375,,,0.9668990969657898,4981.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,349,0.92578125,,,0.9569509029388428,5159.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,350,0.8203125,0.803125,0.75,1.0214641094207764,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,351,0.95703125,,,1.012870192527771,6112.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,352,0.91796875,,,1.016405701637268,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,353,0.8984375,,,1.0030046701431274,7563.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,354,0.91796875,,,0.8806406855583191,5368.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,366,0.89453125,,,0.7765007615089417,7799.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,367,0.953125,,,0.8586525917053223,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,368,0.85546875,,,0.9363889098167419,7916.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,369,0.94140625,,,0.8488060235977173,7316.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,370,0.91015625,0.778125,0.6125,0.8752706050872803,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,371,0.91796875,,,0.8752139806747437,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,372,0.90234375,,,0.8770596981048584,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,373,0.91796875,,,0.8950697779655457,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,374,0.92578125,,,0.9093566536903381,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,375,0.97265625,0.790625,0.5875,0.929845929145813,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,376,0.984375,,,0.9174370169639587,6118.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,377,0.92578125,,,0.9647344946861267,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,378,0.953125,,,1.0426502227783203,7828.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,379,0.9296875,,,0.9658265709877014,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
+vanilla,vanilla GRPO,2,380,0.859375,0.796875,0.6,1.1064575910568237,8192.0,/home/mila/a/aghajohm/scratch/slurm_logs/physics-baseline-fix1-seed2-9244863.out
